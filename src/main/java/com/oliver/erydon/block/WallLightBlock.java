@@ -2,7 +2,7 @@ package com.oliver.erydon.block;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.ActionResult;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -19,15 +19,15 @@ public final class WallLightBlock extends LightBlock {
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack usedStack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         var held = player.getStackInHand(hand);
         var lightItem = asItem();
         if (hand == Hand.MAIN_HAND && held.isEmpty() && player.getStackInHand(Hand.OFF_HAND).isOf(lightItem)) {
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (!held.isOf(lightItem)) return super.onUse(state, world, pos, player, hand, hit);
-        if (player.shouldCancelInteraction()) return ActionResult.PASS;
+        if (!held.isOf(lightItem)) return super.onUseWithItem(usedStack, state, world, pos, player, hand, hit);
+        if (player.shouldCancelInteraction()) return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!world.isClient) world.setBlockState(pos, state.cycle(STYLE), NOTIFY_ALL);
-        return ActionResult.SUCCESS;
+        return ItemActionResult.SUCCESS;
     }
 }

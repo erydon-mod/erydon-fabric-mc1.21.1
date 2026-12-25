@@ -14,7 +14,7 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
-import net.minecraft.util.ActionResult;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Hand;
@@ -147,8 +147,8 @@ public class LayerBlock extends Block implements StackableLayer {
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (player.isSneaking()) return ActionResult.PASS;
+    public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack usedStack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (player.isSneaking()) return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         ItemStack stack = player.getStackInHand(hand);
         if (stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() == this) {
             int layers = state.get(LAYERS);
@@ -162,9 +162,9 @@ public class LayerBlock extends Block implements StackableLayer {
                             soundGroup.getPitch() * 0.8F);
                 }
                 if (!player.getAbilities().creativeMode) stack.decrement(1);
-                return ActionResult.SUCCESS;
+                return ItemActionResult.SUCCESS;
             }
         }
-        return super.onUse(state, world, pos, player, hand, hit);
+        return super.onUseWithItem(usedStack, state, world, pos, player, hand, hit);
     }
 }

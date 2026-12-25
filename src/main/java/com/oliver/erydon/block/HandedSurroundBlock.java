@@ -6,6 +6,11 @@ import net.minecraft.registry.Registries;
 import net.minecraft.util.shape.VoxelShape;
 
 public class HandedSurroundBlock extends SurroundBlock {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends HandedSurroundBlock> getCodec() {
+        return createCodec(HandedSurroundBlock::new);
+    }
+
 
     public HandedSurroundBlock(AbstractBlock.Settings settings) {
         super(settings);

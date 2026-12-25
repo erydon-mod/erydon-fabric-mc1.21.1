@@ -56,9 +56,8 @@ public abstract class DebugStickItemMixin {
                 CapitalDebugControls.use(player,state,world,pos,update,stack));
         else if (update && state.getBlock() instanceof ColumnBlock column && ColumnComponents.turnsTogether(state)
                 && player.isCreativeLevelTwoOp()) {
-            var selected = stack.getSubNbt("DebugProperty");
-            if (selected != null) {
-                String name = selected.getString(Registries.BLOCK.getId(column).toString());
+            {
+                String name = com.oliver.erydon.util.BlockStateTagHelper.debugProperty(stack, column);
                 if (name.equals(ColumnBlock.CAPITAL_ORIENTATION.getName()) || name.equals(ColumnBlock.BASE_ORIENTATION.getName())) {
                     column.turnColumn(state, world, pos, player);
                     callback.setReturnValue(true);
@@ -66,9 +65,7 @@ public abstract class DebugStickItemMixin {
             }
         } else if (update && player.isCreativeLevelTwoOp() && state.getBlock() instanceof ArchRomanesqueBlock arch
                 && world instanceof World mutableWorld) {
-            var selected = stack.getSubNbt("DebugProperty");
-            String blockId = Registries.BLOCK.getId(arch).toString();
-            if (selected != null && ArchRomanesqueBlock.WIDTH.getName().equals(selected.getString(blockId))) {
+            if (ArchRomanesqueBlock.WIDTH.getName().equals(com.oliver.erydon.util.BlockStateTagHelper.debugProperty(stack, arch))) {
                 int width = arch.cycleDebugWidth(mutableWorld, pos, player.shouldCancelInteraction());
                 player.sendMessage(Text.translatable("item.minecraft.debug_stick.update", "width", Integer.toString(width)), true);
                 callback.setReturnValue(true);
@@ -95,10 +92,10 @@ public abstract class DebugStickItemMixin {
     }
 
     @Redirect(method = "use", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/state/StateManager;getProperty(Ljava/lang/String;)Lnet/minecraft/state/property/Property;"))
-    private Property<?> erydon$visibleSelectedProperty(StateManager<?, ?> manager, String name,
+            target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
+    private Object erydon$visibleSelectedProperty(java.util.Map<?, ?> properties, Object key,
             PlayerEntity player, BlockState state, WorldAccess world, BlockPos pos, boolean update, ItemStack stack) {
-        Property<?> property = manager.getProperty(name);
+        Property<?> property = (Property<?>) properties.get(key);
         return property != null && erydon$isHidden(state.getBlock(), property) ? null : property;
     }
 

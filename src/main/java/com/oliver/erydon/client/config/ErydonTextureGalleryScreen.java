@@ -12,7 +12,7 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class ErydonTextureGalleryScreen extends Screen {
+public final class ErydonTextureGalleryScreen extends ErydonConfigUi.PanelScreen {
     // Draw the whole CTM tile. Active resource packs replace this same texture ID with 16x or 64x PNGs.
     private static final int FULL_TILE_UV_SIZE = 32;
     private static final int BASE_TILE_DISPLAY_SIZE = 16;
@@ -147,7 +147,7 @@ public final class ErydonTextureGalleryScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double amount) {
         if (isInsideOpenDropdownOptions(mouseX, mouseY) && openDropdownIndex >= 0) {
             int maxOptionScroll = maxOptionScroll(openDropdownIndex);
             optionScrollIndexes[openDropdownIndex] = MathHelper.clamp(
@@ -162,7 +162,7 @@ public final class ErydonTextureGalleryScreen extends Screen {
             setScrollY(scrollY - (int) Math.round(amount * scrollStep()));
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, amount);
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, amount);
     }
 
     @Override
@@ -756,7 +756,7 @@ public final class ErydonTextureGalleryScreen extends Screen {
         private Variation(Text label, String folder) {
             this.label = label;
             for (int index = 0; index < CTM_PREVIEW_TILES.length; index++) {
-                previewTextures[index] = new Identifier(
+                previewTextures[index] = Identifier.of(
                         "minecraft",
                         "textures/optifine/ctm/" + folder + "/" + CTM_PREVIEW_TILES[index] + ".png"
                 );

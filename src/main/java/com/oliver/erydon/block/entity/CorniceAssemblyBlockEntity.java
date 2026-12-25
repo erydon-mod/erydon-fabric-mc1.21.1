@@ -48,8 +48,8 @@ public final class CorniceAssemblyBlockEntity extends BlockEntity implements Ren
 
     @Override public Object getRenderAttachmentData() { return worldContents(getCachedState()); }
 
-    @Override protected void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    @Override protected void writeNbt(NbtCompound nbt, net.minecraft.registry.RegistryWrapper.WrapperLookup registries) {
+        super.writeNbt(nbt, registries);
         nbt.putInt("Version", 1);
         NbtList cornices = new NbtList();
         for (BlockState part : contents.cornices()) cornices.add(NbtHelper.fromBlockState(part));
@@ -57,8 +57,8 @@ public final class CorniceAssemblyBlockEntity extends BlockEntity implements Ren
         if (contents.cover() != null) nbt.put("Cover", NbtHelper.fromBlockState(contents.cover()));
     }
 
-    @Override public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    @Override public void readNbt(NbtCompound nbt, net.minecraft.registry.RegistryWrapper.WrapperLookup registries) {
+        super.readNbt(nbt, registries);
         ArrayList<BlockState> parts = new ArrayList<>();
         NbtList list = nbt.getList("Cornices", NbtElement.COMPOUND_TYPE);
         for (int index = 0; index < Math.min(list.size(), CorniceAssembly.MAX_CORNICES); index++) {
@@ -72,5 +72,5 @@ public final class CorniceAssemblyBlockEntity extends BlockEntity implements Ren
     }
 
     @Override public BlockEntityUpdateS2CPacket toUpdatePacket() { return BlockEntityUpdateS2CPacket.create(this); }
-    @Override public NbtCompound toInitialChunkDataNbt() { return createNbt(); }
+    @Override public NbtCompound toInitialChunkDataNbt(net.minecraft.registry.RegistryWrapper.WrapperLookup registries) { return createNbt(registries); }
 }

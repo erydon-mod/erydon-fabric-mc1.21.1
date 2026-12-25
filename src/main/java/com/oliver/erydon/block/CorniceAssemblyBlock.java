@@ -106,7 +106,7 @@ public final class CorniceAssemblyBlock extends Block implements BlockEntityProv
         List<VoxelShape> shapes = new ArrayList<>();
         for (BlockState part : CorniceAssembly.contents(world, pos).cornices()) {
             // Apply the collision budget once to the complete assembly.
-            shapes.add(part.getBlock().getCollisionShape(part, world, pos, context));
+            shapes.add(part.getCollisionShape(world, pos, context));
         }
         return combined(shapes);
     }
@@ -177,7 +177,7 @@ public final class CorniceAssemblyBlock extends Block implements BlockEntityProv
     @Override public VoxelShape getCullingShape(BlockState state, BlockView world, BlockPos pos) { return VoxelShapes.empty(); }
     @Override public BlockRenderType getRenderType(BlockState state) { return BlockRenderType.MODEL; }
 
-    @Override public ItemStack getPickStack(BlockView world, BlockPos pos, BlockState state) {
+    @Override public ItemStack getPickStack(net.minecraft.world.WorldView world, BlockPos pos, BlockState state) {
         List<BlockState> parts = CorniceAssembly.contents(world, pos).parts();
         return parts.isEmpty() ? ItemStack.EMPTY : CorniceAssembly.stackFor(parts.get(0));
     }
@@ -190,13 +190,14 @@ public final class CorniceAssemblyBlock extends Block implements BlockEntityProv
         return part.calcBlockBreakingDelta(player, world, pos);
     }
 
-    @Override public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+    @Override public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         var start = player.getEyePos();
         int index = CorniceAssembly.partIndexAt(world, pos, start, start.add(player.getRotationVec(1).multiply(6)));
-        if (index < 0) return;
+        if (index < 0) return state;
         BlockState part = CorniceAssembly.contents(world, pos).parts().get(index);
-        if (!player.getMainHandStack().getItem().canMine(part, world, pos, player)) return;
+        if (!player.getMainHandStack().getItem().canMine(part, world, pos, player)) return state;
         part.getBlock().onBreak(world, pos, part, player);
+        return state;
     }
 
     @Override public FluidState getFluidState(BlockState state) {

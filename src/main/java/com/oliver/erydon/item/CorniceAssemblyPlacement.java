@@ -26,11 +26,11 @@ final class CorniceAssemblyPlacement {
     }
 
     static BlockState stackState(BlockState state, ItemStack stack) {
-        var tag = stack.getSubNbt("BlockStateTag");
+        var tag = stack.get(net.minecraft.component.DataComponentTypes.BLOCK_STATE);
         if (tag == null || state == null) return state;
-        for (String name : tag.getKeys()) {
+        for (String name : tag.properties().keySet()) {
             Property<?> property = state.getBlock().getStateManager().getProperty(name);
-            if (property != null) state = propertyValue(state, property, tag.getString(name));
+            if (property != null) state = propertyValue(state, property, tag.properties().get(name));
         }
         return state;
     }

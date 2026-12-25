@@ -29,7 +29,7 @@ enum ErydonSwapOverlay {
 
     Optional<Identifier> targetId(Identifier sourceId, ErydonSwapOverlay target) {
         if (Erydon.MOD_ID.equals(sourceId.getNamespace()) && ("cover_" + key()).equals(sourceId.getPath())) {
-            return Optional.of(new Identifier(Erydon.MOD_ID, "cover_" + target.key()));
+            return Optional.of(Identifier.of(Erydon.MOD_ID, "cover_" + target.key()));
         }
         return ErydonSwapFamilyDatabase.match(sourceId).flatMap(match -> {
             String sourceKey = match.family().canonicalKey();

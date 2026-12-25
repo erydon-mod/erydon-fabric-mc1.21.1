@@ -377,7 +377,7 @@ public final class ErydonItemOrdering {
     }
 
     private static int rawPathOrder(String path) {
-        Item item = Registries.ITEM.get(new Identifier(Erydon.MOD_ID, path));
+        Item item = Registries.ITEM.get(Identifier.of(Erydon.MOD_ID, path));
         return item == Items.AIR ? Integer.MAX_VALUE : rawItemId(item);
     }
 

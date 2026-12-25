@@ -6,7 +6,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 /** The notice preference is shared with the companion mods in this instance. */
-public final class ErydonFamilyConfigScreen extends Screen {
+public final class ErydonFamilyConfigScreen extends ErydonConfigUi.PanelScreen {
     private final Screen parent;
     private boolean showNotice = FamilyClientPreferences.showResourcePackNotice();
     private boolean saveFailed;

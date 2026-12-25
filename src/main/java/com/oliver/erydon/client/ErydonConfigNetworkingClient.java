@@ -6,9 +6,8 @@ import com.oliver.erydon.network.ErydonConfigNetworking;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.packet.CustomPayload;
 
 /** Client-only facade used by the Mod Menu screens. */
 public final class ErydonConfigNetworkingClient {
@@ -32,7 +31,7 @@ public final class ErydonConfigNetworkingClient {
         registered = true;
 
         ClientPlayNetworking.registerGlobalReceiver(ErydonConfigNetworking.SYNC_PACKET_ID,
-                (client, handler, buffer, responseSender) -> receiveSnapshot(client, buffer));
+                (sync, context) -> receiveSnapshot(sync));
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> requestServerSettings());
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ErydonConfig.clearServerSettingsMirror();
@@ -68,12 +67,10 @@ public final class ErydonConfigNetworkingClient {
     public static int requestServerSettings() {
         if (canSend(ErydonConfigNetworking.REQUEST_PACKET_ID)) {
             int requestNonce = nextRequestNonce();
-            PacketByteBuf request = PacketByteBufs.create();
-            request.writeVarInt(requestNonce);
             pendingSyncNonce = requestNonce;
             syncStartedNanos = System.nanoTime();
             status = Status.WAITING_FOR_SERVER;
-            ClientPlayNetworking.send(ErydonConfigNetworking.REQUEST_PACKET_ID, request);
+            ClientPlayNetworking.send(new ErydonConfigNetworking.Request(requestNonce));
             return requestNonce;
         } else if (isConnectedToServer()) {
             status = Status.SERVER_UNSUPPORTED;
@@ -107,83 +104,66 @@ public final class ErydonConfigNetworkingClient {
             return false;
         }
 
-        PacketByteBuf update = PacketByteBufs.create();
         int requestNonce = nextRequestNonce();
-        update.writeVarInt(requestNonce);
-        update.writeVarInt(updateFields);
-        ErydonConfigNetworking.writeSnapshot(update, requested);
         pendingSaveNonce = requestNonce;
         saveStartedNanos = System.nanoTime();
         status = Status.SAVING;
-        ClientPlayNetworking.send(ErydonConfigNetworking.UPDATE_PACKET_ID, update);
+        ClientPlayNetworking.send(new ErydonConfigNetworking.Update(requestNonce, updateFields, requested));
         return true;
     }
 
-    private static void receiveSnapshot(MinecraftClient client, PacketByteBuf buffer) {
-        final ErydonConfig.ServerSnapshot snapshot;
-        final boolean canEdit;
-        final ErydonConfigNetworking.Result result;
-        final int requestNonce;
-        try {
-            snapshot = ErydonConfigNetworking.readSnapshot(buffer);
-            canEdit = buffer.readBoolean();
-            result = buffer.readEnumConstant(ErydonConfigNetworking.Result.class);
-            requestNonce = buffer.readVarInt();
-            if (requestNonce < 0 || buffer.isReadable()) {
-                throw new IllegalArgumentException("Trailing ERYDON settings data");
-            }
-        } catch (RuntimeException exception) {
+    private static void receiveSnapshot(ErydonConfigNetworking.Sync sync) {
+        if (sync.snapshot() == null) {
             Erydon.LOGGER.warn("[{}] Ignored malformed server settings sync.", Erydon.MOD_ID);
-            client.execute(() -> {
-                pendingSaveNonce = 0;
+            pendingSaveNonce = 0;
+            pendingSyncNonce = 0;
+            status = Status.INVALID_RESPONSE;
+            return;
+        }
+        var snapshot = sync.snapshot();
+        boolean canEdit = sync.canEdit();
+        var result = sync.result();
+        int requestNonce = sync.nonce();
+        ErydonConfig.installServerSettingsMirror(snapshot, canEdit);
+        if (result == ErydonConfigNetworking.Result.SYNCED) {
+            if (requestNonce > 0 && requestNonce == pendingSyncNonce) {
                 pendingSyncNonce = 0;
-                status = Status.INVALID_RESPONSE;
-            });
+                lastCompletedSyncNonce = requestNonce;
+                status = canEdit ? Status.SYNCED_EDITABLE : Status.SYNCED_READ_ONLY;
+            } else if (requestNonce == 0
+                    && pendingSaveNonce == 0
+                    && pendingSyncNonce == 0
+                    && !isSaveResult(status)) {
+                status = canEdit ? Status.SYNCED_EDITABLE : Status.SYNCED_READ_ONLY;
+            }
             return;
         }
 
-        client.execute(() -> {
-            ErydonConfig.installServerSettingsMirror(snapshot, canEdit);
-            if (result == ErydonConfigNetworking.Result.SYNCED) {
-                if (requestNonce > 0 && requestNonce == pendingSyncNonce) {
-                    pendingSyncNonce = 0;
-                    lastCompletedSyncNonce = requestNonce;
-                    status = canEdit ? Status.SYNCED_EDITABLE : Status.SYNCED_READ_ONLY;
-                } else if (requestNonce == 0
-                        && pendingSaveNonce == 0
-                        && pendingSyncNonce == 0
-                        && !isSaveResult(status)) {
-                    status = canEdit ? Status.SYNCED_EDITABLE : Status.SYNCED_READ_ONLY;
-                }
-                return;
-            }
-
-            if (requestNonce > 0 && requestNonce == pendingSaveNonce) {
-                pendingSaveNonce = 0;
-                status = switch (result) {
-                    case SYNCED -> throw new IllegalStateException("Handled above");
-                    case SAVED -> Status.SAVED;
-                    case PERMISSION_DENIED -> Status.PERMISSION_DENIED;
-                    case SAVE_FAILED -> Status.SAVE_FAILED;
-                    case INVALID -> Status.INVALID_RESPONSE;
-                    case RATE_LIMITED -> Status.RATE_LIMITED;
-                };
-                return;
-            }
-            if (requestNonce > 0 && requestNonce == pendingSyncNonce) {
-                pendingSyncNonce = 0;
-                status = result == ErydonConfigNetworking.Result.RATE_LIMITED
-                        ? Status.RATE_LIMITED
-                        : Status.INVALID_RESPONSE;
-            }
-        });
+        if (requestNonce > 0 && requestNonce == pendingSaveNonce) {
+            pendingSaveNonce = 0;
+            status = switch (result) {
+                case SYNCED -> throw new IllegalStateException("Handled above");
+                case SAVED -> Status.SAVED;
+                case PERMISSION_DENIED -> Status.PERMISSION_DENIED;
+                case SAVE_FAILED -> Status.SAVE_FAILED;
+                case INVALID -> Status.INVALID_RESPONSE;
+                case RATE_LIMITED -> Status.RATE_LIMITED;
+            };
+            return;
+        }
+        if (requestNonce > 0 && requestNonce == pendingSyncNonce) {
+            pendingSyncNonce = 0;
+            status = result == ErydonConfigNetworking.Result.RATE_LIMITED
+                    ? Status.RATE_LIMITED
+                    : Status.INVALID_RESPONSE;
+        }
     }
 
     public static boolean isConnectedToServer() {
         return MinecraftClient.getInstance().getNetworkHandler() != null;
     }
 
-    private static boolean canSend(net.minecraft.util.Identifier packetId) {
+    private static boolean canSend(CustomPayload.Id<?> packetId) {
         return isConnectedToServer() && ClientPlayNetworking.canSend(packetId);
     }
 

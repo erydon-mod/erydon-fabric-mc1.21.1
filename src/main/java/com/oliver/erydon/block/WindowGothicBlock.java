@@ -20,7 +20,7 @@ import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
-import net.minecraft.util.ActionResult;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Hand;
@@ -263,18 +263,18 @@ public final class WindowGothicBlock extends Block implements ClusterRebuildable
         }
     }
 
-    @Override public ActionResult onUse(BlockState state, World world, BlockPos pos,
+    @Override public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack usedStack, BlockState state, World world, BlockPos pos,
                                          PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack stack = player.getStackInHand(hand);
         if (stack.isOf(Items.DEBUG_STICK) || stack.isOf(asItem()) || player.isSneaking()
-                || hit.getSide().getAxis().isVertical()) return ActionResult.PASS;
-        if (world.isClient()) return ActionResult.SUCCESS;
+                || hit.getSide().getAxis().isVertical()) return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (world.isClient()) return ItemActionResult.SUCCESS;
         boolean open = !state.get(OPEN);
         sync(world, pos, state.with(OPEN, open));
         world.playSound(null, pos, open ? SoundEvents.BLOCK_WOODEN_DOOR_OPEN : SoundEvents.BLOCK_WOODEN_DOOR_CLOSE,
                 SoundCategory.BLOCKS, 1, 1);
         world.emitGameEvent(player, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
-        return ActionResult.CONSUME;
+        return ItemActionResult.CONSUME;
     }
 
     @Override public void neighborUpdate(BlockState state, World world, BlockPos pos,

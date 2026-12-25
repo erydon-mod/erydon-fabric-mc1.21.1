@@ -17,7 +17,7 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.hit.BlockHitResult;
@@ -164,16 +164,16 @@ public final class LightPendantBlock extends Block implements ClusterRebuildable
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack usedStack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack held = player.getStackInHand(hand);
         var lightItem = asItem();
         if (hand == Hand.MAIN_HAND && held.isEmpty() && player.getStackInHand(Hand.OFF_HAND).isOf(lightItem)) {
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (held.isOf(lightItem)) {
-            if (player.shouldCancelInteraction()) return ActionResult.PASS;
+            if (player.shouldCancelInteraction()) return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             if (!world.isClient) resizeCluster(world, pos, player);
-            return ActionResult.SUCCESS;
+            return ItemActionResult.SUCCESS;
         }
 
         if (held.isOf(Items.DEBUG_STICK)) {
@@ -181,21 +181,21 @@ public final class LightPendantBlock extends Block implements ClusterRebuildable
                     && state.get(BODY) == Body.SMALL
                     && isDebugBodySelected(held, state)
                     && !checkLargeBodyClearance(world, findClusterBottom(world, pos), player)) {
-                return ActionResult.SUCCESS;
+                return ItemActionResult.SUCCESS;
             }
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         if (!hit.getSide().getAxis().isHorizontal()) {
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         if (world.isClient) {
-            return ActionResult.SUCCESS;
+            return ItemActionResult.SUCCESS;
         }
 
         reflowCluster(world, pos, state.with(LIT, !state.get(LIT)));
-        return ActionResult.SUCCESS;
+        return ItemActionResult.SUCCESS;
     }
 
     @Override
@@ -448,12 +448,7 @@ public final class LightPendantBlock extends Block implements ClusterRebuildable
     }
 
     private static boolean isDebugBodySelected(ItemStack stack, BlockState state) {
-        NbtCompound debugProperties = stack.getSubNbt("DebugProperty");
-        if (debugProperties == null) {
-            return false;
-        }
-
-        String selectedProperty = debugProperties.getString(state.getBlock().getTranslationKey());
+        String selectedProperty = com.oliver.erydon.util.BlockStateTagHelper.debugProperty(stack, state.getBlock());
         return BODY.getName().equals(selectedProperty);
     }
 

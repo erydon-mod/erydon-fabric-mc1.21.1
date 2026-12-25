@@ -30,7 +30,7 @@ record ErydonBlockTypeShowcase(StructureTemplate template, int displayCount) imp
             this.height = height;
             this.depth = depth;
             this.displays = displays;
-            this.id = new Identifier(Erydon.MOD_ID, "showcase/blocktypes/" + key);
+            this.id = Identifier.of(Erydon.MOD_ID, "showcase/blocktypes/" + key);
         }
 
         Text title() {
@@ -62,7 +62,7 @@ record ErydonBlockTypeShowcase(StructureTemplate template, int displayCount) imp
 
     @Override
     public void place(ServerWorld world, BlockPos origin) {
-        var placement = new StructurePlacementData().setIgnoreEntities(true).setPlaceFluids(true).setUpdateNeighbors(true);
+        var placement = new StructurePlacementData().setIgnoreEntities(true).setLiquidSettings(net.minecraft.structure.StructureLiquidSettings.APPLY_WATERLOGGING).setUpdateNeighbors(true);
         if (!template.place(world, origin, origin, placement, world.getRandom(), Block.NOTIFY_ALL)) {
             throw new IllegalStateException("Could not place block showcase at " + origin);
         }

@@ -19,7 +19,7 @@ import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
-import net.minecraft.util.ActionResult;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Hand;
@@ -397,24 +397,24 @@ public class WindowFrenchGeorgianBlock extends Block implements ClusterRebuildab
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos,
+    public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack usedStack, BlockState state, World world, BlockPos pos,
                               PlayerEntity player, Hand hand, BlockHitResult hit) {
 
         ItemStack held = player.getStackInHand(hand);
 
         if (held.isOf(Items.DEBUG_STICK)) {
             // Let vanilla handle visible property selection and cycling, without opening the window.
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         // Let BlockItem handle targeting, replacement, collision, sound and item consumption.
         // In particular, a top click must offset upward before considering a corner merge.
         if ((held.getItem() instanceof BlockItem bi && bi.getBlock() == this)
                 || player.isSneaking() || hit.getSide().getAxis() == Direction.Axis.Y) {
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         // ---- Normal side-click open/close toggle ----
-        if (world.isClient) return ActionResult.SUCCESS;
+        if (world.isClient) return ItemActionResult.SUCCESS;
 
         boolean newOpen = !state.get(OPEN);
         syncSettings(world, pos, newOpen, null, null);
@@ -429,7 +429,7 @@ public class WindowFrenchGeorgianBlock extends Block implements ClusterRebuildab
         );
         world.emitGameEvent(player, newOpen ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
 
-        return ActionResult.CONSUME;
+        return ItemActionResult.CONSUME;
     }
 
 

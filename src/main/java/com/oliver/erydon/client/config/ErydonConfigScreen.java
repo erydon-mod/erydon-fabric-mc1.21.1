@@ -5,7 +5,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
-public final class ErydonConfigScreen extends Screen {
+public final class ErydonConfigScreen extends ErydonConfigUi.PanelScreen {
     private static final int BUTTON_HEIGHT = 20;
     private static final int BUTTON_GAP_X = 10;
     private static final int BUTTON_GAP_Y = 8;

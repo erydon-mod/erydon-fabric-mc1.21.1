@@ -26213,7 +26213,7 @@ public final class ModBlocks {
         for (String material : OVERLAY_SHAPE_MATERIALS) {
             for (String[] inlay : OVERLAY_SHAPE_INLAYS) {
                 String prefix = material + "_" + inlay[0] + "_" + inlay[1];
-                Identifier baseId = new Identifier(Erydon.MOD_ID, prefix + "_block");
+                Identifier baseId = Identifier.of(Erydon.MOD_ID, prefix + "_block");
                 if (!Registries.BLOCK.containsId(baseId)) {
                     throw new IllegalStateException("Missing overlay-family base block " + baseId);
                 }
@@ -26272,7 +26272,7 @@ public final class ModBlocks {
     }
 
     private static void registerTiledFamily(String stone) {
-        Identifier baseId = new Identifier(Erydon.MOD_ID, stone + "_block");
+        Identifier baseId = Identifier.of(Erydon.MOD_ID, stone + "_block");
         if (!Registries.BLOCK.containsId(baseId)) {
             throw new IllegalStateException("Missing Tiled family base block " + baseId);
         }
@@ -26324,7 +26324,7 @@ public final class ModBlocks {
 
         java.util.Collections.sort(slabIds);
         for (String slabId : slabIds) {
-            Block source = Registries.BLOCK.get(new Identifier(Erydon.MOD_ID, slabId));
+            Block source = Registries.BLOCK.get(Identifier.of(Erydon.MOD_ID, slabId));
             registerBlock(toSlitherId(slabId, "slice_vertical"),
                     new VerticalSliceBlock(AbstractBlock.Settings.copy(source).nonOpaque()));
             registerBlock(toSlitherId(slabId, "slice_horizontal"),
@@ -26465,7 +26465,7 @@ public final class ModBlocks {
     }
 
     private static Block sourceBlock(String name) {
-        Identifier id = new Identifier(Erydon.MOD_ID, ErydonIdMigration.canonicalPath(name));
+        Identifier id = Identifier.of(Erydon.MOD_ID, ErydonIdMigration.canonicalPath(name));
         Block block = Registries.BLOCK.get(id);
         if (block == Blocks.AIR) {
             throw new IllegalStateException("Missing source block: " + id);
@@ -26492,43 +26492,43 @@ public final class ModBlocks {
     private static Block registerBlockWithoutItem(String name, Block block) {
         String canonicalName = ErydonIdMigration.canonicalPath(name);
         StoneLightOcclusion.register(canonicalName, block);
-        return Registry.register(Registries.BLOCK, new Identifier(Erydon.MOD_ID, canonicalName), block);
+        return Registry.register(Registries.BLOCK, Identifier.of(Erydon.MOD_ID, canonicalName), block);
     }
 
     private static Block registerBlock(String name, Block block) {
         String canonicalName = ErydonIdMigration.canonicalPath(name);
         StoneLightOcclusion.register(canonicalName, block);
         registerBlockItem(canonicalName, block);
-        return Registry.register(Registries.BLOCK, new Identifier(Erydon.MOD_ID, canonicalName), block);
+        return Registry.register(Registries.BLOCK, Identifier.of(Erydon.MOD_ID, canonicalName), block);
     }
 
     private static Item registerBlockItem(String name, Block block) {
         Item.Settings settings = new Item.Settings();
         if (block instanceof EktabronBlock) {
-            return Registry.register(Registries.ITEM, new Identifier(Erydon.MOD_ID, name),
+            return Registry.register(Registries.ITEM, Identifier.of(Erydon.MOD_ID, name),
                     new com.oliver.erydon.item.EktabronBlockItem(block, settings));
         }
         if (block instanceof CoverBlock) {
-            return Registry.register(Registries.ITEM, new Identifier(Erydon.MOD_ID, name),
+            return Registry.register(Registries.ITEM, Identifier.of(Erydon.MOD_ID, name),
                     new com.oliver.erydon.item.CoverItem(block, settings));
         }
         if (block instanceof CorniceBlock) {
-            return Registry.register(Registries.ITEM, new Identifier(Erydon.MOD_ID, name),
+            return Registry.register(Registries.ITEM, Identifier.of(Erydon.MOD_ID, name),
                     new com.oliver.erydon.item.CorniceItem(block, settings));
         }
         if (block instanceof CopingBlock) {
-            return Registry.register(Registries.ITEM, new Identifier(Erydon.MOD_ID, name),
+            return Registry.register(Registries.ITEM, Identifier.of(Erydon.MOD_ID, name),
                     new com.oliver.erydon.item.CopingItem(block, settings));
         }
         if (block instanceof LayerBlock) {
-            return Registry.register(Registries.ITEM, new Identifier(Erydon.MOD_ID, name),
+            return Registry.register(Registries.ITEM, Identifier.of(Erydon.MOD_ID, name),
                     new com.oliver.erydon.item.ErydonLayerItem(block, settings));
         }
         if (block instanceof GlazingVerticalSlopeBlock) {
-            return Registry.register(Registries.ITEM, new Identifier(Erydon.MOD_ID, name),
+            return Registry.register(Registries.ITEM, Identifier.of(Erydon.MOD_ID, name),
                     new com.oliver.erydon.item.GlazingVerticalDiagonalItem(block, settings));
         }
-        return Registry.register(Registries.ITEM, new Identifier(Erydon.MOD_ID, name),
+        return Registry.register(Registries.ITEM, Identifier.of(Erydon.MOD_ID, name),
                 new com.oliver.erydon.item.ErydonBlockItem(block, settings));
     }
 

@@ -1,6 +1,6 @@
 package com.oliver.erydon.mixin;
 
-import com.google.common.collect.ImmutableMap;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import com.google.common.collect.Table;
 import com.oliver.erydon.state.ArchPropertyMaps;
 import com.oliver.erydon.state.ArchStateTransitions;
@@ -18,7 +18,7 @@ import java.util.Map;
 @Mixin(value = State.class, priority = 2000)
 public abstract class ArchStateTransitionsMixin<O, S> {
     @Shadow @Final protected O owner;
-    @Shadow @Final private ImmutableMap<Property<?>, Comparable<?>> entries;
+    @Shadow @Final private Reference2ObjectArrayMap<Property<?>, Comparable<?>> propertyMap;
     @Shadow private Table<Property<?>, Comparable<?>, S> withTable;
 
     // Only replace vanilla's dense-table construction. An optimizer such as
@@ -31,7 +31,7 @@ public abstract class ArchStateTransitionsMixin<O, S> {
     private void erydon$compactArchTransitions(Map<Map<Property<?>, Comparable<?>>, S> states, CallbackInfo ci) {
         if (ArchPropertyMaps.compact(owner)) {
             if (withTable != null) throw new IllegalStateException("Shared family transitions already initialized");
-            withTable = ArchStateTransitions.create(owner, states, entries);
+            withTable = ArchStateTransitions.create(owner, states, propertyMap);
             ci.cancel();
         }
     }

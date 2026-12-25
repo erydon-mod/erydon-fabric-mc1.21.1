@@ -14,7 +14,7 @@ import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.Properties;
-import net.minecraft.util.ActionResult;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Hand;
@@ -132,14 +132,14 @@ public class LayerVerticalBlock extends Block implements StackableLayer {
 
     // noinspection DuplicatedCode
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos,
+    public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack usedStack, BlockState state, World world, BlockPos pos,
                               PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack held = player.getStackInHand(hand);
-        if (!held.isOf(this.asItem())) return ActionResult.PASS;
-        if (player.isSneaking() || hit.getSide().getAxis() != Direction.Axis.Y) return ActionResult.PASS;
+        if (!held.isOf(this.asItem())) return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (player.isSneaking() || hit.getSide().getAxis() != Direction.Axis.Y) return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 
         int current = state.get(LAYERS);
-        if (current >= 8) return ActionResult.PASS;
+        if (current >= 8) return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 
         BlockState newState = state.with(LAYERS, current + 1);
         world.setBlockState(pos, newState, Block.NOTIFY_ALL);
@@ -150,7 +150,7 @@ public class LayerVerticalBlock extends Block implements StackableLayer {
                     soundGroup.getPitch() * 0.8F);
         }
         if (!player.isCreative()) held.decrement(1);
-        return ActionResult.SUCCESS;
+        return ItemActionResult.SUCCESS;
     }
 
     @Override

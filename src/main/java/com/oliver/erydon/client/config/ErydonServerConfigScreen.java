@@ -8,7 +8,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 /** Shared save, permission, and status behaviour for server-owned settings. */
-abstract class ErydonServerConfigScreen extends Screen {
+abstract class ErydonServerConfigScreen extends ErydonConfigUi.PanelScreen {
     protected final Screen parent;
 
     private boolean saving;

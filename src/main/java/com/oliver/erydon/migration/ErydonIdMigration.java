@@ -322,6 +322,6 @@ public final class ErydonIdMigration {
     }
 
     private static Identifier id(String path) {
-        return new Identifier(Erydon.MOD_ID, path);
+        return Identifier.of(Erydon.MOD_ID, path);
     }
 }

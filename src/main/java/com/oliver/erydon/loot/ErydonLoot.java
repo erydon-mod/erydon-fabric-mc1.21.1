@@ -16,7 +16,8 @@ import net.minecraft.util.Identifier;
 public final class ErydonLoot {
 
     public static void init() {
-        LootTableEvents.REPLACE.register((resourceManager, lootManager, id, original, source) -> {
+        LootTableEvents.REPLACE.register((key, original, source) -> {
+            Identifier id = key.getValue();
             // Only touch our own loot tables
             if (!id.getNamespace().equals(Erydon.MOD_ID)) {
                 return null;
@@ -34,7 +35,7 @@ public final class ErydonLoot {
 
             // Derive the block id: erydon:blocks/aganite_block -> erydon:aganite_block
             String blockPath = id.getPath().substring("blocks/".length());
-            Identifier blockId = new Identifier(Erydon.MOD_ID, blockPath);
+            Identifier blockId = Identifier.of(Erydon.MOD_ID, blockPath);
             Block block = Registries.BLOCK.get(blockId);
 
             // If somehow there is no such block, bail out

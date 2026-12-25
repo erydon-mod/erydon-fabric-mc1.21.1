@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Read-only diagnostics; each profile caches one raw-marker read. */
-public final class ErydonCollectionStatusScreen extends Screen {
+public final class ErydonCollectionStatusScreen extends ErydonConfigUi.PanelScreen {
     private final Screen parent;
     private final List<BodyLine> lines = new ArrayList<>();
     private final List<Text> paragraphs = new ArrayList<>();
@@ -110,7 +110,7 @@ public final class ErydonCollectionStatusScreen extends Screen {
         context.disableScissor();
         super.render(context, mouseX, mouseY, delta);
     }
-    @Override public boolean mouseScrolled(double x, double y, double amount) {
+    @Override public boolean mouseScrolled(double x, double y, double horizontalAmount, double amount) {
         scroll = MathHelper.clamp(scroll - (int) Math.round(amount * lineHeight() * 3), 0, maxScroll());
         return true;
     }

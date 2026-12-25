@@ -14,7 +14,7 @@ public final class ModItemGroups {
 
     public static final ItemGroup ERYDON = Registry.register(
             Registries.ITEM_GROUP,
-            new Identifier(Erydon.MOD_ID, "erydon"),
+            Identifier.of(Erydon.MOD_ID, "erydon"),
             FabricItemGroup.builder()
                     .icon(() -> new ItemStack(ModItems.EMBLEM))
                     .displayName(Text.translatable("itemGroup.erydon"))

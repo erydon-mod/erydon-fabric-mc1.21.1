@@ -7,7 +7,7 @@ import net.minecraft.util.Util;
 
 /** Pre-rendered branding; one cached texture and one draw, only while a menu is visible. */
 final class PortoriumLogo {
-    private static final Identifier TEXTURE = new Identifier("erydon", "textures/gui/portorium_logo.png");
+    private static final Identifier TEXTURE = Identifier.of("erydon", "textures/gui/portorium_logo.png");
     private static final int FRAME_WIDTH = 256;
     private static final int FRAME_HEIGHT = 106;
     private static final int COLUMNS = 8;

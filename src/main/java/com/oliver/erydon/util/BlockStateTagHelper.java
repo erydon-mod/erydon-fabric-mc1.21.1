@@ -2,54 +2,38 @@ package com.oliver.erydon.util;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.BlockStateComponent;
+import net.minecraft.component.type.DebugStickStateComponent;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.state.StateManager;
 import net.minecraft.state.property.Property;
 
 public final class BlockStateTagHelper {
-    private static final String BLOCK_STATE_TAG_KEY = "BlockStateTag";
-
-    private BlockStateTagHelper() {
-    }
+    private BlockStateTagHelper() {}
 
     public static boolean hasBlockStateTag(ItemStack stack) {
-        if (stack.isEmpty() || !(stack.getItem() instanceof BlockItem)) {
-            return false;
-        }
-
-        NbtCompound nbt = stack.getNbt();
-        return nbt != null && nbt.contains(BLOCK_STATE_TAG_KEY, NbtElement.COMPOUND_TYPE);
+        return stack.getItem() instanceof BlockItem && stack.contains(DataComponentTypes.BLOCK_STATE);
     }
 
     public static BlockState applyBlockStateTag(BlockState state, ItemStack stack) {
-        if (!hasBlockStateTag(stack)) {
-            return state;
-        }
-
-        NbtCompound blockStateTag = stack.getNbt().getCompound(BLOCK_STATE_TAG_KEY);
-        StateManager<Block, BlockState> stateManager = state.getBlock().getStateManager();
-        BlockState result = state;
-
-        for (String key : blockStateTag.getKeys()) {
-            Property<?> property = stateManager.getProperty(key);
-            if (property == null || !result.contains(property)) {
-                continue;
-            }
-
-            result = applyProperty(result, property, blockStateTag.getString(key));
-        }
-
-        return result;
+        return hasBlockStateTag(stack) ? stack.get(DataComponentTypes.BLOCK_STATE).applyToState(state) : state;
     }
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private static <T extends Comparable<T>> BlockState applyProperty(BlockState state, Property<?> property, String serializedValue) {
-        Property<T> typedProperty = (Property<T>) property;
-        return typedProperty.parse(serializedValue)
-                .map(value -> state.with(typedProperty, value))
-                .orElse(state);
+    public static NbtCompound customData(ItemStack stack) {
+        return stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
+    }
+
+    public static String debugProperty(ItemStack stack, Block block) {
+        Property<?> property = stack.getOrDefault(DataComponentTypes.DEBUG_STICK_STATE,
+                DebugStickStateComponent.DEFAULT).properties().get(block.getRegistryEntry());
+        return property == null ? "" : property.getName();
+    }
+
+    public static void selectProperty(ItemStack stack, Block block, Property<?> property) {
+        stack.apply(DataComponentTypes.DEBUG_STICK_STATE, DebugStickStateComponent.DEFAULT,
+                selection -> selection.with(block.getRegistryEntry(), property));
     }
 }

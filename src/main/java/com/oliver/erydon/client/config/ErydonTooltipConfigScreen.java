@@ -9,7 +9,7 @@ import net.minecraft.util.math.MathHelper;
 
 import java.util.function.IntConsumer;
 
-public final class ErydonTooltipConfigScreen extends Screen {
+public final class ErydonTooltipConfigScreen extends ErydonConfigUi.PanelScreen {
     private final Screen parent;
     private boolean tooltipsEnabled;
     private int tooltipDelayMs;

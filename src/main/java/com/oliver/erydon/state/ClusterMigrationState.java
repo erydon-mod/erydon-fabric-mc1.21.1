@@ -24,8 +24,7 @@ public final class ClusterMigrationState extends PersistentState {
     public static ClusterMigrationState get(MinecraftServer server) {
         ServerWorld overworld = server.getOverworld();
         return overworld.getPersistentStateManager().getOrCreate(
-                ClusterMigrationState::fromNbt,
-                ClusterMigrationState::new,
+                new PersistentState.Type<>(ClusterMigrationState::new, (nbt, registries) -> ClusterMigrationState.fromNbt(nbt), null),
                 DATA_KEY
         );
     }
@@ -79,7 +78,7 @@ public final class ClusterMigrationState extends PersistentState {
     }
 
     @Override
-    public NbtCompound writeNbt(NbtCompound nbt) {
+    public NbtCompound writeNbt(NbtCompound nbt, net.minecraft.registry.RegistryWrapper.WrapperLookup registries) {
         nbt.putInt(VERSION_TAG, version);
 
         NbtCompound processedChunks = new NbtCompound();

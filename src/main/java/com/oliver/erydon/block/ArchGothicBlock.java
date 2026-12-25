@@ -6,6 +6,11 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 
 public class ArchGothicBlock extends ArchModernBlock {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends ArchGothicBlock> getCodec() {
+        return createCodec(ArchGothicBlock::new);
+    }
+
     private static final VoxelShape SHAPE_EMPTY = VoxelShapes.empty();
     private static final VoxelShape SHAPE_CORNER_SMALL = makeCornerSmallShape();
     private static final VoxelShape SHAPE_CORNER_MEDIUM = makeCornerMediumShape();

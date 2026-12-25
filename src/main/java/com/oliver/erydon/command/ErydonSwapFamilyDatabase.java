@@ -449,7 +449,7 @@ final class ErydonSwapFamilyDatabase {
         public Identifier targetId(FamilySpec targetFamily) {
             String targetForm = targetFamily.isMaterialGroup() ? materialForm : finishForm;
             String canonicalTargetPath = targetFamily.buildPath(targetForm);
-            return new Identifier(namespace, registeredPath(namespace, canonicalTargetPath));
+            return Identifier.of(namespace, registeredPath(namespace, canonicalTargetPath));
         }
 
         public String targetPath(FamilySpec targetFamily) {
@@ -590,7 +590,7 @@ final class ErydonSwapFamilyDatabase {
         private static AvailabilityIndex fromErydonPaths(Set<String> registeredBlockPaths) {
             Set<Identifier> ids = new LinkedHashSet<>();
             for (String path : registeredBlockPaths) {
-                ids.add(new Identifier(Erydon.MOD_ID, path));
+                ids.add(Identifier.of(Erydon.MOD_ID, path));
             }
             return fromIds(ids);
         }
@@ -602,7 +602,7 @@ final class ErydonSwapFamilyDatabase {
                     continue;
                 }
                 String canonicalPath = canonicalPath(id);
-                canonicalIds.add(new Identifier(
+                canonicalIds.add(Identifier.of(
                         id.getNamespace(), registeredPath(id.getNamespace(), canonicalPath)));
             }
 

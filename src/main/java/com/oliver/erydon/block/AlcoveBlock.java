@@ -20,7 +20,7 @@ import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Hand;
@@ -41,6 +41,11 @@ import java.util.Queue;
 import java.util.Set;
 
 public class AlcoveBlock extends HorizontalFacingBlock implements Waterloggable, ClusterRebuildableBlock {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends AlcoveBlock> getCodec() {
+        return createCodec(settings -> new AlcoveBlock(settings, maxClusterWidth, geometryProfile));
+    }
+
     private static final String SPAN_OVERRIDE_SCOPE = ClusterManualLockState.ALCOVE_SCOPE + "_span";
     private static final String WIDTH_OVERRIDE_SCOPE = ClusterManualLockState.ALCOVE_SCOPE + "_width";
 
@@ -160,20 +165,20 @@ public class AlcoveBlock extends HorizontalFacingBlock implements Waterloggable,
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos,
+    public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack usedStack, BlockState state, World world, BlockPos pos,
                               PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack held = player.getStackInHand(hand);
         if (!held.isOf(Items.DEBUG_STICK)) {
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         if (world.isClient) {
-            return ActionResult.SUCCESS;
+            return ItemActionResult.SUCCESS;
         }
 
         Set<BlockPos> component = collectComponent(world, pos, state.get(FACING));
         if (component.isEmpty()) {
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         AlcoveClusterWidth current = inferWidthOverride(world, component);
@@ -181,7 +186,7 @@ public class AlcoveBlock extends HorizontalFacingBlock implements Waterloggable,
         applyWidthOverride(world, component, next);
         updateClusterAround(world, pos);
         player.sendMessage(Text.literal("Alcove cluster width: " + next.debugLabel()), true);
-        return ActionResult.CONSUME;
+        return ItemActionResult.CONSUME;
     }
 
     @Override

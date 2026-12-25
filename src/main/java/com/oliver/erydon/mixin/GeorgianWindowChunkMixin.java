@@ -18,7 +18,7 @@ abstract class GeorgianWindowChunkMixin {
     // still distinguishes old palette entries collapsed by the compact codec.
     @Inject(method = "deserialize", at = @At("RETURN"), require = 1)
     private static void erydon$restoreLockedWindows(ServerWorld world, PointOfInterestStorage poi,
-                                                    ChunkPos pos, NbtCompound nbt,
+                                                    net.minecraft.world.storage.StorageKey storage, ChunkPos pos, NbtCompound nbt,
                                                     CallbackInfoReturnable<ProtoChunk> result) {
         GeorgianWindowMigration.capture(world, pos, nbt, result.getReturnValue());
     }

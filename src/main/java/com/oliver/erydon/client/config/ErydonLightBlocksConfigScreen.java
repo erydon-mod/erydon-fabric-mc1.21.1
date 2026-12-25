@@ -184,12 +184,12 @@ public final class ErydonLightBlocksConfigScreen extends ErydonServerConfigScree
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double amount) {
         if (isInsideList(mouseX, mouseY) && maxScroll() > 0) {
             setScrollY(scrollY - (int) Math.round(amount * ROW_HEIGHT));
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, amount);
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, amount);
     }
 
     @Override

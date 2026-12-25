@@ -8,6 +8,9 @@ import com.oliver.erydon.block.LayerMultifaceBlock;
 import com.oliver.erydon.block.StairsSpiralLargeBlock;
 import com.oliver.erydon.state.AuthoredBlockSettings;
 import com.oliver.erydon.util.BlockStateTagHelper;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.BlockStateComponent;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.item.BlockItem;
@@ -34,17 +37,17 @@ public final class PickedBlockProperties {
     public static ItemStack stackFor(BlockView world, BlockPos pos, BlockState state, boolean copy) {
         ItemStack stack = new ItemStack(state.getBlock());
         if (!copy || stack.isEmpty()) return stack;
-        NbtCompound properties = new NbtCompound();
+        BlockStateComponent properties = BlockStateComponent.DEFAULT;
         for (Property<?> property : state.getProperties()) {
-            if (canPlace(state.getBlock(), property)) putProperty(properties, state, property);
+            if (canPlace(state.getBlock(), property)) properties = properties.with(property, state);
         }
-        if (!properties.isEmpty()) stack.setSubNbt("BlockStateTag", properties);
-        if (state.getBlock() instanceof LayerMultifaceBlock) stack.getOrCreateNbt().putBoolean(COPIED_FACES, true);
+        if (!properties.isEmpty()) stack.set(DataComponentTypes.BLOCK_STATE, properties);
+        if (state.getBlock() instanceof LayerMultifaceBlock) NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.putBoolean(COPIED_FACES, true));
         if (state.getBlock() instanceof EktabronBlock) {
-            stack.getOrCreateNbt().putByte(DIAMETER, (byte) EktabronLayout.part(state.get(EktabronBlock.PART)).diameter());
+            NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.putByte(DIAMETER, (byte) EktabronLayout.part(state.get(EktabronBlock.PART)).diameter()));
         }
         NbtCompound settings = AuthoredBlockSettings.capture(world, pos, state);
-        if (settings != null) stack.setSubNbt(SETTINGS, settings);
+        if (settings != null) NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, nbt -> nbt.put(SETTINGS, settings));
         return stack;
     }
 
@@ -56,20 +59,17 @@ public final class PickedBlockProperties {
         return !(block instanceof StairsSpiralLargeBlock) || property != StairsSpiralLargeBlock.PART;
     }
 
-    private static <T extends Comparable<T>> void putProperty(NbtCompound out, BlockState state, Property<T> property) {
-        out.putString(property.getName(), property.name(state.get(property)));
-    }
 
     public static boolean copiedFaces(ItemStack stack) {
-        return stack.getNbt() != null && stack.getNbt().getBoolean(COPIED_FACES);
+        return BlockStateTagHelper.customData(stack).getBoolean(COPIED_FACES);
     }
 
     public static int ektabronDiameter(ItemStack stack) {
-        return stack.getNbt() != null ? stack.getNbt().getByte(DIAMETER) : 0;
+        return BlockStateTagHelper.customData(stack).getByte(DIAMETER);
     }
 
     public static void restoreSettings(ServerWorld world, BlockPos pos, ItemStack stack) {
-        NbtCompound nbt = stack.getNbt();
+        NbtCompound nbt = BlockStateTagHelper.customData(stack);
         if (nbt == null || !nbt.contains(SETTINGS, NbtElement.COMPOUND_TYPE)) return;
         BlockState placed = world.getBlockState(pos);
         if (!(stack.getItem() instanceof BlockItem item) || !placed.isOf(item.getBlock()) || !owns(placed)) return;

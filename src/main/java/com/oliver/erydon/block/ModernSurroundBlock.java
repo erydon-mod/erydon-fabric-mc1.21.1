@@ -5,6 +5,11 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 
 public class ModernSurroundBlock extends HandedSurroundBlock {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends ModernSurroundBlock> getCodec() {
+        return createCodec(ModernSurroundBlock::new);
+    }
+
 
     private static final VoxelShape SHAPE_CORBEL = makeModernCorbelShape();
     private static final VoxelShape SHAPE_CORBEL_LH = makeModernCorbelLhShape();

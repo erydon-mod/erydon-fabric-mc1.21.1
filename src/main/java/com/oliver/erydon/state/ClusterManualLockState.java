@@ -83,8 +83,7 @@ public final class ClusterManualLockState extends PersistentState {
 
     public static ClusterManualLockState get(ServerWorld world) {
         return world.getPersistentStateManager().getOrCreate(
-                ClusterManualLockState::fromNbt,
-                ClusterManualLockState::new,
+                new PersistentState.Type<>(ClusterManualLockState::new, (nbt, registries) -> ClusterManualLockState.fromNbt(nbt), null),
                 DATA_KEY
         );
     }
@@ -223,7 +222,7 @@ public final class ClusterManualLockState extends PersistentState {
     }
 
     @Override
-    public NbtCompound writeNbt(NbtCompound nbt) {
+    public NbtCompound writeNbt(NbtCompound nbt, net.minecraft.registry.RegistryWrapper.WrapperLookup registries) {
         NbtCompound locks = new NbtCompound();
 
         for (Map.Entry<String, Set<Long>> entry : new TreeMap<>(lockedPositionsByScope).entrySet()) {

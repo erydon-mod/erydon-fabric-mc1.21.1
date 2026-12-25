@@ -24,7 +24,7 @@ import net.minecraft.item.Items;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Hand;
@@ -54,6 +54,11 @@ import net.minecraft.util.Identifier;
  * in later passes.
  */
 public class SurroundBlock extends HorizontalFacingBlock implements ClusterRebuildableBlock {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends SurroundBlock> getCodec() {
+        return createCodec(SurroundBlock::new);
+    }
+
 
     private static final String MANUAL_LOCK_SCOPE = ClusterManualLockState.SURROUND_SCOPE;
 
@@ -65,7 +70,7 @@ public class SurroundBlock extends HorizontalFacingBlock implements ClusterRebui
             EnumProperty.of("section", Section.class);
 
     public static final TagKey<Block> SURROUND_PARTS_TAG =
-            TagKey.of(RegistryKeys.BLOCK, new Identifier("erydon", "surround_parts"));
+            TagKey.of(RegistryKeys.BLOCK, Identifier.of("erydon", "surround_parts"));
 
     // --- Static voxel shapes (local, facing NORTH) ----------------------------
 
@@ -604,18 +609,18 @@ public class SurroundBlock extends HorizontalFacingBlock implements ClusterRebui
     // --- Use / debug-stick hook ----------------------------------------------
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos,
+    public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack usedStack, BlockState state, World world, BlockPos pos,
                               PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack held = player.getStackInHand(hand);
 
         // Only care about debug stick
         if (!isDebugStick(held)) {
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         if (player.isSneaking()) {
             if (world.isClient) {
-                return ActionResult.SUCCESS;
+                return ItemActionResult.SUCCESS;
             }
 
             boolean locked = toggleManualLock(world, pos);
@@ -623,11 +628,11 @@ public class SurroundBlock extends HorizontalFacingBlock implements ClusterRebui
                 handleClusterChangeOnPlaced(world, pos, state);
             }
             player.sendMessage(Text.literal("Surround mode: " + (locked ? "manual" : "auto")), true);
-            return ActionResult.SUCCESS;
+            return ItemActionResult.SUCCESS;
         }
 
         // Let the debug stick handle the visible properties; section is internal.
-        return ActionResult.PASS;
+        return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     private boolean isDebugStick(ItemStack stack) {

@@ -9,7 +9,7 @@ import net.minecraft.util.Identifier;
 /** Functional block tags; these are not player-facing item catalogue categories. */
 public final class ErydonBlockTags {
     public static final TagKey<Block> IMPERMEABLE = TagKey.of(
-            RegistryKeys.BLOCK, new Identifier(Erydon.MOD_ID, "internal/impermeable"));
+            RegistryKeys.BLOCK, Identifier.of(Erydon.MOD_ID, "internal/impermeable"));
 
     private ErydonBlockTags() { }
 }

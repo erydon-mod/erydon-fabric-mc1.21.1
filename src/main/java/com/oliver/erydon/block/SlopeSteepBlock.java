@@ -27,6 +27,11 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 
 public class SlopeSteepBlock extends HorizontalFacingBlock implements Waterloggable {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends SlopeSteepBlock> getCodec() {
+        return createCodec(settings -> new SlopeSteepBlock(settings, variant));
+    }
+
 
     public enum Variant {
         LOWER,
@@ -156,7 +161,7 @@ public class SlopeSteepBlock extends HorizontalFacingBlock implements Waterlogga
     }
 
     @Override
-    public boolean canFillWithFluid(BlockView world, BlockPos pos, BlockState state, Fluid fluid) {
+    public boolean canFillWithFluid(net.minecraft.entity.player.PlayerEntity player, BlockView world, BlockPos pos, BlockState state, Fluid fluid) {
         return !state.get(WATERLOGGED) && fluid == Fluids.WATER;
     }
 

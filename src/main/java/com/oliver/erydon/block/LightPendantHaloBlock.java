@@ -17,7 +17,8 @@ public final class LightPendantHaloBlock extends Block implements ConfigurableLu
     public static final BooleanProperty LIT = Properties.LIT;
 
     public LightPendantHaloBlock(Settings settings) {
-        super(settings);
+        // Vanilla LIGHT now reads WATERLOGGED for map color. This invisible helper only has LIT.
+        super(settings.mapColor(net.minecraft.block.MapColor.CLEAR));
         this.setDefaultState(this.getStateManager().getDefaultState().with(LIT, true));
     }
 

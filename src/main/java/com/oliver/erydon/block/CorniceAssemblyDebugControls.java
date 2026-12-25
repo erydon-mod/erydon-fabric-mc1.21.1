@@ -30,15 +30,14 @@ public final class CorniceAssemblyDebugControls {
                 .sorted(Comparator.comparing(Property::getName)).toList();
         if (properties.isEmpty()) return false;
         String id = Registries.BLOCK.getId(part.getBlock()).toString();
-        var remembered = stack.getOrCreateSubNbt("DebugProperty");
-        String selectedName = remembered.getString(id);
+        String selectedName = com.oliver.erydon.util.BlockStateTagHelper.debugProperty(stack, part.getBlock());
         int selectedIndex = 0;
         for (int i = 0; i < properties.size(); i++) {
             if (properties.get(i).getName().equals(selectedName)) selectedIndex = i;
         }
         if (!update) selectedIndex = Math.floorMod(selectedIndex + (player.shouldCancelInteraction() ? -1 : 1), properties.size());
         Property<?> selected = properties.get(selectedIndex);
-        remembered.putString(id, selected.getName());
+        com.oliver.erydon.util.BlockStateTagHelper.selectProperty(stack, part.getBlock(), selected);
         BlockState displayed = part;
         if (update) {
             BlockState next = cycle(part, selected, player.shouldCancelInteraction());

@@ -15,7 +15,7 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Hand;
@@ -190,21 +190,21 @@ public class DiagonalWallBlock extends WallBlock implements ClusterRebuildableBl
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos,
+    public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack usedStack, BlockState state, World world, BlockPos pos,
                               PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (player.getStackInHand(hand).isOf(Items.DEBUG_STICK)) {
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (hand != Hand.MAIN_HAND
                 || player.isSneaking()
                 || hit.getSide().getAxis() == Direction.Axis.Y) {
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (world.isClient) {
-            return ActionResult.SUCCESS;
+            return ItemActionResult.SUCCESS;
         }
         if (!(world instanceof ServerWorld serverWorld)) {
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         GeorgianWallPierSpacing next = pierSpacing(world, pos).next();
@@ -221,7 +221,7 @@ public class DiagonalWallBlock extends WallBlock implements ClusterRebuildableBl
             player.sendMessage(Text.translatable(
                     "message.erydon.georgian_wall.pier_spacing.failed"), true);
         }
-        return ActionResult.CONSUME;
+        return ItemActionResult.CONSUME;
     }
 
     @Override

@@ -24,7 +24,7 @@ public final class ModBlockEntities {
             return;
         }
         assemblyBlock = block;
-        corniceAssembly = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier("erydon", "cornice_assembly"),
+        corniceAssembly = Registry.register(Registries.BLOCK_ENTITY_TYPE, Identifier.of("erydon", "cornice_assembly"),
                 FabricBlockEntityTypeBuilder.create(CorniceAssemblyBlockEntity::new, block).build());
     }
 

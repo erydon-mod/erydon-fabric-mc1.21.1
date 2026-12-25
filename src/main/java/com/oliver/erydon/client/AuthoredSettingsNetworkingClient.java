@@ -64,57 +64,53 @@ public final class AuthoredSettingsNetworkingClient {
             WORLDS.clear();
             windows = null;
         });
-        ClientPlayNetworking.registerGlobalReceiver(AuthoredSettingsNetworking.UPDATE, (client, handler, buf, response) -> {
-            var dimension = buf.readIdentifier();
-            int count = buf.readVarInt();
-            if (count < 0 || count > AuthoredSettingsNetworking.MAX_ENTRIES) return;
-            long[] positions = new long[count];
-            int[] values = new int[count];
+        ClientPlayNetworking.registerGlobalReceiver(AuthoredSettingsNetworking.UPDATE, (update, context) -> {
+            var client = context.client();
+            var world = client.world;
+            if (world == null || client.getNetworkHandler() == null
+                    || context.responseSender() != ClientPlayNetworking.getSender()
+                    || !update.dimension().equals(world.getRegistryKey().getValue())) return;
+            long[] positions = update.positions();
+            int[] values = update.values();
+            int count = positions.length;
+            if (count == 0) return;
+            var chunks = WORLDS.computeIfAbsent(world, ignored -> new Long2ObjectOpenHashMap<>());
+            // The server sends one chunk per packet.
+            Long2IntOpenHashMap updates = null;
+            long chunk = 0;
             for (int i = 0; i < count; i++) {
-                positions[i] = buf.readLong();
-                values[i] = buf.readUnsignedShort();
+                chunk = ChunkPos.toLong(BlockPos.unpackLongX(positions[i]) >> 4, BlockPos.unpackLongZ(positions[i]) >> 4);
+                var old = chunks.get(chunk);
+                int before = old == null ? 0 : AuthoredBlockSettings.windowLayout(old.get(positions[i]));
+                int after = AuthoredBlockSettings.windowLayout(values[i]);
+                if (before != after) {
+                    if (updates == null) {
+                        Windows snapshot = windows;
+                        var existing = snapshot != null && snapshot.world().get() == world
+                                ? snapshot.chunks().get(chunk) : null;
+                        updates = existing == null ? new Long2IntOpenHashMap() : existing.clone();
+                    }
+                    if (after == 0) updates.remove(positions[i]);
+                    else updates.put(positions[i], after);
+                }
+                if (values[i] != 0) {
+                    chunks.computeIfAbsent(chunk, ignored -> new Long2IntOpenHashMap()).put(positions[i], values[i]);
+                } else {
+                    var entries = chunks.get(chunk);
+                    if (entries != null) {
+                        entries.remove(positions[i]);
+                        if (entries.isEmpty()) chunks.remove(chunk);
+                    }
+                }
             }
-            client.execute(() -> {
-                var world = client.world;
-                if (world == null || !dimension.equals(world.getRegistryKey().getValue()) || handler != client.getNetworkHandler()) return;
-                var chunks = WORLDS.computeIfAbsent(world, ignored -> new Long2ObjectOpenHashMap<>());
-                // The server sends one chunk per packet.
-                Long2IntOpenHashMap updates = null;
-                long chunk = 0;
-                for (int i = 0; i < count; i++) {
-                    chunk = ChunkPos.toLong(BlockPos.unpackLongX(positions[i]) >> 4, BlockPos.unpackLongZ(positions[i]) >> 4);
-                    var old = chunks.get(chunk);
-                    int before = old == null ? 0 : AuthoredBlockSettings.windowLayout(old.get(positions[i]));
-                    int after = AuthoredBlockSettings.windowLayout(values[i]);
-                    if (before != after) {
-                        if (updates == null) {
-                            Windows snapshot = windows;
-                            var existing = snapshot != null && snapshot.world().get() == world
-                                    ? snapshot.chunks().get(chunk) : null;
-                            updates = existing == null ? new Long2IntOpenHashMap() : existing.clone();
-                        }
-                        if (after == 0) updates.remove(positions[i]);
-                        else updates.put(positions[i], after);
-                    }
-                    if (values[i] != 0) {
-                        chunks.computeIfAbsent(chunk, ignored -> new Long2IntOpenHashMap()).put(positions[i], values[i]);
-                    } else {
-                        var entries = chunks.get(chunk);
-                        if (entries != null) {
-                            entries.remove(positions[i]);
-                            if (entries.isEmpty()) chunks.remove(chunk);
-                        }
-                    }
+            if (updates != null) {
+                publish(world, chunk, updates);
+                for (long position : positions) {
+                    int x = BlockPos.unpackLongX(position), y = BlockPos.unpackLongY(position);
+                    int z = BlockPos.unpackLongZ(position);
+                    client.worldRenderer.scheduleBlockRenders(x - 1, y - 1, z - 1, x + 1, y + 1, z + 1);
                 }
-                if (updates != null) {
-                    publish(world, chunk, updates);
-                    for (long position : positions) {
-                        int x = BlockPos.unpackLongX(position), y = BlockPos.unpackLongY(position);
-                        int z = BlockPos.unpackLongZ(position);
-                        client.worldRenderer.scheduleBlockRenders(x - 1, y - 1, z - 1, x + 1, y + 1, z + 1);
-                    }
-                }
-            });
+            }
         });
     }
 }

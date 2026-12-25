@@ -182,8 +182,8 @@ public final class SlopeVerticalLayerBlock extends Block implements StackableLay
     }
 
     @Override
-    public boolean canFillWithFluid(BlockView world, BlockPos pos, BlockState state, Fluid fluid) {
-        return !isFull(state) && StackableLayer.super.canFillWithFluid(world, pos, state, fluid);
+    public boolean canFillWithFluid(net.minecraft.entity.player.PlayerEntity player, BlockView world, BlockPos pos, BlockState state, Fluid fluid) {
+        return !isFull(state) && StackableLayer.super.canFillWithFluid(player, world, pos, state, fluid);
     }
 
     @Override

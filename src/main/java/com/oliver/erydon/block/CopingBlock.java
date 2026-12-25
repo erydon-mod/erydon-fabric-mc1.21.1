@@ -22,6 +22,11 @@ import net.minecraft.world.WorldView;
 
 /** One item chooses its surface profile from the supporting cell below. */
 public final class CopingBlock extends HorizontalFacingBlock implements Waterloggable {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends CopingBlock> getCodec() {
+        return createCodec(settings -> new CopingBlock(settings, design));
+    }
+
     public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
     public static final EnumProperty<Surface> SURFACE = EnumProperty.of("surface", Surface.class);
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;

@@ -265,15 +265,10 @@ public final class CorniceAssembly {
 
     public static ItemStack stackFor(BlockState part) {
         ItemStack stack = new ItemStack(part.getBlock());
-        NbtCompound properties = new NbtCompound();
-        for (var entry : part.getEntries().entrySet()) putProperty(properties, entry.getKey(), entry.getValue());
-        stack.getOrCreateNbt().put("BlockStateTag", properties);
+        var properties = net.minecraft.component.type.BlockStateComponent.DEFAULT;
+        for (var property : part.getProperties()) properties = properties.with(property, part);
+        stack.set(net.minecraft.component.DataComponentTypes.BLOCK_STATE, properties);
         return stack;
-    }
-
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private static void putProperty(NbtCompound nbt, Property property, Comparable value) {
-        nbt.putString(property.getName(), property.name(value));
     }
 
     public static Contents toWorld(Contents local, BlockState basis) {

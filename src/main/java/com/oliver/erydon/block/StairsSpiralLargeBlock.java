@@ -38,6 +38,11 @@ import java.util.Set;
  * single world model extends across the former four-block footprint.</p>
  */
 public class StairsSpiralLargeBlock extends HorizontalFacingBlock implements ClusterRebuildableBlock {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends StairsSpiralLargeBlock> getCodec() {
+        return createCodec(StairsSpiralLargeBlock::new);
+    }
+
     public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
 
     public enum Part implements StringIdentifiable {
@@ -388,7 +393,7 @@ public class StairsSpiralLargeBlock extends HorizontalFacingBlock implements Clu
     }
 
     @Override
-    public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+    public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         if (!world.isClient && isLegacyLayer(world, pos, state)) {
             BlockPos anchor = legacyAnchorPos(pos, state);
             BlockState anchorState = world.getBlockState(anchor);
@@ -396,9 +401,9 @@ public class StairsSpiralLargeBlock extends HorizontalFacingBlock implements Clu
             if (!player.isCreative() && anchorState.isOf(this)) {
                 Block.dropStacks(anchorState, world, anchor, null, player, player.getMainHandStack());
             }
-            return;
+            return state;
         }
-        super.onBreak(world, pos, state, player);
+        return super.onBreak(world, pos, state, player);
     }
 
     private boolean isLegacyLayer(World world, BlockPos pos, BlockState state) {

@@ -4,6 +4,7 @@ import net.minecraft.client.MinecraftClient;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.gui.tooltip.Tooltip;
@@ -28,6 +29,18 @@ import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 
 final class ErydonConfigUi {
+    abstract static class PanelScreen extends Screen {
+        protected PanelScreen(Text title) {
+            super(title);
+        }
+
+        @Override
+        public final void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+            // Screen.render now draws this before the widgets. Each panel has
+            // already drawn its own full-screen background and foreground.
+        }
+    }
+
     enum StatusTone {
         NEUTRAL,
         SUCCESS,
@@ -57,21 +70,21 @@ final class ErydonConfigUi {
     private static final int PANEL_CENTER_SOURCE_WIDTH = 320;
     private static final int PANEL_CENTER_WIDTH = PANEL_CENTER_SOURCE_WIDTH / 2;
     private static final int PANEL_SIDE_SOURCE_WIDTH = (PANEL_TEXTURE_WIDTH - PANEL_CENTER_SOURCE_WIDTH) / 2;
-    private static final Identifier PANEL_TEXTURE = new Identifier(
+    private static final Identifier PANEL_TEXTURE = Identifier.of(
             "erydon",
             "textures/gui/glacium_config_background.png"
     );
     private static final int NERIUM_TILE_SIZE = 1024;
     private static final int SAMPLE_VARIATION = 96;
-    private static final Identifier NERIUM_TEXTURE = new Identifier(
+    private static final Identifier NERIUM_TEXTURE = Identifier.of(
             "erydon",
             "textures/gui/nerium_control_background.png"
     );
-    private static final Identifier CINZEL_FONT = new Identifier("erydon", "cinzel");
-    private static final Identifier CHECK_MARK = new Identifier("erydon", "textures/gui/status_check.png");
+    private static final Identifier CINZEL_FONT = Identifier.of("erydon", "cinzel");
+    private static final Identifier CHECK_MARK = Identifier.of("erydon", "textures/gui/status_check.png");
     private static final int CHECK_MARK_TEXTURE_SIZE = 32;
-    private static final Identifier PORTORIUM_TEXTURE = new Identifier("erydon", "textures/gui/portorium_control_background.png");
-    private static final Identifier PORTORIUM_FRAME = new Identifier("erydon", "textures/gui/portorium_control_frame.png");
+    private static final Identifier PORTORIUM_TEXTURE = Identifier.of("erydon", "textures/gui/portorium_control_background.png");
+    private static final Identifier PORTORIUM_FRAME = Identifier.of("erydon", "textures/gui/portorium_control_frame.png");
     private static final int PORTORIUM_SOURCE_SCALE = 4;
     private static final int BUTTON_TEXT_COLOR = 0xFFF8F3E8;
     private static final int BRONZE = 0xFFC9AB70;
@@ -90,7 +103,7 @@ final class ErydonConfigUi {
     private static final int SLIDER_HANDLE_TEXTURE_HEIGHT = 40;
     private static final int SLIDER_HANDLE_WIDTH = 7;
     private static final int SLIDER_HANDLE_HEIGHT = 15;
-    private static final Identifier SLIDER_HANDLE_TEXTURE = new Identifier(
+    private static final Identifier SLIDER_HANDLE_TEXTURE = Identifier.of(
             "erydon",
             "textures/gui/slider_handle_slim.png"
     );
@@ -700,7 +713,7 @@ final class ErydonConfigUi {
         Button withStoneTexture(String material) {
             stoneTextures = new Identifier[6];
             for (int i = 0; i < stoneTextures.length; i++) {
-                stoneTextures[i] = new Identifier("minecraft", "textures/optifine/ctm/" + material + "/" + i + ".png");
+                stoneTextures[i] = Identifier.of("minecraft", "textures/optifine/ctm/" + material + "/" + i + ".png");
             }
             return this;
         }
@@ -735,7 +748,7 @@ final class ErydonConfigUi {
         }
 
         @Override
-        protected void renderButton(DrawContext context, int mouseX, int mouseY, float delta) {
+        protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
             int left = getX();
             int top = getY();
             int right = left + width;
@@ -819,7 +832,7 @@ final class ErydonConfigUi {
         }
 
         @Override
-        protected void renderButton(DrawContext context, int mouseX, int mouseY, float delta) {
+        protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
             int left = getX();
             int top = getY();
             int right = left + width;
@@ -886,7 +899,7 @@ final class ErydonConfigUi {
         }
 
         @Override
-        public final void renderButton(DrawContext context, int mouseX, int mouseY, float delta) {
+        public final void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
             int left = getX();
             int top = getY();
             int right = left + width;
@@ -959,7 +972,7 @@ final class ErydonConfigUi {
         }
 
         @Override
-        protected void renderButton(DrawContext context, int mouseX, int mouseY, float delta) {
+        protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
             int max = max();
             active = max > 0;
             int handleHeight = handleHeight();
@@ -1006,7 +1019,7 @@ final class ErydonConfigUi {
         }
 
         @Override
-        public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double amount) {
             if (!active || !isMouseOver(mouseX, mouseY)) {
                 return false;
             }
@@ -1072,7 +1085,7 @@ final class ErydonConfigUi {
         }
 
         @Override
-        protected void renderButton(DrawContext context, int mouseX, int mouseY, float delta) {
+        protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
             int color = isSelected() ? 0xFF173B63 : 0xFF244F78;
             FittedText fitted = fitReadableText(getMessage(), width - 4, BODY_TEXT_SCALE);
             int textWidth = Math.min(width - 4, Math.round(ErydonConfigUi.textWidth(readable(fitted.text())) * BODY_TEXT_SCALE));

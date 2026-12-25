@@ -1,6 +1,6 @@
 package com.oliver.erydon.state;
 
-import com.google.common.collect.ImmutableMap;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import com.mojang.datafixers.util.Pair;
 import com.oliver.erydon.block.*;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -62,7 +62,7 @@ public final class ArchPropertyMaps {
     final int[] strides;
     final int size;
     private final List<Object2IntOpenHashMap<Object>> indexes = new ArrayList<>();
-    private final AtomicReferenceArray<ImmutableMap<?, ?>> maps;
+    private final AtomicReferenceArray<Reference2ObjectArrayMap<Property<?>, Comparable<?>>> maps;
 
     private ArchPropertyMaps(Collection<Property<?>> schema, boolean pooled) {
         properties = List.copyOf(schema);
@@ -119,11 +119,11 @@ public final class ArchPropertyMaps {
         return result;
     }
 
-    public ImmutableMap<?, ?> get(int key) {
+    public Reference2ObjectArrayMap<Property<?>, Comparable<?>> get(int key) {
         return maps.get(key);
     }
 
-    public ImmutableMap<?, ?> remember(int key, ImmutableMap<?, ?> map) {
+    public Reference2ObjectArrayMap<Property<?>, Comparable<?>> remember(int key, Reference2ObjectArrayMap<Property<?>, Comparable<?>> map) {
         var existing = maps.compareAndExchange(key, null, map);
         return existing == null ? map : existing;
     }

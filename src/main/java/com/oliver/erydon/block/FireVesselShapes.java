@@ -23,12 +23,12 @@ record FireVesselShapes(VoxelShape body, VoxelShape outline) {
     private static VoxelShape oilSurface(VoxelShape decal) {
         var bounds = decal.getBoundingBox();
         var center = bounds.getCenter();
-        double radiusX = bounds.getXLength() / 2, radiusZ = bounds.getZLength() / 2;
-        int rows = (int) Math.ceil(bounds.getZLength() * 32);
+        double radiusX = bounds.getLengthX() / 2, radiusZ = bounds.getLengthZ() / 2;
+        int rows = (int) Math.ceil(bounds.getLengthZ() * 32);
         var boxes = new ArrayList<double[]>(rows);
         for (int row = 0; row < rows; row++) {
-            double z0 = bounds.minZ + row * bounds.getZLength() / rows;
-            double z1 = bounds.minZ + (row + 1) * bounds.getZLength() / rows;
+            double z0 = bounds.minZ + row * bounds.getLengthZ() / rows;
+            double z1 = bounds.minZ + (row + 1) * bounds.getLengthZ() / rows;
             double distance = Math.max(0, Math.max(z0 - center.z, center.z - z1)) / radiusZ;
             double width = radiusX * Math.sqrt(Math.max(0, 1 - distance * distance));
             boxes.add(new double[]{center.x - width, bounds.maxY - 1.0 / 512, z0,

@@ -16,7 +16,9 @@ public final class EktabronDebugControls {
                               boolean update, ItemStack stick) {
         if (!player.isCreativeLevelTwoOp()) return false;
         int diameter = EktabronLayout.part(state.get(EktabronBlock.PART)).diameter();
-        stick.getOrCreateSubNbt("DebugProperty").putString(Registries.BLOCK.getId(state.getBlock()).toString(), "diameter");
+        // Diameter is a virtual control, not a serializable block property.
+        net.minecraft.component.type.NbtComponent.set(net.minecraft.component.DataComponentTypes.CUSTOM_DATA, stick,
+                nbt -> nbt.putString("erydon:ektabron_control", "diameter"));
         if (update && !world.isClient) {
             int desired = Math.max(1, Math.min(8, diameter + (player.shouldCancelInteraction() ? -1 : 1)));
             var outcome = EktabronPlacement.resize(EktabronPlacement.access(world, player), pos, desired);

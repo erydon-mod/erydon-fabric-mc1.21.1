@@ -13,7 +13,7 @@ import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.text.Text;
 
 /** Draft settings stay local to this screen until Save; rendering changes only on restart. */
-public final class ErydonHighPolishConfigScreen extends Screen {
+public final class ErydonHighPolishConfigScreen extends ErydonConfigUi.PanelScreen {
     private final Screen parent;
     private HighPolishSettings draft = ErydonConfig.clientSettings().highPolish();
     private String selectedStone;
@@ -173,14 +173,14 @@ public final class ErydonHighPolishConfigScreen extends Screen {
     private static String materialName(String material) { return Character.toUpperCase(material.charAt(0)) + material.substring(1); }
 
     @Override
-    public boolean mouseScrolled(double x, double y, double amount) {
+    public boolean mouseScrolled(double x, double y, double horizontalAmount, double amount) {
         if (selectedStone == null && !glassPage && x >= left() && x <= left() + panelWidth()
                 && y >= top() + stoneGridOffset()
                 && y < top() + panelHeight() - ErydonHighPolishLayout.PAGER_FROM_BOTTOM && amount != 0) {
             changePage(amount < 0 ? 1 : -1);
             return true;
         }
-        return super.mouseScrolled(x, y, amount);
+        return super.mouseScrolled(x, y, horizontalAmount, amount);
     }
 
     @Override

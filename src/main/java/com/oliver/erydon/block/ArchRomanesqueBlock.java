@@ -21,7 +21,7 @@ import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
-import net.minecraft.util.ActionResult;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Hand;
@@ -50,6 +50,11 @@ import java.util.*;
  * but have no collision so players can walk through.
  */
 public class ArchRomanesqueBlock extends HorizontalFacingBlock implements Waterloggable, ClusterRebuildableBlock {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends ArchRomanesqueBlock> getCodec() {
+        return createCodec(ArchRomanesqueBlock::new);
+    }
+
 
     public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
     public static final EnumProperty<Arrangement> ARRANGEMENT = EnumProperty.of("arr", Arrangement.class);
@@ -765,34 +770,34 @@ public class ArchRomanesqueBlock extends HorizontalFacingBlock implements Waterl
     // --- Use ---------------------------------------------------------------
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack usedStack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack held = player.getStackInHand(hand);
 
         // Let the vanilla debug stick expose width and waterlogged as normal properties.
         if (isDebugStick(held)) {
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         // Sneak right click should stay free for placing blocks against the arch.
         if (player.isSneaking()) {
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         // Keep the outer sides and horizontal faces available for block placement.
         if (hit.getSide().getAxis() != state.get(FACING).getAxis()) {
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         // Normal right click: toggle the circular column set on the whole connected component.
         if (hand == Hand.MAIN_HAND) {
             if (world.isClient) {
-                return ActionResult.SUCCESS;
+                return ItemActionResult.SUCCESS;
             }
             toggleStyleForComponent(world, pos);
-            return ActionResult.SUCCESS;
+            return ItemActionResult.SUCCESS;
         }
 
-        return ActionResult.PASS;
+        return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     private boolean isDebugStick(ItemStack stack) {

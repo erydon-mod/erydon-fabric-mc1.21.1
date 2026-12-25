@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** Read-only, scrollable saved/startup/runtime details; opening this never applies draft choices. */
-final class ErydonHighPolishStatusScreen extends Screen {
+final class ErydonHighPolishStatusScreen extends ErydonConfigUi.PanelScreen {
     private final Screen parent;
     private final HighPolishSettings draft;
     private int scroll;
@@ -116,7 +116,7 @@ final class ErydonHighPolishStatusScreen extends Screen {
         super.render(context, mouseX, mouseY, delta);
     }
 
-    @Override public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+    @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double amount) {
         scroll = Math.max(0, Math.min(maxScroll, scroll - (int) Math.round(amount * 24)));
         return true;
     }

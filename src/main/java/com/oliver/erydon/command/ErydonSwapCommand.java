@@ -570,7 +570,7 @@ public final class ErydonSwapCommand {
 
     private static NbtCompound createBlockEntityNbt(ServerWorld world, BlockPos pos) {
         BlockEntity blockEntity = world.getBlockEntity(pos);
-        return blockEntity == null ? null : blockEntity.createNbtWithId().copy();
+        return blockEntity == null ? null : blockEntity.createNbtWithId(world.getRegistryManager()).copy();
     }
 
     private static void restoreBlockEntityNbt(ServerWorld world, BlockPos pos, NbtCompound nbt) {
@@ -584,7 +584,7 @@ public final class ErydonSwapCommand {
             return;
         }
 
-        blockEntity.readNbt(nbt.copy());
+        blockEntity.read(nbt.copy(), world.getRegistryManager());
         blockEntity.markDirty();
         BlockState state = world.getBlockState(pos);
         ErydonSwapBlockEntitySupport.refreshAssembly(world, pos, state);

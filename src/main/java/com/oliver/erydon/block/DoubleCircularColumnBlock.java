@@ -14,7 +14,7 @@ import net.minecraft.state.property.IntProperty;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
-import net.minecraft.util.ActionResult;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.Direction;
@@ -98,23 +98,23 @@ public final class DoubleCircularColumnBlock extends Block implements ClusterReb
         return cells;
     }
 
-    @Override public ActionResult onUse(BlockState state, World world, BlockPos pos,
+    @Override public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack usedStack, BlockState state, World world, BlockPos pos,
                                         PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (hit.getSide().getAxis() == Direction.Axis.Y || player.isSneaking() || ColumnBlock.isHoldingBlock(player))
-            return ActionResult.PASS;
-        if (world.isClient) return ActionResult.SUCCESS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (world.isClient) return ItemActionResult.SUCCESS;
         BlockPos anchor = pos.add(-state.get(X), 0, -state.get(Z));
         BlockPos bottom = anchor;
         while (true) {
             BlockState row = layerState(world, bottom.down());
-            if (row == null) return ActionResult.PASS;
+            if (row == null) return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             if (!row.isOf(this)) break;
             bottom = bottom.down();
         }
         BlockPos top = anchor;
         while (true) {
             BlockState row = layerState(world, top.up());
-            if (row == null) return ActionResult.PASS;
+            if (row == null) return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             if (!row.isOf(this)) break;
             top = top.up();
         }
@@ -132,7 +132,7 @@ public final class DoubleCircularColumnBlock extends Block implements ClusterReb
                         base ? current.with(BASE, nextBase) : current.with(CAPITAL, nextCapital), Block.NOTIFY_LISTENERS);
             }
         }
-        return ActionResult.SUCCESS;
+        return ItemActionResult.SUCCESS;
     }
 
     @Override public @Nullable BlockState getPlacementState(ItemPlacementContext context) {
@@ -373,14 +373,14 @@ public final class DoubleCircularColumnBlock extends Block implements ClusterReb
         return new ClusterRecalcResult(loadedMembers, RecalcStatus.UNLOADED_EDGE);
     }
 
-    @Override public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+    @Override public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         if (!world.isClient) {
             // Snapshot before removing anything. Breaking and Axiom use the same section.
             // Tool edits never cascade through onBreak; they settle after the edit batch.
             for (BlockPos cell : selectionCells(world, pos))
                 if (!cell.equals(pos)) world.removeBlock(cell, false);
         }
-        super.onBreak(world, pos, state, player);
+        return super.onBreak(world, pos, state, player);
     }
 
     @Override public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {

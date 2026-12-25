@@ -239,8 +239,7 @@ public final class GlazingSlopeGeometry {
 
     /** Vanilla's uvlock calculation, using common math classes rather than client model classes. */
     private static float[] lockedUvs(SourceFace face, AffineTransformation affine) {
-        Matrix4f matrix = AffineTransformations.uvLock(affine, face.direction,
-                () -> "Cannot lock glazing texture coordinates").getMatrix();
+        Matrix4f matrix = AffineTransformations.uvLock(affine, face.direction).getMatrix();
         Vector4f low = matrix.transform(new Vector4f(face.uv[0] / 16, face.uv[1] / 16, 0, 1));
         Vector4f high = matrix.transform(new Vector4f(face.uv[2] / 16, face.uv[3] / 16, 0, 1));
         float u0 = low.x() * 16, v0 = low.y() * 16, u1 = high.x() * 16, v1 = high.y() * 16;

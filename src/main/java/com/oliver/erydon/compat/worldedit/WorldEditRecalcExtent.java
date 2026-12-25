@@ -41,7 +41,7 @@ final class WorldEditRecalcExtent extends AbstractDelegateExtent {
         }
 
         if (shouldTrack(location, oldState, block)) {
-            markDirty(location.getX(), location.getY(), location.getZ());
+            markDirty(location.x(), location.y(), location.z());
         }
         return true;
     }
@@ -77,16 +77,16 @@ final class WorldEditRecalcExtent extends AbstractDelegateExtent {
     }
 
     private boolean shouldTrack(BlockVector3 location, BlockState oldState, BlockStateHolder<?> newState) {
-        if (isErydonBlock(oldState.getBlockType().getId()) || isErydonBlock(newState.getBlockType().getId())) {
+        if (isErydonBlock(oldState.getBlockType().id()) || isErydonBlock(newState.getBlockType().id())) {
             return true;
         }
 
         BlockPos.Mutable mutable = new BlockPos.Mutable();
         for (Direction direction : Direction.values()) {
             mutable.set(
-                    location.getX() + direction.getOffsetX(),
-                    location.getY() + direction.getOffsetY(),
-                    location.getZ() + direction.getOffsetZ()
+                    location.x() + direction.getOffsetX(),
+                    location.y() + direction.getOffsetY(),
+                    location.z() + direction.getOffsetZ()
             );
             if (world.isOutOfHeightLimit(mutable)) {
                 continue;

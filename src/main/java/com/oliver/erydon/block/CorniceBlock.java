@@ -33,6 +33,11 @@ import java.util.List;
 import java.util.Set;
 
 public class CorniceBlock extends HorizontalFacingBlock implements ClusterRebuildableBlock {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends CorniceBlock> getCodec() {
+        return createCodec(CorniceBlock::new);
+    }
+
 
     public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
     public static final EnumProperty<CorniceShape> SHAPE =

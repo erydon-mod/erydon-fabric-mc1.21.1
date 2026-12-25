@@ -126,12 +126,11 @@ public final class CapitalDebugControls {
         Target target=target(world,clicked,clickedState);
         if(target==null) return false;
         repairParts(world,target);
-        Property<?> selected=select(target.state(),stack.getOrCreateNbt().getString(REMEMBERED_PROPERTY),update,player.shouldCancelInteraction());
+        Property<?> selected=select(target.state(),com.oliver.erydon.util.BlockStateTagHelper.customData(stack).getString(REMEMBERED_PROPERTY),update,player.shouldCancelInteraction());
         if(selected==null) return false;
-        stack.getOrCreateNbt().putString(REMEMBERED_PROPERTY,selected.getName());
-        var vanilla=stack.getOrCreateSubNbt("DebugProperty");
-        vanilla.putString(Registries.BLOCK.getId(target.state().getBlock()).toString(),selected.getName());
-        vanilla.putString("daedalon:capital_part",selected.getName());
+        net.minecraft.component.type.NbtComponent.set(net.minecraft.component.DataComponentTypes.CUSTOM_DATA, stack,
+                nbt -> nbt.putString(REMEMBERED_PROPERTY, selected.getName()));
+        com.oliver.erydon.util.BlockStateTagHelper.selectProperty(stack, target.state().getBlock(), selected);
         BlockState displayed=target.state();
         if(update) {
             BlockState next=cycle(displayed,selected,player.shouldCancelInteraction());

@@ -11,7 +11,7 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class ErydonHelpConfigScreen extends Screen {
+public final class ErydonHelpConfigScreen extends ErydonConfigUi.PanelScreen {
     private static final int ROW_HEIGHT = 27;
     private static final int BUTTON_HEIGHT = 20;
     private static final List<Link> LINKS = List.of(
@@ -47,7 +47,7 @@ public final class ErydonHelpConfigScreen extends Screen {
             Link link = LINKS.get(i);
             var button = new ErydonConfigUi.Button(left + 24 + (i % 2) * (w + 8), listTop(), w, BUTTON_HEIGHT,
                     Text.translatable("button.erydon." + link.key()), 64, 84,
-                    pressed -> ConfirmLinkScreen.open(link.url(), this, false));
+                    pressed -> ConfirmLinkScreen.open(this, link.url(), false));
             button.setTooltip(Tooltip.of(Text.literal(link.url())));
             links.add(addDrawableChild(button));
         }
@@ -80,7 +80,7 @@ public final class ErydonHelpConfigScreen extends Screen {
         super.render(context, mouseX, mouseY, delta);
     }
 
-    @Override public boolean mouseScrolled(double x, double y, double amount) {
+    @Override public boolean mouseScrolled(double x, double y, double horizontalAmount, double amount) {
         setScroll(scroll - (int) Math.round(amount * ROW_HEIGHT));
         return true;
     }

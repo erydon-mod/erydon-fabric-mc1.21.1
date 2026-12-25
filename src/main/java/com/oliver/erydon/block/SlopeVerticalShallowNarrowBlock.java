@@ -28,6 +28,11 @@ import net.minecraft.util.BlockRotation;
 
 
 public class SlopeVerticalShallowNarrowBlock extends HorizontalFacingBlock implements Waterloggable {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends SlopeVerticalShallowNarrowBlock> getCodec() {
+        return createCodec(SlopeVerticalShallowNarrowBlock::new);
+    }
+
 
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final EnumProperty<Handedness> HAND = EnumProperty.of("hand", Handedness.class);

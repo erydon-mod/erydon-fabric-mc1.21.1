@@ -25,6 +25,11 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 
 public class GlazingSlopeBlock extends HorizontalFacingBlock implements Waterloggable {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends GlazingSlopeBlock> getCodec() {
+        return createCodec(GlazingSlopeBlock::new);
+    }
+
     public enum SlopeShape implements StringIdentifiable {
         STRAIGHT("straight"),
         INNER_LEFT("inner_left"),

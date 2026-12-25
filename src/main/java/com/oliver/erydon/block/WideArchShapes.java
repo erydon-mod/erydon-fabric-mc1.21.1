@@ -52,7 +52,7 @@ final class WideArchShapes {
                     .with(ArchRomanesqueBlock.WIDTH, 3).with(ArchRomanesqueBlock.FACING, Direction.NORTH);
             // Transform the exact source geometry before limiting the finished cell's collision.
             VoxelShape shape = key.culling ? ((ArchModernBlock) state.getBlock()).nativeCullingShape(source)
-                    : source.getBlock().getCollisionShape(source, EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent());
+                    : source.getCollisionShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent());
             shape.forEachBox((x0, y0, z0, x1, y1, z1) -> {
                 double left = Math.max(0, WideArchLayout.x(x0, component, key.arrangement, key.width));
                 double right = Math.min(1, WideArchLayout.x(x1, component, key.arrangement, key.width));

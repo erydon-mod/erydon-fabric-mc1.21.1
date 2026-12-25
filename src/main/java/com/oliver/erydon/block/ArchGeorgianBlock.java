@@ -4,7 +4,7 @@ import com.google.gson.JsonParser;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.ActionResult;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -24,6 +24,11 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Georgian pilasters repeat below a one- or two-row authored crown. */
 public final class ArchGeorgianBlock extends ArchRomanesqueBlock {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends ArchGeorgianBlock> getCodec() {
+        return createCodec(ArchGeorgianBlock::new);
+    }
+
     private record ShapeKey(Arrangement arrangement, int width, Direction facing) { }
     private static final Map<ShapeKey, VoxelShape> SHAPES = new ConcurrentHashMap<>();
     private static final class Authored {
@@ -38,9 +43,9 @@ public final class ArchGeorgianBlock extends ArchRomanesqueBlock {
         return facing.rotateYCounterclockwise();
     }
 
-    @Override public ActionResult onUse(BlockState state, World world, BlockPos pos,
+    @Override public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack usedStack, BlockState state, World world, BlockPos pos,
                                       PlayerEntity player, Hand hand, BlockHitResult hit) {
-        return ActionResult.PASS;
+        return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override protected Arrangement computeArrangement(int width, int height, int x, int y, StyleSet style) {

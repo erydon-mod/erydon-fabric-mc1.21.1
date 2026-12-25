@@ -10,7 +10,7 @@ public final class ModItems {
 
     public static final Item EMBLEM = Registry.register(
             Registries.ITEM,
-            new Identifier(Erydon.MOD_ID, "emblem"),
+            Identifier.of(Erydon.MOD_ID, "emblem"),
             new Item(new Item.Settings())
     );
 

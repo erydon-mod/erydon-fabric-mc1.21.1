@@ -14,7 +14,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.hit.BlockHitResult;
@@ -78,14 +78,14 @@ public class ColumnBlock extends Block implements ClusterRebuildableBlock {
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos,
+    public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack usedStack, BlockState state, World world, BlockPos pos,
                               PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack held = player.getStackInHand(hand);
 
         if (held.isOf(Items.DEBUG_STICK)) {
             if (player.isSneaking()) {
                 if (world.isClient) {
-                    return ActionResult.SUCCESS;
+                    return ItemActionResult.SUCCESS;
                 }
 
                 boolean locked = toggleManualLock(world, pos);
@@ -100,20 +100,20 @@ public class ColumnBlock extends Block implements ClusterRebuildableBlock {
                     updateNeighbor(world, pos.down());
                 }
 
-                return ActionResult.CONSUME;
+                return ItemActionResult.CONSUME;
             }
 
             // Allow vanilla debug stick to handle property cycling.
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         if (hit.getSide().getAxis() == Direction.Axis.Y || isHoldingBlock(player)) {
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         if (player.isSneaking()) {
             if (!held.isEmpty()) {
-                return ActionResult.PASS;
+                return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
             if (!world.isClient) {
                 if (ColumnComponents.turnsTogether(state)) {
@@ -128,12 +128,12 @@ public class ColumnBlock extends Block implements ClusterRebuildableBlock {
                     reportOrientation(player, property.getName(), next);
                 }
             }
-            return ActionResult.success(world.isClient);
+            return ItemActionResult.success(world.isClient);
         }
 
         ColumnToggleTarget target = getToggleTarget(state, hit);
         if (isGothicColumn(state) && target == ColumnToggleTarget.BASE) {
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!world.isClient) {
             BlockPos bottom = findBottom(world, pos);
@@ -147,7 +147,7 @@ public class ColumnBlock extends Block implements ClusterRebuildableBlock {
                 updateStack(state, world, bottom, top, s -> s.with(BASE, next));
             }
         }
-        return ActionResult.SUCCESS;
+        return ItemActionResult.SUCCESS;
     }
 
     /** Shared by the empty-hand control and the debug stick on square and Gothic stacks. */

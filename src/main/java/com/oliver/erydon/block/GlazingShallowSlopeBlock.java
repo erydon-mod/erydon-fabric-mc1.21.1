@@ -26,6 +26,11 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 
 public class GlazingShallowSlopeBlock extends HorizontalFacingBlock implements Waterloggable {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends GlazingShallowSlopeBlock> getCodec() {
+        return createCodec(settings -> new GlazingShallowSlopeBlock(settings, variant));
+    }
+
     public enum Variant {
         LOWER,
         UPPER
@@ -110,7 +115,7 @@ public class GlazingShallowSlopeBlock extends HorizontalFacingBlock implements W
     }
 
     @Override
-    public boolean canFillWithFluid(BlockView world, BlockPos pos, BlockState state, Fluid fluid) {
+    public boolean canFillWithFluid(net.minecraft.entity.player.PlayerEntity player, BlockView world, BlockPos pos, BlockState state, Fluid fluid) {
         return !state.get(WATERLOGGED) && fluid == Fluids.WATER;
     }
 

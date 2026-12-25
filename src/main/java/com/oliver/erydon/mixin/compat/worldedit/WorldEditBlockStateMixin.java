@@ -43,7 +43,7 @@ public abstract class WorldEditBlockStateMixin {
     private static final CompactWorldEditStateTable.Factory<BlockState> ERYDON_WORLD_EDIT_TABLES =
             new CompactWorldEditStateTable.Factory<>();
 
-    // Exact WorldEdit 7.2.15 private descriptor. If absent, leave WorldEdit's original path alone.
+    // Exact WorldEdit 7.3.8 private descriptor. If absent, leave WorldEdit's original path alone.
     // This does not change the separate >128-state slim guard below: those tables remain empty.
     @Inject(method = "populate(Ljava/util/Map;)V", at = @At("HEAD"), cancellable = true, require = 0)
     private void erydon$useCompactTransitions(
@@ -66,7 +66,7 @@ public abstract class WorldEditBlockStateMixin {
             BlockType blockType,
             CallbackInfoReturnable<Map<Map<Property<?>, Object>, BlockState>> cir
     ) {
-        if (!blockType.getId().startsWith(Erydon.MOD_ID + ":")) {
+        if (!blockType.id().startsWith(Erydon.MOD_ID + ":")) {
             return;
         }
 
@@ -88,7 +88,7 @@ public abstract class WorldEditBlockStateMixin {
             Erydon.LOGGER.info(
                     "[{}] Using slim WorldEdit state map for {} ({} states).",
                     Erydon.MOD_ID,
-                    blockType.getId(),
+                    blockType.id(),
                     stateCount
             );
         }
@@ -109,7 +109,7 @@ public abstract class WorldEditBlockStateMixin {
 
     private static Map<Property<?>, Object> defaultValues(BlockType blockType) {
         Map<Property<?>, Object> values = new TreeMap<>(Comparator.comparing(Property::getName));
-        Block block = Registries.BLOCK.get(new Identifier(blockType.getId()));
+        Block block = Registries.BLOCK.get(Identifier.of(blockType.id()));
         net.minecraft.block.BlockState defaultState = block.getDefaultState();
 
         for (Map.Entry<net.minecraft.state.property.Property<?>, Comparable<?>> entry : defaultState.getEntries().entrySet()) {

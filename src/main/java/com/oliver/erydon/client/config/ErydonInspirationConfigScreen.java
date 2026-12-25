@@ -11,7 +11,7 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
-public final class ErydonInspirationConfigScreen extends Screen {
+public final class ErydonInspirationConfigScreen extends ErydonConfigUi.PanelScreen {
     private static final String COMMUNITY_SHOWCASE_URL = ErydonLinks.SHOWCASE;
     private static final String SHARE_BUILD_URL = ErydonLinks.SHARE;
     private static final int BACK_BUTTON_WIDTH = 54;
@@ -27,19 +27,19 @@ public final class ErydonInspirationConfigScreen extends Screen {
 
     private static final List<Entry> ENTRIES = List.of(
             new Entry(
-                    new Identifier("erydon", "textures/gui/inspiration/estate-approach.png"),
+                    Identifier.of("erydon", "textures/gui/inspiration/estate-approach.png"),
                     480,
                     134,
                     Text.translatable("option.erydon.inspiration.4300.description")
             ),
             new Entry(
-                    new Identifier("erydon", "textures/gui/inspiration/columned-hall.png"),
+                    Identifier.of("erydon", "textures/gui/inspiration/columned-hall.png"),
                     480,
                     134,
                     Text.translatable("option.erydon.inspiration.2806.description")
             ),
             new Entry(
-                    new Identifier("erydon", "textures/gui/inspiration/pool-sculpture.png"),
+                    Identifier.of("erydon", "textures/gui/inspiration/pool-sculpture.png"),
                     480,
                     134,
                     Text.translatable("option.erydon.inspiration.1440.description")
@@ -101,7 +101,7 @@ public final class ErydonInspirationConfigScreen extends Screen {
                 rewardLinkWidth("button.erydon.showcase") + 4,
                 BUTTON_HEIGHT,
                 Text.translatable("button.erydon.showcase"),
-                button -> ConfirmLinkScreen.open(COMMUNITY_SHOWCASE_URL, this, false)
+                button -> ConfirmLinkScreen.open(this, COMMUNITY_SHOWCASE_URL, false)
         ));
         showcaseLink.setTooltip(Tooltip.of(Text.literal(COMMUNITY_SHOWCASE_URL)));
         shareBuildLink = addDrawableChild(new ErydonConfigUi.TextLink(
@@ -110,7 +110,7 @@ public final class ErydonInspirationConfigScreen extends Screen {
                 rewardLinkWidth("button.erydon.share_build") + 4,
                 BUTTON_HEIGHT,
                 Text.translatable("button.erydon.share_build"),
-                button -> ConfirmLinkScreen.open(SHARE_BUILD_URL, this, false)
+                button -> ConfirmLinkScreen.open(this, SHARE_BUILD_URL, false)
         ));
         shareBuildLink.setTooltip(Tooltip.of(Text.literal(SHARE_BUILD_URL)));
 
@@ -136,12 +136,12 @@ public final class ErydonInspirationConfigScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double amount) {
         if (isInsideList(mouseX, mouseY)) {
             setScrollY(scrollY - (int) Math.round(amount * 56.0D));
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, amount);
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, amount);
     }
 
     @Override
@@ -446,7 +446,7 @@ public final class ErydonInspirationConfigScreen extends Screen {
     }
 
     private static Entry photograph(String name) {
-        var texture = new Identifier("erydon", "textures/gui/inspiration/" + name + ".png");
+        var texture = Identifier.of("erydon", "textures/gui/inspiration/" + name + ".png");
         return new Entry(texture, 480, 134, Text.translatable("option.erydon.inspiration." + name + ".description"));
     }
 
