@@ -7,9 +7,9 @@
     {
       "type": "ttf",
       "file": "erydon:cinzel.ttf",
-      "shift": [0.0, 0.0],
-      "size": 10.0,
-      "oversample": 4.0
+      "shift": [0.25, -2.75],
+      "size": 7.4184,
+      "oversample": 4.02
     },
     {
       "type": "reference",
