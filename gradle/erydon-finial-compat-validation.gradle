@@ -1,5 +1,5 @@
-// Compile a narrow set of actual companion sources against the same named Minecraft
-// classes. This proof neither packages a mod JAR nor loads an older Daedalon artifact.
+// Compile the companion against the same named Minecraft classes. Finial collision,
+// overhang and raycast helpers now reference the rest of the assembly catalogue.
 def finialCompanionRoot = providers.gradleProperty('erydon.finialCompat.daedalonSource')
         .map { file(it) }
         .getOrElse(file('../daedalon-fabric-mc1.21.1'))
@@ -15,61 +15,27 @@ def finialCompanionSources = [
         'com/oliver/daedalon/client/model/obj/FinialMeshTransform.java',
         'com/oliver/daedalon/client/model/obj/FinialBaseMesh.java',
         'com/oliver/daedalon/client/model/obj/ShaderTerrainNormalBridge.java',
+        'com/oliver/daedalon/mixin/DecorRaycastContext.java',
         'com/oliver/daedalon/mixin/FinialRaycastMixin.java'
 ]
-
-// The selected placement helper needs only this compile-time constant from
-// Daedalon's initializer. Check both authoritative declarations before supplying
-// it, so the narrow probe never depends on a prebuilt companion or boots its mod.
-def finialNamespaceDirectory = layout.buildDirectory.dir('generated/sources/finialCompatNamespace')
-def finialNamespaceSource = finialNamespaceDirectory.map {
-    it.file('com/oliver/daedalon/Daedalon.java')
-}
-def prepareFinialNamespace = tasks.register('prepareFinialCompatNamespace') {
-    def metadata = new File(finialCompanionRoot, 'src/main/resources/fabric.mod.json')
-    def initializer = new File(finialCompanionRoot, 'src/main/java/com/oliver/daedalon/Daedalon.java')
-    inputs.files(metadata, initializer)
-    outputs.file(finialNamespaceSource)
-    doLast {
-        def namespace = new groovy.json.JsonSlurper().parse(metadata).id
-        def declaration = initializer.getText('UTF-8') =~ /public\s+static\s+final\s+String\s+MOD_ID\s*=\s*"([a-z][a-z0-9_]*)"/
-        if (!(namespace instanceof String) || !(namespace ==~ /[a-z][a-z0-9_]*/)
-                || !declaration.find() || declaration.group(1) != namespace) {
-            throw new GradleException('Finial probe namespace differs between companion metadata and initializer')
-        }
-        def output = finialNamespaceSource.get().asFile
-        output.parentFile.mkdirs()
-        output.setText('package com.oliver.daedalon;\npublic final class Daedalon {\n'
-                + '    public static final String MOD_ID = ' + groovy.json.JsonOutput.toJson(namespace) + ';\n'
-                + '    private Daedalon() {}\n}\n', 'UTF-8')
-    }
-}
 
 sourceSets {
     finialCompat {
         java.setSrcDirs(['src/finialCompat/java', new File(finialCompanionRoot, 'src/main/java')])
-        java.setIncludes(finialCompanionSources + [
-                'com/oliver/daedalon/client/model/obj/FinialCopingCompatLaunchProbe.java',
-                'com/oliver/erydon/client/model/CopingFinialMeshContact.java'
-        ])
         resources.setSrcDirs([new File(finialCompanionRoot, 'src/main/resources')])
         resources.setIncludes([
                 'assets/daedalon/authoring_models/block/finial/support_base.json',
-                'data/daedalon/tags/block/*finial.json'
+                'data/daedalon/tags/block/*finial.json',
+                'data/daedalon/geometry/decor_collision.bin.gz'
         ])
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }
 }
 
-tasks.named('compileFinialCompatJava') {
-    dependsOn prepareFinialNamespace
-    source(finialNamespaceSource)
-}
-
 tasks.register('verifyFinialCopingCompat', JavaExec) {
     group = 'verification'
-    description = 'Checks fitted finials against real current coping and companion sources without packaging a JAR.'
+    description = 'Checks fitted finials against current coping and companion sources.'
     dependsOn tasks.named('finialCompatClasses')
     dependsOn tasks.named('configureLaunch')
     def fixture = layout.buildDirectory.dir('finial-coping-compat-probe')
@@ -96,7 +62,7 @@ tasks.register('verifyFinialCopingCompat', JavaExec) {
         ])
         new File(mod, 'erydon-finial-coping-probe.mixins.json').text = groovy.json.JsonOutput.toJson([
                 required: true, minVersion: '0.8', package: 'com.oliver.daedalon.mixin',
-                compatibilityLevel: 'JAVA_21', mixins: ['FinialRaycastMixin'],
+                compatibilityLevel: 'JAVA_21', mixins: ['FinialRaycastMixin','DecorRaycastContext'],
                 injectors: [defaultRequire: 1]
         ])
         systemProperty 'fabric.development', 'true'

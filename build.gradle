@@ -950,7 +950,12 @@ apply from: 'gradle/erydon-large-column-mesh-validation.gradle'
 apply from: 'gradle/erydon-rei-catalogue-validation.gradle'
 apply from: 'gradle/erydon-arch-validation.gradle'
 apply from: 'gradle/erydon-ektabron-validation.gradle'
-apply from: 'gradle/erydon-finial-compat-validation.gradle'
+// This integration check needs the Daedalon source checkout. Keep the separate
+// source set out of Loom's ordinary remap tasks and their mapping inputs.
+if (gradle.startParameter.taskNames.any { it.tokenize(':').last() in
+        ['verifyFinialCopingCompat', 'finialCompatClasses', 'compileFinialCompatJava', 'processFinialCompatResources'] }) {
+    apply from: 'gradle/erydon-finial-compat-validation.gradle'
+}
 apply from: 'gradle/erydon-slope-occlusion-validation.gradle'
 
 publishing {

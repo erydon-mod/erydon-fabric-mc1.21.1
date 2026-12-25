@@ -6,7 +6,7 @@ Thank you for helping improve ERYDON.
    work.
 2. Keep changes focused and preserve existing registry IDs, resource paths,
    translations, tags, models, and compatibility behaviour.
-3. Use Java 17, install `requirements.txt`, and run `./gradlew clean build`.
+3. Use Java 21, install `requirements.txt`, and run `./gradlew clean build`.
 4. For model changes, also run `./gradlew auditErydonModelGeometrySafety`.
 5. Do not commit build output, IDE state, worlds, logs, player data, copied mods,
    pack ZIPs, caches, or private contact information.

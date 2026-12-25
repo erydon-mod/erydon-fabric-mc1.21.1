@@ -228,8 +228,15 @@ public final class FinialCopingCompatLaunchProbe implements PreLaunchEntrypoint 
                 fit.centreZ()+FINIAL_OWNER.getZ());
         Map<BlockPos,BlockState> blocked=new HashMap<>(Map.of(COPING_OWNER,coping));
         blocked.put(obstruction,Blocks.STONE.getDefaultState());
-        require(!FinialSupportPlacement.isClear(state,worldView(blocked),FINIAL_OWNER),
-                "Actual finial body accepted an obstruction above its mounting plane");
+        // Current Daedalon permits decorative overlap (see FinialGameTests).
+        WorldView occupied = worldView(blocked);
+        require(FinialSupportPlacement.isClear(state, occupied, FINIAL_OWNER),
+                "Overlapping decor should remain placeable inside the world");
+        require(!FinialSupportPlacement.isClear(state, occupied, new BlockPos(0, 325, 0))
+                && !FinialSupportPlacement.isClear(state, occupied, new BlockPos(0, -70, 0)),
+                "Finial outside build height passed the mounting check");
+        require(!FinialSupportPlacement.isClear(state, occupied, new BlockPos(30_000_010, 70, 0)),
+                "Finial outside the world border passed the mounting check");
     }
 
     private static void assertOutsideOwnerRaycast(BlockState state,BlockState coping,
@@ -639,13 +646,20 @@ public final class FinialCopingCompatLaunchProbe implements PreLaunchEntrypoint 
 
     private static BlockView view(Map<BlockPos, BlockState> source) {
         Map<BlockPos, BlockState> states = new HashMap<>(source);
-        return new BlockView() {
+        class IndexedView implements BlockView, FinialRaycast.IndexedWorld {
+            private FinialRaycast.Index index;
+            @Override public FinialRaycast.Index daedalon$index(boolean create) {
+                if (create && index == null) index = new FinialRaycast.Index();
+                return index;
+            }
+            @Override public void daedalon$clearIndex() { index = null; }
             @Override public BlockEntity getBlockEntity(BlockPos pos) { return null; }
             @Override public BlockState getBlockState(BlockPos pos) { return states.getOrDefault(pos, Blocks.AIR.getDefaultState()); }
             @Override public FluidState getFluidState(BlockPos pos) { return getBlockState(pos).getFluidState(); }
             @Override public int getHeight() { return 384; }
             @Override public int getBottomY() { return -64; }
-        };
+        }
+        return new IndexedView();
     }
 
     private static WorldView worldView(Map<BlockPos,BlockState> source) {
