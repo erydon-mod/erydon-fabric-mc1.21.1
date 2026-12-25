@@ -1,5 +1,6 @@
 package com.oliver.erydon.client.model;
 
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.BakedQuadFactory;
 import net.minecraft.client.render.model.ModelRotation;
@@ -30,6 +31,7 @@ public final class PendantUvLaunchChecks {
     public static void run() {
         SourceModels sources = new SourceModels();
         int checkedQuads = 0;
+        int sodiumQuads = 0;
         int wrappers = 0;
         for (String size : new String[]{"small", "large"}) {
             Identifier masterId = id("light_pendant_" + size);
@@ -61,35 +63,51 @@ public final class PendantUvLaunchChecks {
                         new SpriteDimensions(resolution, resolution), new NativeImage(resolution, resolution, false),
                         ResourceMetadata.NONE)) {
                     Sprite sprite = new AtlasSprite(contents, resolution);
-                    require(sprite.getMinU() > 0 && sprite.getMaxU() < 1
-                                    && sprite.getMinV() > 0 && sprite.getMaxV() < 1,
-                            "Pendant test sprite must occupy an interior atlas region");
-                    require(sprite.getAnimationFrameDelta() > 0 && sprite.getAnimationFrameDelta() < 1,
-                            "Pendant proof must use vanilla's natural UV shrink");
-                    for (int yaw : new int[]{0, 90, 180, 270}) {
-                        ModelRotation rotation = ModelRotation.get(0, yaw);
-                        var factory = new BakedQuadFactory();
-                        int elementIndex = 0;
-                        for (var element : master.getElements()) {
-                            for (var entry : element.faces.entrySet()) {
-                                BakedQuad quad = factory.bake(element.from, element.to, entry.getValue(), sprite,
-                                        entry.getKey(), rotation, element.rotation, element.shade);
-                                require(insideSprite(quad, sprite), masterId + " element " + elementIndex
-                                        + " face " + entry.getKey() + " escapes its " + resolution
-                                        + "px atlas sprite after Y=" + yaw);
-                                checkedQuads++;
-                            }
-                            elementIndex++;
-                        }
-                        checkNegativeControls(factory, sprite, rotation, resolution, yaw);
+                    // Sodium 0.6 overrides Sprite.getAnimationFrameDelta to return zero to the baker.
+                    // Check its real result too, then restore the vanilla delta for this square atlas.
+                    float vanillaDelta = 4.0F / (resolution * 8);
+                    if (sprite.getAnimationFrameDelta() == 0 && FabricLoader.getInstance().isModLoaded("sodium")) {
+                        sodiumQuads += checkBakedFaces(masterId, master, sprite, resolution);
+                        sprite = new AtlasSprite(contents, resolution) {
+                            @Override public float getAnimationFrameDelta() { return vanillaDelta; }
+                        };
                     }
+                    require(sprite.getAnimationFrameDelta() == vanillaDelta,
+                            "Pendant proof must use vanilla's natural UV shrink");
+                    checkedQuads += checkBakedFaces(masterId, master, sprite, resolution);
                 }
             }
         }
         require(wrappers == 16, "Expected all material/frame wrappers for both pendant sizes");
         require(checkedQuads == (1159 + 4529) * 12, "Pendant baked face count changed");
-        System.out.println("ERYDON_PENDANT_UVS_OK: " + checkedQuads
-                + " vanilla quads; 16 inherited material/frame wrappers; 16/32/64px; four Y rotations; negative controls detected");
+        require(sodiumQuads == 0 || sodiumQuads == checkedQuads, "Incomplete Sodium pendant proof");
+        System.out.println("ERYDON_PENDANT_UVS_OK: " + checkedQuads + " vanilla quads, " + sodiumQuads
+                + " Sodium quads; 16 inherited material/frame wrappers; 16/32/64px; four Y rotations; negative controls detected");
+    }
+
+    private static int checkBakedFaces(Identifier masterId, JsonUnbakedModel master, Sprite sprite, int resolution) {
+        int checkedQuads = 0;
+        require(sprite.getMinU() > 0 && sprite.getMaxU() < 1
+                        && sprite.getMinV() > 0 && sprite.getMaxV() < 1,
+                "Pendant test sprite must occupy an interior atlas region");
+        for (int yaw : new int[]{0, 90, 180, 270}) {
+            ModelRotation rotation = ModelRotation.get(0, yaw);
+            var factory = new BakedQuadFactory();
+            int elementIndex = 0;
+            for (var element : master.getElements()) {
+                for (var entry : element.faces.entrySet()) {
+                    BakedQuad quad = factory.bake(element.from, element.to, entry.getValue(), sprite,
+                            entry.getKey(), rotation, element.rotation, element.shade);
+                    require(insideSprite(quad, sprite), masterId + " element " + elementIndex
+                            + " face " + entry.getKey() + " escapes its " + resolution
+                            + "px atlas sprite after Y=" + yaw);
+                    checkedQuads++;
+                }
+                elementIndex++;
+            }
+            checkNegativeControls(factory, sprite, rotation, resolution, yaw);
+        }
+        return checkedQuads;
     }
 
     private static void checkSourceCounts(JsonUnbakedModel model, String size) {
@@ -166,7 +184,7 @@ public final class PendantUvLaunchChecks {
         }
     }
 
-    private static final class AtlasSprite extends Sprite {
+    private static class AtlasSprite extends Sprite {
         AtlasSprite(SpriteContents contents, int resolution) {
             super(Identifier.of("erydon", "pendant_uv_atlas"), contents,
                     resolution * 8, resolution * 8, resolution * 2, resolution * 3);
