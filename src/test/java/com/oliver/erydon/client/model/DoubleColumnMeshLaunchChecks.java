@@ -440,7 +440,7 @@ public final class DoubleColumnMeshLaunchChecks {
         }
     }
     private static ResourceManager resources(Map<Identifier,byte[]> overrides) {
-        ResourcePack pack=(ResourcePack)Proxy.newProxyInstance(ResourcePack.class.getClassLoader(),new Class<?>[]{ResourcePack.class},(p,m,a)->m.getName().equals("getName")?"production-classpath":null);
+        ResourcePack pack=(ResourcePack)Proxy.newProxyInstance(ResourcePack.class.getClassLoader(),new Class<?>[]{ResourcePack.class},(p,m,a)->m.getName().equals("getId")?"production-classpath":null);
         return(ResourceManager)Proxy.newProxyInstance(ResourceManager.class.getClassLoader(),new Class<?>[]{ResourceManager.class},(p,m,a)->{
             if(m.getName().equals("getResource")) {
                 Identifier id=(Identifier)a[0];String path="/assets/"+id.getNamespace()+"/"+id.getPath();

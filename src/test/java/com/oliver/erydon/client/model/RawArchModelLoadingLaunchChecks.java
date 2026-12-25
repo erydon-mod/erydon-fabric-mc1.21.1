@@ -237,7 +237,7 @@ final class RawArchModelLoadingLaunchChecks {
     private static ResourceManager overridden(ResourceManager resources, Identifier id, String json, boolean retainLower) {
         ResourcePack provider = (ResourcePack) Proxy.newProxyInstance(ResourcePack.class.getClassLoader(),
                 new Class<?>[]{ResourcePack.class}, (proxy, method, args) -> {
-                    require(method.getName().equals("getName"), "Unexpected override provider query " + method);
+                    require(method.getName().equals("getId"), "Unexpected override provider query " + method);
                     return "external-arch-models";
                 });
         Resource changed = new Resource(provider, () -> new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
