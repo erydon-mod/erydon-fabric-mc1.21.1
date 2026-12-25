@@ -12,6 +12,16 @@ required to build its JAR. It does not contain old Git history, development
 worlds, local runtime state, or the separately distributed ERYDON Collection
 32x/64x pack ZIPs.
 
+## Changes in 2.1.7
+
+- On Sodium 0.6.13, keep edits made while a chunk section is being built or
+  sorted. This lets both halves of an arch redraw even when the camera stays still.
+- Build slope and coping shapes with fewer intermediate steps. The block
+  states, saved properties and ordered collision boxes are unchanged.
+- Reuse model identifiers and prepare multipart conditions once per block
+  load for supported built-in definitions. Resource pack overrides keep
+  their usual loading path.
+
 ## Supported platform
 
 - Minecraft `1.21.1`
@@ -118,7 +128,7 @@ match. Use `clean build` for a from-scratch build, as CI does.
 
 The release-shaped output is written to:
 
-`build/libs/erydon-fabric-mc1.21.1-compat2-2.1.6.jar`
+`build/libs/erydon-fabric-mc1.21.1-compat2-2.1.7.jar`
 
 The standard `build` task runs compilation, tests, source audits, texture-alias
 validation, restored-family fixture checks, and the final JAR audit. For the

@@ -2,6 +2,7 @@ package com.oliver.erydon.client.model;
 
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.util.ModelIdentifier;
+import net.minecraft.util.Identifier;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -10,7 +11,7 @@ import java.util.function.Function;
 public final class DynamicBakedModelCache {
     private static final String INVENTORY_VARIANT = "inventory";
 
-    private final Map<String, BakedModel> blockStateModels = new ConcurrentHashMap<>();
+    private final Map<Identifier, BakedModel> blockStateModels = new ConcurrentHashMap<>();
 
     BakedModel wrap(ModelIdentifier id, BakedModel model, Function<BakedModel, BakedModel> factory) {
         return wrap(id, model, factory, null);
@@ -29,7 +30,7 @@ public final class DynamicBakedModelCache {
             return created;
         }
 
-        String key = id.id().getNamespace() + ":" + id.id().getPath();
+        Identifier key = id.id();
         BakedModel cached = blockStateModels.get(key);
         if (cached != null) {
             if (observer != null) {
