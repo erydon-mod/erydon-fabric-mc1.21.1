@@ -13,6 +13,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
 
@@ -40,6 +42,11 @@ public final class GlazingVerticalDiagonalMigrationLaunchChecks {
             ErydonIdMigration.registerAlias(entry);
             Item item = Registries.ITEM.get(id);
             require(Registries.BLOCK.get(oldId) == block && Registries.ITEM.get(oldId) == item, "Published block/item alias did not resolve");
+            var itemLookup = Registries.ITEM.getReadOnlyWrapper();
+            require(itemLookup.getOptional(RegistryKey.of(RegistryKeys.ITEM, oldId)).orElseThrow().value() == item,
+                    "Registry-key lookup lost a published item alias " + oldId);
+            require(itemLookup.getOptional(RegistryKey.of(RegistryKeys.ITEM, Identifier.of("erydon", oldPath + "_unknown"))).isEmpty(),
+                    "Unknown IDs must not resolve to the default item");
             require(!Registries.BLOCK.getIds().contains(oldId) && !Registries.ITEM.getIds().contains(oldId), "Legacy glazing leaked duplicate catalogue entries");
             require(Registries.BLOCK.getId(block).equals(id) && Registries.ITEM.getId(item).equals(id), "Alias replaced canonical glazing identity");
             for (Direction facing : Direction.Type.HORIZONTAL) for (boolean wet : new boolean[]{false, true}) {
