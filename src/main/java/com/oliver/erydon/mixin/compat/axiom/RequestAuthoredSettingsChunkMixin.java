@@ -8,6 +8,7 @@ import com.oliver.erydon.state.AuthoredBlockSettings;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -71,8 +72,9 @@ abstract class RequestAuthoredSettingsChunkMixin {
 
     @WrapOperation(method = "sendBlockEntity", remap = false,
             at = @At(value = "INVOKE", remap = true,
-                    target = "Lnet/minecraft/block/entity/BlockEntity;createNbt()Lnet/minecraft/nbt/NbtCompound;"))
-    private NbtCompound erydon$writeAuthoredControls(BlockEntity entity, Operation<NbtCompound> original) {
-        return entity == null && erydon$authoredTag != null ? erydon$authoredTag : original.call(entity);
+                    target = "Lnet/minecraft/block/entity/BlockEntity;createNbt(Lnet/minecraft/registry/RegistryWrapper$WrapperLookup;)Lnet/minecraft/nbt/NbtCompound;"))
+    private NbtCompound erydon$writeAuthoredControls(BlockEntity entity, RegistryWrapper.WrapperLookup registries,
+                                                     Operation<NbtCompound> original) {
+        return entity == null && erydon$authoredTag != null ? erydon$authoredTag : original.call(entity, registries);
     }
 }
