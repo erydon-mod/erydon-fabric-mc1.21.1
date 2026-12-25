@@ -95,7 +95,9 @@ public abstract class DebugStickItemMixin {
             target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
     private Object erydon$visibleSelectedProperty(java.util.Map<?, ?> properties, Object key,
             PlayerEntity player, BlockState state, WorldAccess world, BlockPos pos, boolean update, ItemStack stack) {
-        Property<?> property = (Property<?>) properties.get(key);
+        Property<?> selected = (Property<?>) properties.get(key);
+        // Vanilla cycles by identity. Resolve stale selections by name before cycling.
+        Property<?> property = selected == null ? null : state.getBlock().getStateManager().getProperty(selected.getName());
         return property != null && erydon$isHidden(state.getBlock(), property) ? null : property;
     }
 
