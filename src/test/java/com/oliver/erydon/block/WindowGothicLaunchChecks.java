@@ -80,9 +80,9 @@ public final class WindowGothicLaunchChecks {
                     "Head must follow the panel directly below it");
             require(!leaf.top() && !leaf.bottom() && leaf.wing() == wing && leaf.topRail() == Wing.NONE,
                     "Unexpected moving panel");
-            VoxelShape cap = state.getCollisionShape(world, p, ShapeContext.absent());
-            VoxelShape middle = state.getCollisionShape(world, p.down(), ShapeContext.absent());
-            require(cap == state.getCollisionShape(world, p, ShapeContext.absent()), "Rebuilt cap shape");
+            VoxelShape cap = block.getCollisionShape(state, world, p, ShapeContext.absent());
+            VoxelShape middle = block.getCollisionShape(state, world, p.down(), ShapeContext.absent());
+            require(cap == block.getCollisionShape(state, world, p, ShapeContext.absent()), "Rebuilt cap shape");
             require(contains(cap, face, 8, 4, 2), "Open head is missing its fixed plane");
             if (wing != Wing.NONE) {
                 double x = wing == Wing.LH ? 14.5 : 1.5;
@@ -98,7 +98,7 @@ public final class WindowGothicLaunchChecks {
             }
         }
         BlockPos foot = p.down(2);
-        require(contains(state.getCollisionShape(world, foot, ShapeContext.absent()), face, 8, .5, 2),
+        require(contains(block.getCollisionShape(state, world, foot, ShapeContext.absent()), face, 8, .5, 2),
                 "Missing threshold");
         require(!contains(block.getCollisionShape(state.with(SILL_SIDE, SillSide.NONE), world, foot,
                 ShapeContext.absent()), face, 8, .5, 2), "No-sill opening has an obstruction");

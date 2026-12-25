@@ -179,6 +179,7 @@ dependencies {
 
 
 loom {
+    accessWidenerPath = file('src/main/resources/erydon.accesswidener')
     // Loom otherwise adds the optional Daedalon-only finial probe to remapJar.
     mixin {
         add sourceSets.main, "${base.archivesName.get()}-refmap.json"

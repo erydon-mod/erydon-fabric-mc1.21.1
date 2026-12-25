@@ -40,7 +40,7 @@ public final class WindowNoSillLaunchChecks {
             } else {
                 BlockState frameOnly = state.with(SILL, false).with(SILL_ENABLED, true);
                 VoxelShape expected = block.getCollisionShape(frameOnly, null, BlockPos.ORIGIN, null);
-                same(state.getCollisionShape(null, BlockPos.ORIGIN, null), expected,
+                same(block.getCollisionShape(state, null, BlockPos.ORIGIN, null), expected,
                         "No-sill Arch collision differs from its native jamb feet/opening");
                 same(state.getOutlineShape(null, BlockPos.ORIGIN, null), expected,
                         "No-sill Arch outline differs from its native jamb feet/opening");
@@ -48,8 +48,8 @@ public final class WindowNoSillLaunchChecks {
                 same(block.getBreakParticleShape(state), particles,
                         "No-sill Arch particles differ from its authored frame bounds");
             }
-            require(state.getCollisionShape(null, BlockPos.ORIGIN, null)
-                            == state.getCollisionShape(null, BlockPos.ORIGIN, null),
+            require(block.getCollisionShape(state, null, BlockPos.ORIGIN, null)
+                            == block.getCollisionShape(state, null, BlockPos.ORIGIN, null),
                     "Arch sill option stopped reusing cached shapes");
             require(state.getRaycastShape(null, BlockPos.ORIGIN).isEmpty(),
                     "Arched window replaced the face of its frame, sill or open passage");

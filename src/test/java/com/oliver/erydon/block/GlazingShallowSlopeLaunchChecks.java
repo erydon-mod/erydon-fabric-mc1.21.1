@@ -68,7 +68,7 @@ final class GlazingShallowSlopeLaunchChecks {
                                 .with(HALF, half).with(WATERLOGGED, water);
                         require(state.getOutlineShape(world, BlockPos.ORIGIN, null) == fixed,
                                 "Saved half changed targeting: " + id + " " + state);
-                        require(state.getCollisionShape(world, BlockPos.ORIGIN, null) == fixed,
+                        require(block.getCollisionShape(state, world, BlockPos.ORIGIN, null) == fixed,
                                 "Collision and targeting diverged");
                         require((block.getFluidState(state).getFluid() == Fluids.WATER) == water, "Saved waterlogging changed");
                         String key = "half=" + half.asString() + ",shape=" + shape.asString() + ",facing=" + facing.asString()

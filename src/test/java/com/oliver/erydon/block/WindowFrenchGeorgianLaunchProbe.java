@@ -596,7 +596,7 @@ public final class WindowFrenchGeorgianLaunchProbe implements PreLaunchEntrypoin
     }
 
     private static VoxelShape collision(WindowFrenchGeorgianBlock block, BlockState state) {
-        return state.getCollisionShape(null, BlockPos.ORIGIN, null);
+        return block.getCollisionShape(state, null, BlockPos.ORIGIN, null);
     }
     private static boolean contains(VoxelShape shape, double[] point) {
         return shape.getBoundingBoxes().stream().anyMatch(box -> box.contains(point[0], point[1], point[2]));

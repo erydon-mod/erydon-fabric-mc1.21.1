@@ -178,7 +178,7 @@ public final class VerticalSlopeGeometryLaunchChecks {
 
     private static VoxelShape sameInteractionShapes(Block block, BlockState state) {
         var outline = state.getOutlineShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent());
-        var collision = state.getCollisionShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent());
+        var collision = block.getCollisionShape(state, EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent());
         require(!VoxelShapes.matchesAnywhere(outline, collision, BooleanBiFunction.NOT_SAME), "Collision differs from outline: " + state);
         return outline;
     }

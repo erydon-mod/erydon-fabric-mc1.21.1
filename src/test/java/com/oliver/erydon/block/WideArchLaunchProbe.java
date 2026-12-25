@@ -207,7 +207,7 @@ public final class WideArchLaunchProbe implements PreLaunchEntrypoint {
     // Keep the exact authored assembly and mirror checks independent of the movement approximation.
     private static VoxelShape checkedGeometry(BlockState state, BlockPos owner) {
         var view = EmptyBlockView.INSTANCE;
-        var geometry = state.getCollisionShape(view, owner, ShapeContext.absent());
+        var geometry = state.getBlock().getCollisionShape(state, view, owner, ShapeContext.absent());
         CollisionShapeChecks.check(geometry, state.getCollisionShape(view, owner));
         CollisionShapeChecks.check(geometry, state.getCollisionShape(view, owner, ShapeContext.absent()));
         return geometry;

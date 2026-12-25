@@ -49,7 +49,7 @@ public final class ArchShapeCaches {
         var view = EmptyBlockView.INSTANCE;
         var pos = BlockPos.ORIGIN;
         boolean opaque = state.isOpaque();
-        VoxelShape collision = state.getCollisionShape(view, pos, ShapeContext.absent());
+        VoxelShape collision = block.getCollisionShape(state, view, pos, ShapeContext.absent());
         // Some families use one interaction shape for all three queries. Vanilla
         // skips culling faces for non-opaque states, so leave their render shapes lazy.
         Key key = new Key(family, collision,

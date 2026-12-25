@@ -106,7 +106,7 @@ public final class CorniceAssemblyBlock extends Block implements BlockEntityProv
         List<VoxelShape> shapes = new ArrayList<>();
         for (BlockState part : CorniceAssembly.contents(world, pos).cornices()) {
             // Apply the collision budget once to the complete assembly.
-            shapes.add(part.getCollisionShape(world, pos, context));
+            shapes.add(part.getBlock().getCollisionShape(part, world, pos, context));
         }
         return combined(shapes);
     }

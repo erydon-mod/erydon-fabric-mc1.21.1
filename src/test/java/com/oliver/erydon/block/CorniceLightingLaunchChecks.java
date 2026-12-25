@@ -30,7 +30,7 @@ final class CorniceLightingLaunchChecks {
                             var nativeShape = state.getOutlineShape(null, edge, ShapeContext.absent());
                             require(state.getOutlineShape(world, edge, ShapeContext.absent()) == nativeShape,
                                     "Lighting outline lost its cached native pose: " + state);
-                            require(state.getCollisionShape(world, edge, ShapeContext.absent()) == nativeShape,
+                            require(block.getCollisionShape(state, world, edge, ShapeContext.absent()) == nativeShape,
                                     "Lighting collision entered world-dependent joins: " + state);
                             checked++;
                         }

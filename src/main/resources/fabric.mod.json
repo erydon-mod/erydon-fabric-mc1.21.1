@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "accessWidener": "erydon.accesswidener",
   "id": "erydon",
   "version": "${version}",
   "name": "ERYDON",

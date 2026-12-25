@@ -159,7 +159,7 @@ final class ArchitecturalInteractionChecks {
     }
 
     private static boolean contains(BlockState state, double x, double y, double z) {
-        var shape = state.getCollisionShape(EmptyBlockView.INSTANCE, ORIGIN, ShapeContext.absent());
+        var shape = state.getBlock().getCollisionShape(state, EmptyBlockView.INSTANCE, ORIGIN, ShapeContext.absent());
         return shape.getBoundingBoxes().stream().anyMatch(box -> box.contains(x, y, z));
     }
 

@@ -68,7 +68,7 @@ public final class SlopeShapeLaunchChecks {
                                 .map(SlopeShapeLaunchChecks::points).toList();
                         require(!preview.isEmpty(),"Slope preview emitted no geometry: "+state);
                         var outline=state.getOutlineShape(EmptyBlockView.INSTANCE,BlockPos.ORIGIN,ShapeContext.absent());
-                        var collision=state.getCollisionShape(EmptyBlockView.INSTANCE,BlockPos.ORIGIN,ShapeContext.absent());
+                        var collision=block.getCollisionShape(state,EmptyBlockView.INSTANCE,BlockPos.ORIGIN,ShapeContext.absent());
                         require(outline==collision,"Outline/collision differ: "+state);
                         Geometry geometry=new Geometry(sample(placed,top),sample(preview,top),sampleBoxes(collision.getBoundingBoxes(),top));
                         for(int ix=0;ix<GRID;ix++) for(int iz=0;iz<GRID;iz++) {

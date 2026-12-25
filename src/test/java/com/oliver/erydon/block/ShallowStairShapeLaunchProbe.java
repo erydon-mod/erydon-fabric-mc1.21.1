@@ -77,7 +77,7 @@ public final class ShallowStairShapeLaunchProbe implements PreLaunchEntrypoint {
                                         .with(ShallowStairsBlockBase.WATERLOGGED, waterlogged);
                                 VoxelShape actual = state.getOutlineShape(null, BlockPos.ORIGIN, null);
                                 if (VoxelShapes.matchesAnywhere(expected, actual, BooleanBiFunction.NOT_SAME)
-                                        || actual != state.getCollisionShape(null, BlockPos.ORIGIN, null)) {
+                                        || actual != block.getCollisionShape(state, null, BlockPos.ORIGIN, null)) {
                                     throw new AssertionError("Changed voxels: " + block.getClass() + " " + state);
                                 }
                                 if ((block.getFluidState(state).getFluid() == Fluids.WATER) != waterlogged) {
@@ -141,7 +141,7 @@ public final class ShallowStairShapeLaunchProbe implements PreLaunchEntrypoint {
                     if (part == StairsSpiralLargeBlock.Part.B && cap) {
                         expected = VoxelShapes.union(expected, spiralShape("OFFSTEP_SECTION_" + suffix));
                     }
-                    VoxelShape actual = state.getCollisionShape(null, BlockPos.ORIGIN, null);
+                    VoxelShape actual = block.getCollisionShape(state, null, BlockPos.ORIGIN, null);
                     if (VoxelShapes.matchesAnywhere(expected, actual, BooleanBiFunction.NOT_SAME)) {
                         throw new AssertionError("Spiral collision changed: " + state);
                     }
@@ -149,7 +149,7 @@ public final class ShallowStairShapeLaunchProbe implements PreLaunchEntrypoint {
                             .with(StairsSpiralLargeBlock.PART, part).with(StairsSpiralLargeBlock.CAP, cap);
                     VoxelShape selection = state.getOutlineShape(null, BlockPos.ORIGIN, null);
                     for (int repeated = 0; repeated < 10; repeated++) {
-                        if (actual != state.getCollisionShape(null, BlockPos.ORIGIN, null)
+                        if (actual != block.getCollisionShape(state, null, BlockPos.ORIGIN, null)
                                 || selection != state.getOutlineShape(null, BlockPos.ORIGIN, null)
                                 || selection != state.getRaycastShape(null, BlockPos.ORIGIN)
                                 || selection != otherMaterial.getOutlineShape(other, null, BlockPos.ORIGIN, null)

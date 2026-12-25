@@ -92,7 +92,7 @@ public final class GlazingSlopeMeshLaunchChecks {
                         if (distinct(quad) == 3) { require(area(quad) > 1e-10, "Degenerate visible glass triangle"); triangles++; }
                     }
                     VoxelShape outline = state.getOutlineShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent());
-                    VoxelShape collision = state.getCollisionShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent());
+                    VoxelShape collision = block.getCollisionShape(state, EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent());
                     require(!VoxelShapes.matchesAnywhere(outline, collision, BooleanBiFunction.NOT_SAME), "Glazing targeting/collision differ: " + state);
                     if (shape.equals("straight")) {
                         // Actual vanilla bake is the oracle for model rotations, original source UVs and UV-lock.

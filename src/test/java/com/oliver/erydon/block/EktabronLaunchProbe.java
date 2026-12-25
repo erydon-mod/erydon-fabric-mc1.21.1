@@ -220,7 +220,7 @@ public final class EktabronLaunchProbe implements PreLaunchEntrypoint {
                 require(boxes.stream().anyMatch(b -> b.contains(localX, .06, .504)) == section.bottom(), "Bottom lip");
                 require(boxes.stream().anyMatch(b -> b.contains(localX, .94, .504)) == section.top(), "Top lip");
                 require(shape == state.getRaycastShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN)
-                                && shape == state.getCollisionShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent()),
+                                && shape == block.getCollisionShape(state, EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent()),
                         "Picking and collision use different Ektabron profiles");
                 cases++;
             }
