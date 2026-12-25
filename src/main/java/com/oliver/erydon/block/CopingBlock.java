@@ -12,6 +12,7 @@ import net.minecraft.state.property.*;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.function.BooleanBiFunction;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
@@ -302,7 +303,7 @@ public final class CopingBlock extends HorizontalFacingBlock implements Waterlog
                     case NORTH -> VoxelShapes.cuboid(z1, y1, 1-x2, z2, y2, 1-x1);
                     default -> VoxelShapes.cuboid(x1, y1, z1, x2, y2, z2);
                 };
-                shape = VoxelShapes.union(shape, box);
+                shape = VoxelShapes.combine(shape, box, BooleanBiFunction.OR);
             }
             result[surface.ordinal()][facing.getHorizontal()] = shape.simplify();
         }
@@ -323,8 +324,8 @@ public final class CopingBlock extends HorizontalFacingBlock implements Waterlog
             double low=Math.max(Math.min(a,b),Math.min(c,d)),high=Math.min(Math.max(a,b),Math.max(c,d));
             if(low>=high) continue;
             double margin=step/2*Math.max(Math.abs(sine/cosine),Math.abs(cosine/sine));
-            shape=VoxelShapes.union(shape,VoxelShapes.cuboid(pose.centreX()+low-margin,0,row*step,
-                    pose.centreX()+high+margin,design.thickness(),(row+1)*step));
+            shape=VoxelShapes.combine(shape,VoxelShapes.cuboid(pose.centreX()+low-margin,0,row*step,
+                    pose.centreX()+high+margin,design.thickness(),(row+1)*step), BooleanBiFunction.OR);
         }
         return shape.simplify();
     }

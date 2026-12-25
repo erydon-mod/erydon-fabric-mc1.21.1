@@ -73,7 +73,6 @@ public class ShallowSlopeBlock extends HorizontalFacingBlock implements Waterlog
     private static final VoxelShape UPPER_STRAIGHT = createSteppedSlopeX(0.5, 0.5); // 0.5 -> 1.0 (still solid below)
 
     // Inner/outer are derived from the straight slope by combining with a 90° CCW rotated copy.
-    // NOTE: rotateShapeSteps is CW, so CCW = 3 CW steps.
     private static final VoxelShape LOWER_INNER = createInnerFromStraight(LOWER_STRAIGHT);
     private static final VoxelShape LOWER_OUTER = createOuterFromStraight(LOWER_STRAIGHT);
     private static final VoxelShape UPPER_INNER = createInnerFromStraight(UPPER_STRAIGHT);
@@ -99,9 +98,9 @@ public class ShallowSlopeBlock extends HorizontalFacingBlock implements Waterlog
 
         // Rendering rotates top halves 180 degrees around X (both Y and Z flip).
         if (half == BlockHalf.TOP) {
-            straight = flipY(straight);
-            inner = flipY(inner);
-            outer = flipY(outer);
+            straight = SlopeGrid.flipForTop(straight);
+            inner = SlopeGrid.flipForTop(inner);
+            outer = SlopeGrid.flipForTop(outer);
         }
 
         VoxelShape[][] cache = new VoxelShape[SlopeShape.values().length][4];
@@ -117,28 +116,11 @@ public class ShallowSlopeBlock extends HorizontalFacingBlock implements Waterlog
                 // Match the placed renderer's facing, corner and half orientation.
                 int steps = Math.floorMod(modelYRotation(facing, shape, half), 360) / 90;
 
-                cache[shape.ordinal()][horizontalIndex(facing)] = rotateShapeSteps(base, steps);
+                cache[shape.ordinal()][horizontalIndex(facing)] = SlopeGrid.rotateClockwise(base, steps);
             }
         }
 
         return cache;
-    }
-
-    private static VoxelShape flipY(VoxelShape in) {
-        final VoxelShape[] out = {VoxelShapes.empty()};
-
-        in.forEachBox((minX, minY, minZ, maxX, maxY, maxZ) -> {
-            // Match the rendered X=180 rotation: flip both Y and Z.
-            double newMinY = 1.0 - maxY;
-            double newMaxY = 1.0 - minY;
-
-            out[0] = VoxelShapes.union(
-                    out[0],
-                    VoxelShapes.cuboid(minX, newMinY, 1-maxZ, maxX, newMaxY, 1-minZ)
-            );
-        });
-
-        return out[0];
     }
 
     private final Variant variant;
@@ -370,14 +352,13 @@ public class ShallowSlopeBlock extends HorizontalFacingBlock implements Waterlog
     }
 
     private static VoxelShape createInnerFromStraight(VoxelShape straight) {
-        // CCW = 3 CW steps (rotateShapeSteps is clockwise)
-        VoxelShape rotated = rotateShapeSteps(straight, 3);
+        VoxelShape rotated = SlopeGrid.rotateClockwise(straight, 3);
         return VoxelShapes.union(straight, rotated);
     }
 
     private static VoxelShape createOuterFromStraight(VoxelShape straight) {
         // The rendered outer profile is min(1-x, 1-z); the inner is max(1-x, z).
-        VoxelShape rotated = rotateShapeSteps(straight, 1);
+        VoxelShape rotated = SlopeGrid.rotateClockwise(straight, 1);
         return VoxelShapes.combineAndSimplify(straight, rotated, BooleanBiFunction.AND);
     }
 
@@ -398,33 +379,6 @@ public class ShallowSlopeBlock extends HorizontalFacingBlock implements Waterlog
     /** One orientation contract for placed rendering, previews, outline and collision. */
     public static int modelYRotation(Direction facing, SlopeShape shape, BlockHalf half) {
         return SlopeOrientation.shallow(facing,half,shape);
-    }
-
-    /** Rotates the given shape by N * 90° clockwise around Y. */
-    private static VoxelShape rotateShapeSteps(VoxelShape shape, int steps) {
-        int n = ((steps % 4) + 4) % 4;
-        VoxelShape current = shape;
-
-        for (int i = 0; i < n; i++) {
-            final VoxelShape[] rotatedHolder = {VoxelShapes.empty()};
-
-            current.forEachBox((minX, minY, minZ, maxX, maxY, maxZ) -> {
-                // 90° clockwise around Y: (x, z) -> (1 - z, x)
-                double newMinX = 1.0 - maxZ;
-                double newMinZ = minX;
-                double newMaxX = 1.0 - minZ;
-                double newMaxZ = maxX;
-
-                rotatedHolder[0] = VoxelShapes.union(
-                        rotatedHolder[0],
-                        VoxelShapes.cuboid(newMinX, minY, newMinZ, newMaxX, maxY, newMaxZ)
-                );
-            });
-
-            current = rotatedHolder[0];
-        }
-
-        return current;
     }
 
     private static int horizontalIndex(Direction d) {

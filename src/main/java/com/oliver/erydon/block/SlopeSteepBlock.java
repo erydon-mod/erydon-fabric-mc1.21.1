@@ -274,9 +274,9 @@ public class SlopeSteepBlock extends HorizontalFacingBlock implements Waterlogga
         VoxelShape outer = upper ? UPPER_OUTER : LOWER_OUTER;
 
         if (half == BlockHalf.TOP) {
-            straight = flipY(straight);
-            inner = flipY(inner);
-            outer = flipY(outer);
+            straight = SlopeGrid.flipForTop(straight);
+            inner = SlopeGrid.flipForTop(inner);
+            outer = SlopeGrid.flipForTop(outer);
         }
 
         VoxelShape[][] cache = new VoxelShape[SlopeShape.values().length][4];
@@ -291,27 +291,11 @@ public class SlopeSteepBlock extends HorizontalFacingBlock implements Waterlogga
             for (Direction facing : HORIZONTALS) {
                 int steps = Math.floorMod(modelYRotation(facing,shape,half),360)/90;
 
-                cache[shape.ordinal()][horizontalIndex(facing)] = rotateShapeSteps(base, steps);
+                cache[shape.ordinal()][horizontalIndex(facing)] = SlopeGrid.rotateClockwise(base, steps);
             }
         }
 
         return cache;
-    }
-
-    private static VoxelShape flipY(VoxelShape in) {
-        final VoxelShape[] out = {VoxelShapes.empty()};
-
-        in.forEachBox((minX, minY, minZ, maxX, maxY, maxZ) -> {
-            double newMinY = 1.0 - maxY;
-            double newMaxY = 1.0 - minY;
-
-            out[0] = VoxelShapes.union(
-                    out[0],
-                    VoxelShapes.cuboid(minX, newMinY, 1-maxZ, maxX, newMaxY, 1-minZ)
-            );
-        });
-
-        return out[0];
     }
 
     private static VoxelShape buildLowerStraight() {
@@ -489,31 +473,6 @@ public class SlopeSteepBlock extends HorizontalFacingBlock implements Waterlogga
 
     public static int modelYRotation(Direction facing,SlopeShape shape,BlockHalf half) {
         return SlopeOrientation.steep(facing,half,shape);
-    }
-
-    private static VoxelShape rotateShapeSteps(VoxelShape shape, int steps) {
-        int n = ((steps % 4) + 4) % 4;
-        VoxelShape current = shape;
-
-        for (int i = 0; i < n; i++) {
-            final VoxelShape[] rotatedHolder = {VoxelShapes.empty()};
-
-            current.forEachBox((minX, minY, minZ, maxX, maxY, maxZ) -> {
-                double newMinX = 1.0 - maxZ;
-                double newMinZ = minX;
-                double newMaxX = 1.0 - minZ;
-                double newMaxZ = maxX;
-
-                rotatedHolder[0] = VoxelShapes.union(
-                        rotatedHolder[0],
-                        VoxelShapes.cuboid(newMinX, minY, newMinZ, newMaxX, maxY, newMaxZ)
-                );
-            });
-
-            current = rotatedHolder[0];
-        }
-
-        return current;
     }
 
     private static int horizontalIndex(Direction d) {
