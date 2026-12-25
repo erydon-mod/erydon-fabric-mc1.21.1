@@ -3,6 +3,8 @@ package com.oliver.erydon.client.pom;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadView;
 import net.minecraft.util.math.Direction;
 import org.lwjgl.system.MemoryUtil;
+import org.joml.Vector2f;
+import org.joml.Vector4f;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
@@ -27,7 +29,7 @@ public final class ColumnMeshNormalTransport {
     }
     public static boolean hasScope() { Stack stack = CURRENT.get(); return stack != null && stack.depth != 0; }
 
-    /** The scope surrounds only Indium's already-staged synchronous buffer push. */
+    /** The scope surrounds only Sodium's already-staged synchronous buffer push. */
     public static int push(QuadView quad, Object vertices, int a, int b, int c, int d) {
         boolean verified = isColumn(quad.tag()) && RendererSupport.SUPPORTED;
         return push(quad, vertices, a, b, c, d, verified, verified && RendererSupport.TANGENTS_SUPPORTED);
@@ -79,16 +81,19 @@ public final class ColumnMeshNormalTransport {
     }
 
     /** Called after Iris has completed its ordinary write; other fields and other mods' normals stay intact. */
-    public static boolean writeNormals(long result, Object vertices) {
+    public static boolean writeNormals(long result, Object vertices, int stride, int normalOffset) {
         Stack stack = CURRENT.get();
-        if (stack == null || stack.depth == 0 || result < 160) return false;
+        if (stack == null || stack.depth == 0 || stride < 24 || stride > 36 || (stride & 3) != 0
+                || (normalOffset != 20 && normalOffset != 24) || normalOffset > stride - 4 || result < stride * 4L) return false;
         Frame frame = stack.frames.get(stack.depth - 1);
         if (frame.vertices == null || frame.vertices != vertices || frame.consumed) return false;
         frame.consumed = true;
-        long start = result - 160;
+        long start = result - 4L * stride;
         for (int vertex = 0; vertex < 4; vertex++) {
-            if (frame.tangentsReady) MemoryUtil.memPutInt(start + vertex * 40L + 24, frame.tangents[vertex]);
-            MemoryUtil.memPutInt(start + vertex * 40L + 28, frame.packed[vertex]);
+            long address = start + vertex * (long) stride + normalOffset;
+            int tangent = frame.tangentsReady ? IrisEncoding.tangent(frame, vertex)
+                    : MemoryUtil.memGetInt(address) & 0xffff0000;
+            MemoryUtil.memPutInt(address, tangent | frame.normals[vertex]);
         }
         if (LOGGED.compareAndSet(false, true)) LoggerFactory.getLogger("Erydon/ColumnNormals")
                 .info("Iris large-column normal bridge active; preserving tagged Fabric corner normals; projection tangent frames active={}", frame.tangentsReady);
@@ -106,6 +111,7 @@ public final class ColumnMeshNormalTransport {
         if (!Float.isFinite(length) || Math.abs(x) > 1.0001f || Math.abs(y) > 1.0001f || Math.abs(z) > 1.0001f
                 || length < .95f || length > 1.05f) return false;
         frame.packed[destination] = pack(x, y, z);
+        frame.normals[destination] = IrisEncoding.normal(frame, x, y, z);
         return true;
     }
 
@@ -121,10 +127,29 @@ public final class ColumnMeshNormalTransport {
 
     private static final class Frame {
         private final int[] packed = new int[4];
+        private final int[] normals = new int[4];
+        private final Vector2f encoded = new Vector2f();
+        private final Vector4f tangent = new Vector4f();
         private final int[] tangents = new int[4];
         private boolean tangentsReady;
         private Object vertices;
         private boolean consumed;
+    }
+
+    /** Use the encoder's own octahedral codec. Keep optional classes out of untagged draws. */
+    private static final class IrisEncoding {
+        static int normal(Frame frame, float x, float y, float z) {
+            net.irisshaders.iris.vertices.NormalHelper.octahedronEncode(frame.encoded, x, y, z);
+            return net.irisshaders.iris.vertices.NormI8.pack(frame.encoded.x, frame.encoded.y, 0, 0);
+        }
+
+        static int tangent(Frame frame, int index) {
+            int value = frame.tangents[index];
+            frame.tangent.set((byte) value / 127f, (byte) (value >>> 8) / 127f,
+                    (byte) (value >>> 16) / 127f, (byte) (value >>> 24) / 127f);
+            net.irisshaders.iris.vertices.NormalHelper.tangentEncode(frame.encoded, frame.tangent);
+            return net.irisshaders.iris.vertices.NormI8.pack(0, 0, frame.encoded.x, frame.encoded.y);
+        }
     }
 
     private static final class RendererSupport {

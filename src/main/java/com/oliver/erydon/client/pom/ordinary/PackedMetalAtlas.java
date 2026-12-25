@@ -7,8 +7,8 @@ import java.util.function.IntUnaryOperator;
 
 /** Exact zero-record lookup for the pinned Iris XHFP layout and ERYDON atlas table. */
 final class PackedMetalAtlas {
-    static final int STRIDE = 40;
-    static final int MID_U = 20;
+    static final int STRIDE = 36;
+    static final int MID_U = 28;
     private static final int SIZE = 1024;
     private static final int MAGIC = 0x0154454d;
     private static final int HEADER = 4;

@@ -13,7 +13,7 @@ import java.nio.ByteBuffer;
 
 /** Failure-only observation at Sodium's CPU staging allocation boundary, never per quad. */
 @Pseudo
-@Mixin(targets = "me.jellysquid.mods.sodium.client.render.chunk.vertex.builder.ChunkMeshBufferBuilder", remap = false)
+@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.vertex.builder.ChunkMeshBufferBuilder", remap = false)
 public abstract class SodiumChunkBufferAllocationMixin {
     @Shadow @Final private int stride;
     @Shadow private int vertexCount;

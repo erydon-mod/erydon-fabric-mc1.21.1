@@ -131,7 +131,7 @@ public final class ErydonReiClientPlugin implements REIClientPlugin {
                                       Predicate<String> pathPredicate) {
         List<EntryStack<?>> entries = entryStacks(orderedItems, pathPredicate);
         if (entries.size() > 1) {
-            registry.group(new Identifier(Erydon.MOD_ID, "rei_group_" + id), name, entries);
+            registry.group(Identifier.of(Erydon.MOD_ID, "rei_group_" + id), name, entries);
         }
     }
 

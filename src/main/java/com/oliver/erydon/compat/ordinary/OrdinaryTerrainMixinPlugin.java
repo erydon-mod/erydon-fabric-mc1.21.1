@@ -10,8 +10,8 @@ import java.util.Set;
 
 /** Keep optional renderer classes out of the classloader unless their supported versions are present. */
 public final class OrdinaryTerrainMixinPlugin implements IMixinConfigPlugin {
-    private static final boolean COMPATIBLE = exact("sodium", "0.5.13+mc1.20.1")
-            && exact("iris", "1.7.6+mc1.20.1")
+    private static final boolean COMPATIBLE = exact("sodium", "0.6.13+mc1.21.1")
+            && exact("iris", "1.8.8+mc1.21.1")
             && !FabricLoader.getInstance().isModLoaded("daedalon_lab_ordinary_route")
             && !Boolean.getBoolean("erydon.disableOrdinaryTerrainRouting");
 

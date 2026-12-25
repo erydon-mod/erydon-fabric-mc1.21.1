@@ -270,7 +270,7 @@ public final class AlcoveBakedModel implements BakedModel, FabricBakedModel {
         String resourcePath = ErydonIdMigration.legacyResourcePath(blockPath);
         boolean aged = ErydonIdNaming.isAged(resourcePath);
         String basePath = ErydonIdNaming.withoutAged(resourcePath);
-        return new Identifier(Erydon.MOD_ID, modelRoot(basePath) + basePath + "_" + suffix + (aged ? "_aged" : ""));
+        return Identifier.of(Erydon.MOD_ID, modelRoot(basePath) + basePath + "_" + suffix + (aged ? "_aged" : ""));
     }
 
     private static String modelRoot(String blockPath) {

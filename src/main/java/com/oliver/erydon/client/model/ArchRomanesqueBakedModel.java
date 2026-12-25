@@ -319,7 +319,7 @@ public final class ArchRomanesqueBakedModel implements BakedModel, FabricBakedMo
         String resourcePath = ErydonIdMigration.legacyResourcePath(blockPath);
         boolean aged = ErydonIdNaming.isAged(resourcePath);
         String basePath = ErydonIdNaming.withoutAged(resourcePath);
-        return new Identifier(Erydon.MOD_ID, modelPath(resourcePath) + basePath + "_" + suffix + (aged ? "_aged" : ""));
+        return Identifier.of(Erydon.MOD_ID, modelPath(resourcePath) + basePath + "_" + suffix + (aged ? "_aged" : ""));
     }
 
     public static String[] modelSuffixes(String blockPath) {

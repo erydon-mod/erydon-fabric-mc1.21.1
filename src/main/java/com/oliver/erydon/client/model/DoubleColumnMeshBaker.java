@@ -48,8 +48,8 @@ public final class DoubleColumnMeshBaker {
             boolean verifiedPillar = false;
             Map<String,DoubleColumnMeshGeometry.Template> templates=new LinkedHashMap<>();
             for(String suffix:SUFFIXES) {
-                Identifier meshId=new Identifier(Erydon.MOD_ID,"meshes/large_columns/"+suffix+".json");
-                Identifier sourceId=new Identifier(Erydon.MOD_ID,"models/block/column/circular/column_circular_"+suffix+".json");
+                Identifier meshId=Identifier.of(Erydon.MOD_ID,"meshes/large_columns/"+suffix+".json");
+                Identifier sourceId=Identifier.of(Erydon.MOD_ID,"models/block/column/circular/column_circular_"+suffix+".json");
                 try {
                     JsonObject data;
                     var mesh = resources.getResource(meshId).orElseThrow(() -> new IOException("Missing " + meshId));
@@ -113,7 +113,7 @@ public final class DoubleColumnMeshBaker {
                         Erydon.LOGGER.warn("Large column material model {} uses a custom loader; retaining authored model rendering",id);
                         return new DoubleCircularColumnBakedModel(wrapped);
                     }
-                    Identifier masterId=new Identifier(Erydon.MOD_ID,"block/column/circular/column_circular_"+suffix);
+                    Identifier masterId=Identifier.of(Erydon.MOD_ID,"block/column/circular/column_circular_"+suffix);
                     if(!(modelBaker.getOrLoadModel(masterId) instanceof JsonUnbakedModel master)
                             || source.getElements()!=master.getElements()) {
                         Erydon.LOGGER.warn("Large column material model {} changes its inherited geometry; retaining authored model rendering",id);

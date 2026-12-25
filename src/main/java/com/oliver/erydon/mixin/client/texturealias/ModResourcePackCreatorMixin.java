@@ -20,7 +20,7 @@ abstract class ModResourcePackCreatorMixin {
     private ResourceType type;
 
     @ModifyVariable(
-            method = "register",
+            method = "registerModPack",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/fabricmc/fabric/impl/resource/loader/ModResourcePackUtil;"

@@ -62,8 +62,8 @@ public final class WindowBottomCaps {
             ModelElementFace down = element.faces.get(Direction.DOWN);
             if (down != null) {
                 BakedQuad baked = factory.bake(element.from, element.to, down,
-                        textures.apply(source.resolveSprite(down.textureId)), Direction.DOWN,
-                        settings, element.rotation, element.shade, id);
+                        textures.apply(source.resolveSprite(down.textureId())), Direction.DOWN,
+                        settings, element.rotation, element.shade);
                 Polygon polygon = polygon(baked);
                 if (polygon != null) existing.add(polygon);
                 continue;
@@ -76,12 +76,12 @@ public final class WindowBottomCaps {
                     && element.rotation.axis() != Direction.Axis.Y) continue;
             ModelElementFace material = bottomMaterial(element);
             if (material == null) continue;
-            ModelElementFace cap = new ModelElementFace(null, material.tintIndex, material.textureId,
+            ModelElementFace cap = new ModelElementFace(null, material.tintIndex(), material.textureId(),
                     new ModelElementTexture(new float[]{element.from.x, 16 - element.to.z,
                             element.to.x, 16 - element.from.z}, 0));
             BakedQuad baked = factory.bake(element.from, element.to, cap,
-                    textures.apply(source.resolveSprite(cap.textureId)), Direction.DOWN,
-                    settings, element.rotation, element.shade, id);
+                    textures.apply(source.resolveSprite(cap.textureId())), Direction.DOWN,
+                    settings, element.rotation, element.shade);
             Polygon polygon = polygon(baked);
             if (polygon != null) candidates.add(new Candidate(baked, polygon, priority(material)));
         }
@@ -137,8 +137,8 @@ public final class WindowBottomCaps {
             ModelElementFace face = element.faces.get(Direction.DOWN);
             if (face == null) continue;
             BakedQuad baked = factory.bake(element.from, element.to, face,
-                    textures.apply(source.resolveSprite(face.textureId)), Direction.DOWN,
-                    settings, element.rotation, element.shade, id);
+                    textures.apply(source.resolveSprite(face.textureId())), Direction.DOWN,
+                    settings, element.rotation, element.shade);
             Polygon polygon = polygon(baked);
             if (polygon != null) result.add(polygon);
         }
@@ -146,8 +146,8 @@ public final class WindowBottomCaps {
     }
 
     private static int priority(ModelElementFace face) {
-        if (face.tintIndex == 0 || face.textureId.contains("pane")) return 0;
-        return face.textureId.contains("lead") ? 1 : 2;
+        if (face.tintIndex() == 0 || face.textureId().contains("pane")) return 0;
+        return face.textureId().contains("lead") ? 1 : 2;
     }
 
     private static Polygon polygon(BakedQuad quad) {

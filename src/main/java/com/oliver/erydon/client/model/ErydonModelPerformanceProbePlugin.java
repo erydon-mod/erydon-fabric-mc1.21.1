@@ -8,8 +8,8 @@ import net.minecraft.client.util.ModelIdentifier;
 import net.minecraft.util.Identifier;
 
 public final class ErydonModelPerformanceProbePlugin implements ModelLoadingPlugin {
-    private static final Identifier SLOPE_MINI_CTM_PHASE = new Identifier(Erydon.MOD_ID, "slope_mini_ctm");
-    private static final Identifier PROBE_PHASE = new Identifier(Erydon.MOD_ID, "model_performance_probe");
+    private static final Identifier SLOPE_MINI_CTM_PHASE = Identifier.of(Erydon.MOD_ID, "slope_mini_ctm");
+    private static final Identifier PROBE_PHASE = Identifier.of(Erydon.MOD_ID, "model_performance_probe");
 
     @Override
     public void onInitializeModelLoader(Context pluginContext) {
@@ -23,17 +23,18 @@ public final class ErydonModelPerformanceProbePlugin implements ModelLoadingPlug
         pluginContext.modifyModelAfterBake().addPhaseOrdering(GothicArchCtmModelLoadingPlugin.REPEAT_CTM_PHASE, PROBE_PHASE);
         pluginContext.modifyModelAfterBake().addPhaseOrdering(ModernArchCtmModelLoadingPlugin.REPEAT_CTM_PHASE, PROBE_PHASE);
         pluginContext.modifyModelAfterBake().register(PROBE_PHASE, (model, context) -> {
-            Identifier id = context.id();
-            if (!(id instanceof ModelIdentifier)) {
+            ModelIdentifier mid = context.topLevelId();
+            Identifier id = mid == null ? context.resourceId() : mid.id();
+            if (mid == null) {
                 return model;
             }
 
             if (!Erydon.MOD_ID.equals(id.getNamespace())) {
-                ErydonLoadProfiler.inspectFinalModel(id, model);
+                ErydonLoadProfiler.inspectFinalModel(mid, model);
                 return model;
             }
 
-            ErydonLoadProfiler.inspectFinalModel(id, model);
+            ErydonLoadProfiler.inspectFinalModel(mid, model);
             return model;
         });
     }

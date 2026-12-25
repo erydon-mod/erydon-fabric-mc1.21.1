@@ -50,7 +50,7 @@ public final class ErydonSharedBakedGeometryPlugin implements ModelLoadingPlugin
 
         Pool pool = new Pool();
         context.modifyModelAfterBake().register((model, bakeContext) -> {
-            Identifier id = bakeContext.id();
+            Identifier id = bakeContext.resourceId();
             String family = family(id, model);
             if (family == null) {
                 return model;
@@ -75,7 +75,6 @@ public final class ErydonSharedBakedGeometryPlugin implements ModelLoadingPlugin
 
     private static String family(Identifier id, BakedModel model) {
         if (id == null
-                || id instanceof ModelIdentifier
                 || !Erydon.MOD_ID.equals(id.getNamespace())
                 || model instanceof SharedGeometryChildModel
                 || !(model instanceof BasicBakedModel)
@@ -468,7 +467,7 @@ public final class ErydonSharedBakedGeometryPlugin implements ModelLoadingPlugin
         }
 
         private static float exactNormalized(float atlas, Sprite sprite, boolean uAxis) {
-            float frame = uAxis ? sprite.getFrameFromU(atlas) : sprite.getFrameFromV(atlas);
+            float frame = uAxis ? sprite.getFrameFromU(atlas) * 16.0F : sprite.getFrameFromV(atlas) * 16.0F;
             for (double scale : ROUNDING_SCALES) {
                 float rounded = (float) (Math.rint(frame * scale) / scale);
                 float normalized = rounded / 16.0F;
@@ -497,8 +496,8 @@ public final class ErydonSharedBakedGeometryPlugin implements ModelLoadingPlugin
                                          Sprite sprite,
                                          boolean uAxis) {
             float actual = uAxis
-                    ? sprite.getFrameU(normalized * 16.0F)
-                    : sprite.getFrameV(normalized * 16.0F);
+                    ? sprite.getFrameU((normalized * 16.0F) / 16.0F)
+                    : sprite.getFrameV((normalized * 16.0F) / 16.0F);
             return Float.floatToRawIntBits(expected) == Float.floatToRawIntBits(actual);
         }
 
@@ -508,8 +507,8 @@ public final class ErydonSharedBakedGeometryPlugin implements ModelLoadingPlugin
                 int offset = vertex * 8;
                 float normalizedU = Float.intBitsToFloat(bound[offset + 4]);
                 float normalizedV = Float.intBitsToFloat(bound[offset + 5]);
-                bound[offset + 4] = Float.floatToRawIntBits(sprite.getFrameU(normalizedU * 16.0F));
-                bound[offset + 5] = Float.floatToRawIntBits(sprite.getFrameV(normalizedV * 16.0F));
+                bound[offset + 4] = Float.floatToRawIntBits(sprite.getFrameU((normalizedU * 16.0F) / 16.0F));
+                bound[offset + 5] = Float.floatToRawIntBits(sprite.getFrameV((normalizedV * 16.0F) / 16.0F));
             }
             return bound;
         }

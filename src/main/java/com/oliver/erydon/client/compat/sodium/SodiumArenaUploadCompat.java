@@ -11,15 +11,15 @@ import java.util.List;
 /** Narrow backport of Sodium PR #3139; inspect resources without loading renderer classes. */
 public final class SodiumArenaUploadCompat {
     public static final String DISABLE_PROPERTY = "erydon.debug.disableSodiumArenaUploadFix";
-    public static final String ARENA = "me/jellysquid/mods/sodium/client/gl/arena/GlBufferArena";
-    private static final String PENDING = "me/jellysquid/mods/sodium/client/gl/arena/PendingUpload";
-    private static final String NATIVE = "me/jellysquid/mods/sodium/client/util/NativeBuffer";
-    private static final String COMMAND = "Lme/jellysquid/mods/sodium/client/gl/device/CommandList;";
+    public static final String ARENA = "net/caffeinemc/mods/sodium/client/gl/arena/GlBufferArena";
+    private static final String PENDING = "net/caffeinemc/mods/sodium/client/gl/arena/PendingUpload";
+    private static final String NATIVE = "net/caffeinemc/mods/sodium/client/util/NativeBuffer";
+    private static final String COMMAND = "Lnet/caffeinemc/mods/sodium/client/gl/device/CommandList;";
 
     private SodiumArenaUploadCompat() { }
 
     public static boolean supported(String version) {
-        if (!"0.5.13+mc1.20.1".equals(version)) return false;
+        if (!"0.6.13+mc1.21.1".equals(version)) return false;
         try (var input = SodiumArenaUploadCompat.class.getClassLoader().getResourceAsStream(ARENA + ".class")) {
             if (input == null) return false;
             var type = new ClassNode();

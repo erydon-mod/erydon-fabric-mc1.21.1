@@ -17,17 +17,17 @@ public final class WindowFrenchGeorgianModelLoadingPlugin implements ModelLoadin
         pluginContext.addModels(extraModels());
 
         pluginContext.modifyModelAfterBake().register((model, context) -> {
-            Identifier id = context.id();
-            if (!(id instanceof ModelIdentifier mid)) {
+            ModelIdentifier mid = context.topLevelId();
+            if (mid == null) {
                 return model;
             }
 
-            if (!Erydon.MOD_ID.equals(mid.getNamespace()) || !ErydonModelFamilyIndex.isWindowFrenchGeorgianBlock(mid.getPath())) {
+            if (!Erydon.MOD_ID.equals(mid.id().getNamespace()) || !ErydonModelFamilyIndex.isWindowFrenchGeorgianBlock(mid.id().getPath())) {
                 return model;
             }
 
-            return cache.wrap(mid, model, wrapped -> new WindowFrenchGeorgianBakedModel(wrapped, mid.getPath(), false),
-                    ErydonLoadProfiler.customWrapObserver("french_georgian_windows", "inventory".equals(mid.getVariant())));
+            return cache.wrap(mid, model, wrapped -> new WindowFrenchGeorgianBakedModel(wrapped, mid.id().getPath(), false),
+                    ErydonLoadProfiler.customWrapObserver("french_georgian_windows", "inventory".equals(mid.variant())));
         });
     }
 

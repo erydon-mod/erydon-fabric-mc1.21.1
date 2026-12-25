@@ -37,19 +37,19 @@ abstract class HighPolishShaderPackMixin {
     @Shadow private Map<NamespacedId, String> dimensionMap;
     @Unique private IdMap erydon$earlyIdMap;
 
-    @Inject(method = "<init>(Ljava/nio/file/Path;Ljava/util/Map;Lcom/google/common/collect/ImmutableList;)V",
+    @Inject(method = "<init>(Ljava/nio/file/Path;Ljava/util/Map;Lcom/google/common/collect/ImmutableList;Z)V",
             at = @At("RETURN"), remap = false, require = 1)
     private void erydon$captureActiveResourcePackMode(Path root, Map<String, String> changedOptions,
-                                                     ImmutableList<StringPair> environment, CallbackInfo ci) {
+                                                     ImmutableList<StringPair> environment, boolean isZip, CallbackInfo ci) {
         HighPolishShaderAdapter.captureResourcePackMode(
                 com.oliver.erydon.client.pom.HighPolishShaderOptions.resourcePackMode(shaderPackOptions));
     }
 
-    @Inject(method = "<init>(Ljava/nio/file/Path;Ljava/util/Map;Lcom/google/common/collect/ImmutableList;)V",
+    @Inject(method = "<init>(Ljava/nio/file/Path;Ljava/util/Map;Lcom/google/common/collect/ImmutableList;Z)V",
             at = @At(value = "NEW", target = "net/irisshaders/iris/shaderpack/programs/ProgramSet"),
             remap = false, require = 1)
     private void erydon$checkIdsBeforePrograms(Path root, Map<String, String> changedOptions,
-                                              ImmutableList<StringPair> environment, CallbackInfo ci) {
+                                              ImmutableList<StringPair> environment, boolean isZip, CallbackInfo ci) {
         ComplementaryStoneLightVoxels.reset();
         boolean complementary = ((ErydonIrisShaderPropertiesExtension) (Object) shaderProperties).erydon$isComplementary();
         if (!HighPolishShaderAdapter.requested() && !complementary) return;
@@ -67,7 +67,7 @@ abstract class HighPolishShaderPackMixin {
         com.oliver.erydon.Erydon.LOGGER.info("[erydon] High polish/glazing material preflight: {}", HighPolishShaderAdapter.status());
     }
 
-    @Redirect(method = "<init>(Ljava/nio/file/Path;Ljava/util/Map;Lcom/google/common/collect/ImmutableList;)V",
+    @Redirect(method = "<init>(Ljava/nio/file/Path;Ljava/util/Map;Lcom/google/common/collect/ImmutableList;Z)V",
             at = @At(value = "NEW", target = "net/irisshaders/iris/shaderpack/IdMap"),
             remap = false, require = 1)
     private IdMap erydon$reuseCheckedIds(Path root, ShaderPackOptions options, Iterable<StringPair> environment) {

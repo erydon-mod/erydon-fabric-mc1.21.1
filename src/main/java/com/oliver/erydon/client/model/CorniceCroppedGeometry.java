@@ -189,8 +189,8 @@ final class CorniceCroppedGeometry {
                 for(Vertex v:part) {
                     int[] data=v.data.clone();double local=v.value(axis)-cell;
                     double u=face==Direction.NORTH||face==Direction.EAST?1-local:local,uv=1-(v.value(1)-row);
-                    data[4]=Float.floatToRawIntBits(source.getSprite()==null?(float)u:source.getSprite().getFrameU(u*16));
-                    data[5]=Float.floatToRawIntBits(source.getSprite()==null?(float)uv:source.getSprite().getFrameV(uv*16));mapped.add(new Vertex(data));
+                    data[4]=Float.floatToRawIntBits(source.getSprite()==null?(float)u:source.getSprite().getFrameU((float) u));
+                    data[5]=Float.floatToRawIntBits(source.getSprite()==null?(float)uv:source.getSprite().getFrameV((float) uv));mapped.add(new Vertex(data));
                 }
                 emitMapped(output,source,mapped,face);
             }

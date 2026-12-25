@@ -2,18 +2,18 @@ package com.oliver.erydon.client.pom.ordinary;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import java.util.Arrays;
-import me.jellysquid.mods.sodium.client.gl.device.CommandList;
-import me.jellysquid.mods.sodium.client.gl.device.MultiDrawBatch;
-import me.jellysquid.mods.sodium.client.gl.shader.GlProgram;
-import me.jellysquid.mods.sodium.client.gl.tessellation.GlTessellation;
-import me.jellysquid.mods.sodium.client.render.chunk.ChunkRenderMatrices;
-import me.jellysquid.mods.sodium.client.render.chunk.data.SectionRenderDataUnsafe;
-import me.jellysquid.mods.sodium.client.render.chunk.lists.ChunkRenderList;
-import me.jellysquid.mods.sodium.client.render.chunk.terrain.DefaultTerrainRenderPasses;
-import net.irisshaders.iris.compat.sodium.impl.shader_overrides.IrisChunkShaderInterface;
+import net.caffeinemc.mods.sodium.client.gl.device.CommandList;
+import net.caffeinemc.mods.sodium.client.gl.device.MultiDrawBatch;
+import net.caffeinemc.mods.sodium.client.gl.shader.GlProgram;
+import net.caffeinemc.mods.sodium.client.gl.tessellation.GlTessellation;
+import net.caffeinemc.mods.sodium.client.render.chunk.ChunkRenderMatrices;
+import net.caffeinemc.mods.sodium.client.render.chunk.data.SectionRenderDataUnsafe;
+import net.caffeinemc.mods.sodium.client.render.chunk.lists.ChunkRenderList;
+import net.caffeinemc.mods.sodium.client.render.chunk.terrain.DefaultTerrainRenderPasses;
+import net.caffeinemc.mods.sodium.client.render.chunk.shader.ChunkShaderInterface;
 import net.irisshaders.iris.gl.program.ProgramSamplers;
 import net.irisshaders.iris.gl.program.ProgramUniforms;
-import net.irisshaders.iris.pipeline.SodiumTerrainPipeline;
+import net.irisshaders.iris.pipeline.programs.SodiumPrograms;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL20;
@@ -39,6 +39,8 @@ public final class OrdinaryTerrainRoute {
 
     private OrdinaryTerrainRoute() {}
 
+    public interface ProgramOwner { void erydon$releaseOrdinary(); }
+
     static boolean hasLinkedProgram() {
         return linked != null && !fastFailure && linked.generation == TerrainRouteProfile.generation();
     }
@@ -53,8 +55,8 @@ public final class OrdinaryTerrainRoute {
         fastReady = false;
     }
 
-    public static boolean install(SodiumTerrainPipeline pipeline, GlProgram<IrisChunkShaderInterface> stock,
-                                  GlProgram<IrisChunkShaderInterface> ordinary, OrdinaryTerrainShaders.Candidate prepared) {
+    public static boolean install(SodiumPrograms pipeline, GlProgram<ChunkShaderInterface> stock,
+                                  GlProgram<ChunkShaderInterface> ordinary, OrdinaryTerrainShaders.Candidate prepared) {
         if (stock == null || ordinary == null) return false;
         if (!OrdinaryTerrainShaders.matchLinked(stock.handle(), ordinary.handle(), prepared)) {
             TerrainRouteProfile.trace("post-link source pair differs");
@@ -70,7 +72,7 @@ public final class OrdinaryTerrainRoute {
         return true;
     }
 
-    public static void delete(GlProgram<IrisChunkShaderInterface> ordinary) {
+    public static void delete(GlProgram<ChunkShaderInterface> ordinary) {
         if (ordinary == null) return;
         if (linked != null && linked.ordinary == ordinary) {
             linked = null;
@@ -91,7 +93,7 @@ public final class OrdinaryTerrainRoute {
 
     @FunctionalInterface
     public interface RegionOffset {
-        void set(IrisChunkShaderInterface shader);
+        void set(ChunkShaderInterface shader);
     }
 
     public static void draw(CommandList commands, GlTessellation tessellation, MultiDrawBatch batch,
@@ -180,7 +182,7 @@ public final class OrdinaryTerrainRoute {
         }
     }
 
-    private static void bind(GlProgram<IrisChunkShaderInterface> program, ChunkRenderMatrices matrices, RegionOffset offset) {
+    private static void bind(GlProgram<ChunkShaderInterface> program, ChunkRenderMatrices matrices, RegionOffset offset) {
         ProgramUniforms.clearActiveUniforms();
         ProgramSamplers.clearActiveSamplers();
         program.bind();
@@ -336,7 +338,7 @@ public final class OrdinaryTerrainRoute {
         }
     }
 
-    private static boolean isExpectedAtlas(GlProgram<IrisChunkShaderInterface> program, int location) {
+    private static boolean isExpectedAtlas(GlProgram<ChunkShaderInterface> program, int location) {
         int expected = OrdinaryTerrainCertificate.expectedMetalTextureId();
         if (expected <= 0) return false;
         int unit = GL20.glGetUniformi(program.handle(), location);
@@ -350,10 +352,10 @@ public final class OrdinaryTerrainRoute {
         }
     }
 
-    private record Pair(SodiumTerrainPipeline pipeline, GlProgram<IrisChunkShaderInterface> stock,
-                        GlProgram<IrisChunkShaderInterface> ordinary, int stockSampler, int ordinarySampler, long generation) {
+    private record Pair(SodiumPrograms pipeline, GlProgram<ChunkShaderInterface> stock,
+                        GlProgram<ChunkShaderInterface> ordinary, int stockSampler, int ordinarySampler, long generation) {
         boolean acceptsActiveState() {
-            return pipeline.getTerrainSolidFramebuffer().getId() == GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING)
+            return pipeline.getFramebuffer(DefaultTerrainRenderPasses.SOLID).getId() == GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING)
                     && stock.handle() == GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM)
                     && isExpectedAtlas(stock, stockSampler);
         }

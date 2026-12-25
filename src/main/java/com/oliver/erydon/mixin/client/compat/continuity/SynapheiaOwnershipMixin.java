@@ -49,7 +49,7 @@ public abstract class SynapheiaOwnershipMixin {
     )
     private Object erydon$keepSynapheiaCtmSinglePass(ImmutableMap<?, ?> blockStateModelIds,
                                                       Object modelId) {
-        if (modelId instanceof net.minecraft.util.Identifier identifier
+        if (modelId instanceof net.minecraft.client.util.ModelIdentifier identifier
                 && SynapheiaModelLoadingPlugin.ownsCtmModel(identifier)) {
             ErydonLoadProfiler.continuitySkipRequested("synapheia_ownership");
             ErydonLoadProfiler.continuitySkipApplied("synapheia_ownership", 1);

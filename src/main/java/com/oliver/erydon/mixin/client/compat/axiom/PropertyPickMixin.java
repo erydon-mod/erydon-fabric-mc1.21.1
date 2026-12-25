@@ -15,7 +15,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.BlockView;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -38,8 +38,8 @@ abstract class PropertyPickMixin {
     }
 
     @WrapOperation(method = "tryAxiomPickBlock", at = @At(value = "INVOKE", remap = true,
-            target = "Lnet/minecraft/block/Block;getPickStack(Lnet/minecraft/world/BlockView;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;)Lnet/minecraft/item/ItemStack;"))
-    private static ItemStack erydon$pickStack(Block block, BlockView world, BlockPos pos, BlockState state,
+            target = "Lnet/minecraft/block/Block;getPickStack(Lnet/minecraft/world/WorldView;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;)Lnet/minecraft/item/ItemStack;"))
+    private static ItemStack erydon$pickStack(Block block, WorldView world, BlockPos pos, BlockState state,
                                               Operation<ItemStack> original, @Local(argsOnly = true, ordinal = 2) boolean copy) {
         return PickedBlockProperties.owns(state) ? ErydonBlockPick.pick(world, pos, state, copy)
                 : original.call(block, world, pos, state);

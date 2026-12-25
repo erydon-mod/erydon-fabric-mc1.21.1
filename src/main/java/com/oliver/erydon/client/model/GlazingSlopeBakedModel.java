@@ -97,7 +97,7 @@ public final class GlazingSlopeBakedModel implements BakedModel, FabricBakedMode
             var vertex = face.vertices().get(indices[i]);
             emitter.pos(i, (float) vertex.x(), (float) vertex.y(), (float) vertex.z());
             emitter.normal(i, (float) nx, (float) ny, (float) nz);
-            emitter.sprite(i, 0, sprite.getFrameU(vertex.u()), sprite.getFrameV(vertex.v()));
+            emitter.sprite(i, 0, sprite.getFrameU((float) vertex.u() / 16.0F), sprite.getFrameV((float) vertex.v() / 16.0F));
             emitter.spriteColor(i, 0, -1).lightmap(i, 0);
         }
         emitter.emit();

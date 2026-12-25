@@ -4,7 +4,6 @@ import com.oliver.erydon.client.texturealias.CollectionResourcePackCompatibility
 import com.oliver.erydon.client.texturealias.CollectionPackProfile;
 import com.oliver.erydon.client.texturealias.FamilyTextureAliasCoordinator;
 import com.oliver.erydon.client.texturealias.TextureAliasResourcePack;
-import net.fabricmc.fabric.impl.resource.loader.GroupResourcePack;
 import net.fabricmc.fabric.impl.resource.loader.ResourcePackSourceTracker;
 import net.minecraft.resource.ResourcePack;
 import net.minecraft.resource.ResourcePackCompatibility;
@@ -22,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = ResourcePackProfile.class, priority = 900)
 abstract class ResourcePackProfileMixin implements CollectionPackProfile {
     @Shadow @Final private ResourcePackProfile.PackFactory packFactory;
-    @Shadow @Final private Text description;
+    @Shadow @Final private ResourcePackProfile.Metadata metaData;
 
     @Unique private CollectionResourcePackCompatibility.Report erydon$collectionReport;
 
@@ -31,12 +30,12 @@ abstract class ResourcePackProfileMixin implements CollectionPackProfile {
         if (erydon$collectionReport == null) {
             ResourcePackProfile profile = (ResourcePackProfile) (Object) this;
             // Read only the small marker through the raw factory: no alias wrapping/hash preload.
-            try (ResourcePack raw = packFactory.open(profile.getName())) {
+            try (ResourcePack raw = packFactory.open(profile.getInfo())) {
                 erydon$collectionReport = CollectionResourcePackCompatibility.inspect(
-                        profile.getName(), description.getString(), raw);
+                        profile.getId(), metaData.description().getString(), raw);
             } catch (RuntimeException exception) {
                 erydon$collectionReport = CollectionResourcePackCompatibility.unavailable(
-                        profile.getName(), description.getString());
+                        profile.getId(), metaData.description().getString());
             }
         }
         return erydon$collectionReport;
@@ -75,21 +74,17 @@ abstract class ResourcePackProfileMixin implements CollectionPackProfile {
 
         ResourcePack original = info.getReturnValue();
         ResourcePackProfile profile = (ResourcePackProfile) (Object) this;
-        var status = CollectionResourcePackCompatibility.inspect(profile.getName(), description.getString(), original);
+        var status = CollectionResourcePackCompatibility.inspect(profile.getId(), metaData.description().getString(), original);
         synchronized (this) {
             // A resource reload may reuse the profile after its pack files changed.
             erydon$collectionReport = status;
         }
-        ResourcePack pack = CollectionResourcePackCompatibility.disableIfLegacy(profile.getName(), original, status);
+        ResourcePack pack = CollectionResourcePackCompatibility.disableIfLegacy(profile.getId(), original, status);
         if (pack != original) {
             ResourcePackSourceTracker.setSource(
                     pack,
                     ResourcePackSourceTracker.getSource(original)
             );
-        }
-        if (pack instanceof GroupResourcePack) {
-            info.setReturnValue(pack);
-            return;
         }
 
         ResourcePack wrapped = TextureAliasResourcePack.wrapFamilyNamespaces(pack);

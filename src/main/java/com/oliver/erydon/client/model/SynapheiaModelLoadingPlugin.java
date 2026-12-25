@@ -15,7 +15,7 @@ import java.util.concurrent.Executor;
 
 public final class SynapheiaModelLoadingPlugin
         implements PreparableModelLoadingPlugin<SynapheiaManifest.Prepared> {
-    static final Identifier CTM_PHASE = new Identifier(Erydon.MOD_ID, "synapheia_ctm");
+    static final Identifier CTM_PHASE = Identifier.of(Erydon.MOD_ID, "synapheia_ctm");
 
     public static void register() {
         PreparableModelLoadingPlugin.register(SynapheiaModelLoadingPlugin::load,
@@ -53,13 +53,13 @@ public final class SynapheiaModelLoadingPlugin
     }
 
     /** Returns whether Synapheia will wrap this placed ERYDON block model. */
-    public static boolean ownsCtmModel(Identifier modelId) {
-        if (!(modelId instanceof ModelIdentifier placedModel)
-                || !Erydon.MOD_ID.equals(placedModel.getNamespace())
-                || "inventory".equals(placedModel.getVariant())) {
+    public static boolean ownsCtmModel(ModelIdentifier placedModel) {
+        if (placedModel == null
+                || !Erydon.MOD_ID.equals(placedModel.id().getNamespace())
+                || "inventory".equals(placedModel.variant())) {
             return false;
         }
-        Identifier blockId = new Identifier(placedModel.getNamespace(), placedModel.getPath());
+        Identifier blockId = Identifier.of(placedModel.id().getNamespace(), placedModel.id().getPath());
         return SynapheiaService.current().planFor(blockId) != null;
     }
 
@@ -75,16 +75,17 @@ public final class SynapheiaModelLoadingPlugin
         pluginContext.modifyModelAfterBake().addPhaseOrdering(
                 ModernArchCtmModelLoadingPlugin.REPEAT_CTM_PHASE, CTM_PHASE);
         pluginContext.modifyModelAfterBake().register(CTM_PHASE, (model, context) -> {
-            if (model == null || !(context.id() instanceof ModelIdentifier modelId)
-                    || !Erydon.MOD_ID.equals(modelId.getNamespace())) {
+            ModelIdentifier modelId = context.topLevelId();
+            if (model == null || modelId == null
+                    || !Erydon.MOD_ID.equals(modelId.id().getNamespace())) {
                 return model;
             }
-            Identifier blockId = new Identifier(modelId.getNamespace(), modelId.getPath());
+            Identifier blockId = Identifier.of(modelId.id().getNamespace(), modelId.id().getPath());
             SynapheiaBlockPlan plan = snapshot.planFor(blockId);
             if (plan == null) {
                 return model;
             }
-            if ("inventory".equals(modelId.getVariant())) {
+            if ("inventory".equals(modelId.variant())) {
                 SynapheiaManifest.Rule groutRule = plan.previewGroutRule();
                 return groutRule == null ? model : new SynapheiaGroutPreviewModel(model, groutRule);
             }

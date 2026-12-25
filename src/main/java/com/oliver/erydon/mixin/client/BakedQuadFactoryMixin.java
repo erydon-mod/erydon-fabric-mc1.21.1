@@ -1,37 +1,26 @@
 package com.oliver.erydon.mixin.client;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.oliver.erydon.client.model.HorizontalUvLock;
 import net.minecraft.client.render.model.BakedQuad;
-import net.minecraft.client.render.model.BakedQuadFactory;
-import net.minecraft.client.render.model.ModelBakeSettings;
-import net.minecraft.client.render.model.json.ModelElementFace;
-import net.minecraft.client.render.model.json.ModelRotation;
-import net.minecraft.client.texture.Sprite;
+import net.minecraft.client.render.model.json.JsonUnbakedModel;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Direction;
-import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(BakedQuadFactory.class)
+// 1.21 no longer passes the model ID into BakedQuadFactory. Intercept both
+// the culled and unculled quad paths while the JSON model is still available.
+@Mixin(JsonUnbakedModel.class)
 public abstract class BakedQuadFactoryMixin {
-    @Inject(
-            method = "bake(Lorg/joml/Vector3f;Lorg/joml/Vector3f;Lnet/minecraft/client/render/model/json/ModelElementFace;Lnet/minecraft/client/texture/Sprite;Lnet/minecraft/util/math/Direction;Lnet/minecraft/client/render/model/ModelBakeSettings;Lnet/minecraft/client/render/model/json/ModelRotation;ZLnet/minecraft/util/Identifier;)Lnet/minecraft/client/render/model/BakedQuad;",
-            at = @At("RETURN"))
-    private void erydon$projectFlatHorizontalUvs(Vector3f from,
-                                                  Vector3f to,
-                                                  ModelElementFace face,
-                                                  Sprite sprite,
-                                                  Direction direction,
-                                                  ModelBakeSettings settings,
-                                                  ModelRotation rotation,
-                                                  boolean shade,
-                                                  Identifier modelId,
-                                                  CallbackInfoReturnable<BakedQuad> cir) {
-        if (HorizontalUvLock.shouldProjectAtBake(modelId)) {
-            HorizontalUvLock.projectFlatHorizontal(cir.getReturnValue());
-        }
+    @Shadow public String id;
+
+    @ModifyExpressionValue(
+            method = "bake(Lnet/minecraft/client/render/model/Baker;Lnet/minecraft/client/render/model/json/JsonUnbakedModel;Ljava/util/function/Function;Lnet/minecraft/client/render/model/ModelBakeSettings;Z)Lnet/minecraft/client/render/model/BakedModel;",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/model/json/JsonUnbakedModel;createQuad(Lnet/minecraft/client/render/model/json/ModelElement;Lnet/minecraft/client/render/model/json/ModelElementFace;Lnet/minecraft/client/texture/Sprite;Lnet/minecraft/util/math/Direction;Lnet/minecraft/client/render/model/ModelBakeSettings;)Lnet/minecraft/client/render/model/BakedQuad;"),
+            require = 2)
+    private BakedQuad erydon$projectFlatHorizontalUvs(BakedQuad quad) {
+        return id != null && id.startsWith("erydon:") && HorizontalUvLock.shouldProjectAtBake(Identifier.tryParse(id))
+                ? HorizontalUvLock.projectFlatHorizontal(quad) : quad;
     }
 }

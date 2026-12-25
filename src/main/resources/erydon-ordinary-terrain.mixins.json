@@ -3,13 +3,14 @@
   "minVersion": "0.8",
   "package": "com.oliver.erydon.mixin.client.compat.ordinary",
   "plugin": "com.oliver.erydon.compat.ordinary.OrdinaryTerrainMixinPlugin",
-  "compatibilityLevel": "JAVA_17",
+  "compatibilityLevel": "JAVA_21",
   "client": [
     "CertifiedMeshPartsMixin",
     "CertifiedStorageMixin",
     "PackedMeshFormatMixin",
     "PackedUploadMixin",
     "OrdinaryTerrainProgramsMixin",
+    "OrdinaryTerrainCleanupMixin",
     "OrdinaryTerrainRendererMixin"
   ],
   "injectors": {"defaultRequire": 1}

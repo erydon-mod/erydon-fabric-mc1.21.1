@@ -60,7 +60,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.LongSupplier;
 
 public final class ErydonLoadProfiler {
-    private static final Identifier RELOAD_LISTENER_ID = new Identifier(Erydon.MOD_ID, "load_profile");
+    private static final Identifier RELOAD_LISTENER_ID = Identifier.of(Erydon.MOD_ID, "load_profile");
     private static final String RUNTIME_REPORT_PATH_KEY = "erydon.model_performance.runtime_report";
     private static final String INVENTORY_VARIANT = "inventory";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -233,15 +233,15 @@ public final class ErydonLoadProfiler {
         };
     }
 
-    public static void inspectFinalModel(Identifier id, BakedModel model) {
-        if (!enabled() || !(id instanceof ModelIdentifier mid)) {
+    public static void inspectFinalModel(ModelIdentifier mid, BakedModel model) {
+        if (!enabled() || mid == null) {
             return;
         }
 
         WrapperInspection inspection = inspectModel(model);
         FINAL_MODELS_INSPECTED.incrementAndGet();
 
-        if (!Erydon.MOD_ID.equals(mid.getNamespace())) {
+        if (!Erydon.MOD_ID.equals(mid.id().getNamespace())) {
             if (inspection.hasErydonWrapper()) {
                 FINAL_FOREIGN_MODELS_WITH_ERYDON_WRAPPERS.incrementAndGet();
             }
@@ -249,11 +249,11 @@ public final class ErydonLoadProfiler {
         }
 
         trackFinalModelChain(mid, inspection);
-        if (INVENTORY_VARIANT.equals(mid.getVariant())) {
+        if (INVENTORY_VARIANT.equals(mid.variant())) {
             return;
         }
 
-        ErydonSlopeModelClassifier.Family slopeFamily = ErydonSlopeModelClassifier.familyForId(mid);
+        ErydonSlopeModelClassifier.Family slopeFamily = ErydonSlopeModelClassifier.familyForId(mid.id());
         if (slopeFamily != ErydonSlopeModelClassifier.Family.NONE) {
             FINAL_ERYDON_SLOPE_MODELS.incrementAndGet();
             if (inspection.hasContinuityWrapper()) {
@@ -262,7 +262,7 @@ public final class ErydonLoadProfiler {
             return;
         }
 
-        String customFamily = customFamilyForPath(mid.getPath());
+        String customFamily = customFamilyForPath(mid.id().getPath());
         if (customFamily != null) {
             FINAL_ERYDON_NON_SLOPE_MODELS.incrementAndGet();
             if (inspection.hasContinuityWrapper()) {
@@ -316,7 +316,7 @@ public final class ErydonLoadProfiler {
 
     private static ResourceSnapshot scanResources(ResourceManager manager) {
         String activeResourcePacks = manager.streamResourcePacks()
-                .map(ResourcePack::getName)
+                .map(ResourcePack::getId)
                 .sorted()
                 .toList()
                 .toString();
@@ -373,7 +373,7 @@ public final class ErydonLoadProfiler {
                     try (InputStream input = resource.getInputStream()) {
                         properties.load(input);
                     } catch (IOException exception) {
-                        Erydon.LOGGER.warn("[{}] Failed to read CTM properties from {}.", Erydon.MOD_ID, resource.getPack().getName(), exception);
+                        Erydon.LOGGER.warn("[{}] Failed to read CTM properties from {}.", Erydon.MOD_ID, resource.getPackId(), exception);
                         continue;
                     }
 
@@ -448,7 +448,7 @@ public final class ErydonLoadProfiler {
             JsonElement parent = object.get("parent");
             return parent != null && parent.isJsonPrimitive() ? parent.getAsString() : null;
         } catch (RuntimeException | IOException exception) {
-            Erydon.LOGGER.warn("[{}] Failed to inspect model JSON from {}.", Erydon.MOD_ID, resource.getPack().getName(), exception);
+            Erydon.LOGGER.warn("[{}] Failed to inspect model JSON from {}.", Erydon.MOD_ID, resource.getPackId(), exception);
             return null;
         }
     }
@@ -805,14 +805,14 @@ public final class ErydonLoadProfiler {
     }
 
     private static void trackFinalModelChain(ModelIdentifier id, WrapperInspection inspection) {
-        String path = id.getPath();
-        if (!INVENTORY_VARIANT.equals(id.getVariant()) && (
+        String path = id.id().getPath();
+        if (!INVENTORY_VARIANT.equals(id.variant()) && (
                 "aganite_block".equals(path)
                         || "aganite_cornice_gothic".equals(path)
                         || "aganite_column_gothic".equals(path)
                         || "aganite_arch_romanesque".equals(path)
         )) {
-            TRACKED_FINAL_MODEL_CHAINS.putIfAbsent(path + "#" + id.getVariant(), inspection.chain());
+            TRACKED_FINAL_MODEL_CHAINS.putIfAbsent(path + "#" + id.variant(), inspection.chain());
         }
     }
 
@@ -839,12 +839,12 @@ public final class ErydonLoadProfiler {
         slices.put(blockPath, slice);
 
         try {
-            Block block = Registries.BLOCK.get(new Identifier(Erydon.MOD_ID, blockPath));
+            Block block = Registries.BLOCK.get(Identifier.of(Erydon.MOD_ID, blockPath));
             BlockState state = block.getDefaultState();
             Sprite sprite = MinecraftClient.getInstance()
                     .getBakedModelManager()
                     .getAtlas(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE)
-                    .getSprite(new Identifier(Erydon.MOD_ID, texturePath));
+                    .getSprite(Identifier.of(Erydon.MOD_ID, texturePath));
 
             Class<?> quadProcessors = Class.forName("me.pepperbell.continuity.client.model.QuadProcessors");
             Method getCache = quadProcessors.getDeclaredMethod("getCache", BlockState.class);

@@ -1,7 +1,7 @@
 package com.oliver.erydon.mixin.client.compat.ordinary;
 
 import com.oliver.erydon.client.pom.ordinary.OrdinaryTerrainCertificate.MeshFormat;
-import me.jellysquid.mods.sodium.client.render.chunk.data.BuiltSectionMeshParts;
+import net.caffeinemc.mods.sodium.client.render.chunk.data.BuiltSectionMeshParts;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 

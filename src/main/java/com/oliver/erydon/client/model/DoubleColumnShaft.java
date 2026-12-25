@@ -25,10 +25,10 @@ final class DoubleColumnShaft {
     private final Mesh[][] variants = new Mesh[4][4];
 
     static boolean supported(Renderer renderer) {
-        // Indium and Sodium are optional. Keep this class loadable without either.
-        return renderer != null && renderer.getClass().getName().equals("link.infra.indium.renderer.IndiumRenderer")
-                && versionMatches("indium", "1.0.36+mc1.20.1") && versionMatches("sodium", "0.5.13+mc1.20.1")
-                && (!IRIS_LOADED || versionMatches("iris", "1.7.6+mc1.20.1"));
+        // Sodium implements FRAPI directly. Keep this class loadable without it.
+        return renderer != null && renderer.getClass().getName().equals("net.caffeinemc.mods.sodium.client.render.frapi.SodiumRenderer")
+                && versionMatches("sodium", "0.6.13+mc1.21.1")
+                && (!IRIS_LOADED || versionMatches("iris", "1.8.8+mc1.21.1"));
     }
 
     private static boolean versionMatches(String id, String version) {
@@ -77,15 +77,15 @@ final class DoubleColumnShaft {
         // An item, Axiom preview, breaking overlay or external wrapper may
         // render just one cell. Only trusted terrain has both sides of a join.
         if (owner == null || view == null || pos == null
-                || !context.getClass().getName().equals("link.infra.indium.renderer.render.TerrainRenderContext")
-                || !view.getClass().getName().equals("me.jellysquid.mods.sodium.client.world.WorldSlice")
+                || !context.getClass().getName().equals("net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer")
+                || !view.getClass().getName().equals("net.caffeinemc.mods.sodium.client.world.LevelSlice")
                 || state.hasModelOffset() || RenderLayers.getBlockLayer(state) != RenderLayer.getSolid()
                 || !standardTerrainFormat()
                 || MinecraftClient.getInstance().getBlockRenderManager().getModel(state) != owner) return 0;
         return hiddenEnds(view, state, pos);
     }
 
-    // Iris 1.7.6 reloads terrain when it changes vertex format. Check at chunk
+    // Iris 1.8.8 reloads terrain when it changes vertex format. Check at chunk
     // build time because a shader pack can change without rebaking the models.
     static boolean standardTerrainFormat() {
         if (!IRIS_LOADED) return true;
@@ -98,7 +98,8 @@ final class DoubleColumnShaft {
 
     private static final class IrisAccess {
         static boolean extendedTerrain() {
-            return net.irisshaders.iris.shaderpack.materialmap.WorldRenderingSettings.INSTANCE.shouldUseExtendedVertexFormat();
+            return net.irisshaders.iris.shaderpack.materialmap.WorldRenderingSettings.INSTANCE.getVertexFormat()
+                    != net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkMeshFormats.COMPACT;
         }
     }
 

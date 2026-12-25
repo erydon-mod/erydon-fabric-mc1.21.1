@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class ErydonCtmService {
     private static final ErydonCtmService INSTANCE = new ErydonCtmService();
-    private static final Identifier RELOAD_LISTENER_ID = new Identifier(Erydon.MOD_ID, "ctm_service");
+    private static final Identifier RELOAD_LISTENER_ID = Identifier.of(Erydon.MOD_ID, "ctm_service");
     private static final int REPEAT_TILE_COUNT = 36;
     private static final String NO_CTM_SET = "<none>";
     private static final String MODERN_ARCH_SUFFIX = "_arch_modern";
@@ -176,7 +176,7 @@ public final class ErydonCtmService {
         var atlas = MinecraftClient.getInstance().getSpriteAtlas(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE);
         Sprite[] sprites = new Sprite[REPEAT_TILE_COUNT];
         for (int index = 0; index < REPEAT_TILE_COUNT; index++) {
-            Identifier spriteId = new Identifier("minecraft", "optifine/ctm/" + baseSetName + "/" + index);
+            Identifier spriteId = Identifier.of("minecraft", "optifine/ctm/" + baseSetName + "/" + index);
             sprites[index] = atlas.apply(spriteId);
         }
         return sprites;

@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "com.oliver.erydon.mixin",
   "plugin": "com.oliver.erydon.mixin.ErydonMixinPlugin",
-  "compatibilityLevel": "JAVA_17",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
     "compat.rei.ReiTagNodesMixin",
     "ConfiguredLuminanceMixin",
@@ -43,6 +43,7 @@
     "compat.worldedit.CorniceAssemblyTransformMixin"
   ],
   "client": [
+    "client.CreativeSearchMixin",
     "client.PropertyPickInvoker",
     "client.compat.conquest.ConquestFamilyPickMixin",
     "client.PropertyPickKeyboardMixin",
@@ -75,7 +76,7 @@
     "client.compat.iris.InlaySubstrateVertexMixin",
     "client.compat.iris.HighPolishBlockMaterialMixin",
     "client.compat.iris.HighPolishIdMapAccessor",
-    "client.compat.iris.CornicePartBlockContextAccessor",
+    "client.compat.iris.SodiumEntityMixin",
     "client.compat.iris.HighPolishShaderPackMixin",
     "client.compat.iris.ProgramSetMixin",
     "client.compat.iris.ShaderPropertiesMixin",
@@ -84,8 +85,8 @@
     "client.compat.rei.ReiFullBlockArgumentMixin",
     "client.compat.rei.ReiIdentifierArgumentTypeMixin",
     "client.compat.rei.ReiTextArgumentTypeMixin",
-    "client.indium.TerrainRenderContextMixin",
-    "client.indium.ColumnMeshLightingMixin",
+    "client.frapi.TerrainRenderContextMixin",
+    "client.frapi.ColumnMeshLightingMixin",
     "client.indigo.ColumnMeshLightingMixin"
   ],
   "injectors": {

@@ -25,7 +25,7 @@ final class ColumnMeshTangentFrame {
         if(alignment==0)return 0;
         double length=Math.sqrt((double)tx*tx+(double)ty*ty+(double)tz*tz);
         double scale=(alignment>0?127.0:-127.0)/length;
-        // Iris1.7.6 encodes sign(dot(B,cross(T,N))), rather than cross(N,T).
+        // Match the Iris tangent sign convention, sign(dot(B,cross(T,N))).
         int handedness=alignment<0?127:-127;
         return ((int)(tx*scale)&255)|(((int)(ty*scale)&255)<<8)|(((int)(tz*scale)&255)<<16)|((handedness&255)<<24);
     }

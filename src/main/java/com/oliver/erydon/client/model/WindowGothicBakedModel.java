@@ -55,7 +55,7 @@ public final class WindowGothicBakedModel extends ForwardingBakedModel {
     }
 
     public static Identifier modelId(String blockPath, String suffix) {
-        return new Identifier(Erydon.MOD_ID, MODEL_PATH + blockPath + "_" + suffix);
+        return Identifier.of(Erydon.MOD_ID, MODEL_PATH + blockPath + "_" + suffix);
     }
 
     static void prepare(Map<String, Parts> windows, Identifier id, BakedModel child) {

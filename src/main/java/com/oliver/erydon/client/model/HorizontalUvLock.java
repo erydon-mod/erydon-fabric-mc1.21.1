@@ -21,11 +21,11 @@ public final class HorizontalUvLock {
             return;
         }
         for (int vertex = 0; vertex < 4; vertex++) {
-            float u = sprite.getFrameFromU(quad.u(vertex));
-            float v = sprite.getFrameFromV(quad.v(vertex));
+            float u = sprite.getFrameFromU(quad.u(vertex)) * 16.0F;
+            float v = sprite.getFrameFromV(quad.v(vertex)) * 16.0F;
             quad.uv(vertex,
-                    sprite.getFrameU(lockedUNormalized(sourceFace, normalizedTurns, u, v)),
-                    sprite.getFrameV(lockedVNormalized(sourceFace, normalizedTurns, u, v)));
+                    sprite.getFrameU((lockedUNormalized(sourceFace, normalizedTurns, u, v)) / 16.0F),
+                    sprite.getFrameV((lockedVNormalized(sourceFace, normalizedTurns, u, v)) / 16.0F));
         }
     }
 
@@ -36,12 +36,12 @@ public final class HorizontalUvLock {
         }
         for (int vertex = 0; vertex < 4; vertex++) {
             int offset = vertex * 8;
-            float u = sprite.getFrameFromU(Float.intBitsToFloat(vertexData[offset + 4]));
-            float v = sprite.getFrameFromV(Float.intBitsToFloat(vertexData[offset + 5]));
+            float u = sprite.getFrameFromU(Float.intBitsToFloat(vertexData[offset + 4])) * 16.0F;
+            float v = sprite.getFrameFromV(Float.intBitsToFloat(vertexData[offset + 5])) * 16.0F;
             vertexData[offset + 4] = Float.floatToRawIntBits(
-                    sprite.getFrameU(lockedUNormalized(sourceFace, normalizedTurns, u, v)));
+                    sprite.getFrameU((lockedUNormalized(sourceFace, normalizedTurns, u, v)) / 16.0F));
             vertexData[offset + 5] = Float.floatToRawIntBits(
-                    sprite.getFrameV(lockedVNormalized(sourceFace, normalizedTurns, u, v)));
+                    sprite.getFrameV((lockedVNormalized(sourceFace, normalizedTurns, u, v)) / 16.0F));
         }
     }
 
@@ -83,8 +83,8 @@ public final class HorizontalUvLock {
 
         for (int vertex = 0; vertex < 4; vertex++) {
             int offset = vertex * stride;
-            int u = Float.floatToRawIntBits(quad.getSprite().getFrameU(projectedU[vertex]));
-            int v = Float.floatToRawIntBits(quad.getSprite().getFrameV(projectedV[vertex]));
+            int u = Float.floatToRawIntBits(quad.getSprite().getFrameU((projectedU[vertex]) / 16.0F));
+            int v = Float.floatToRawIntBits(quad.getSprite().getFrameV((projectedV[vertex]) / 16.0F));
             source[offset + 4] = u;
             source[offset + 5] = v;
         }
@@ -106,7 +106,7 @@ public final class HorizontalUvLock {
         shrinkTowardCentre(u, sprite.getAnimationFrameDelta());
         shrinkTowardCentre(v, sprite.getAnimationFrameDelta());
         for (int vertex = 0; vertex < 4; vertex++) {
-            quad.uv(vertex, sprite.getFrameU(u[vertex]), sprite.getFrameV(v[vertex]));
+            quad.uv(vertex, sprite.getFrameU((u[vertex]) / 16.0F), sprite.getFrameV((v[vertex]) / 16.0F));
         }
     }
 

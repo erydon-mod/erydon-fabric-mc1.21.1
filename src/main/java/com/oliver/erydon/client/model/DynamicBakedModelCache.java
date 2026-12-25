@@ -20,7 +20,7 @@ public final class DynamicBakedModelCache {
                     BakedModel model,
                     Function<BakedModel, BakedModel> factory,
                     WrapObserver observer) {
-        if (INVENTORY_VARIANT.equals(id.getVariant())) {
+        if (INVENTORY_VARIANT.equals(id.variant())) {
             long startedNanos = System.nanoTime();
             BakedModel created = factory.apply(model);
             if (observer != null) {
@@ -29,7 +29,7 @@ public final class DynamicBakedModelCache {
             return created;
         }
 
-        String key = id.getNamespace() + ":" + id.getPath();
+        String key = id.id().getNamespace() + ":" + id.id().getPath();
         BakedModel cached = blockStateModels.get(key);
         if (cached != null) {
             if (observer != null) {

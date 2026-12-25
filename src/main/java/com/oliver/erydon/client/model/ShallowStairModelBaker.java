@@ -38,10 +38,11 @@ final class ShallowStairModelBaker {
 
     void register(ModelLoadingPlugin.Context context) {
         context.modifyModelBeforeBake().register((model, bake) -> {
-            Identifier id = bake.id();
+            ModelIdentifier mid = bake.topLevelId();
+            Identifier id = mid == null ? bake.resourceId() : mid.id();
             if (!Erydon.MOD_ID.equals(id.getNamespace()) || !(model instanceof JsonUnbakedModel json)
                     || !id.getPath().contains("_stairs_shallow_") || !json.getOverrides().isEmpty()) return model;
-            boolean inventory = id instanceof ModelIdentifier mid && "inventory".equals(mid.getVariant());
+            boolean inventory = mid != null && "inventory".equals(mid.variant());
             if (!inventory && !id.getPath().startsWith(DIRECTORY)) return model;
 
             // Keep an explicitly remodelled child or item on its pack's ordinary loader.
@@ -98,10 +99,10 @@ final class ShallowStairModelBaker {
 
         @Override
         public BakedModel bake(Baker baker, Function<SpriteIdentifier, Sprite> textures,
-                                ModelBakeSettings settings, Identifier id) {
+                                ModelBakeSettings settings) {
             var matrix = settings.getRotation().getMatrix();
             if (Direction.transform(matrix, Direction.UP) != Direction.UP) {
-                return source.bake(baker, textures, settings, id);
+                return source.bake(baker, textures, settings);
             }
             Direction facing = Direction.transform(matrix, profile.facing);
             var surfaces = ShallowStairGeometry.surfaces(profile.upper, facing, profile.shape);
@@ -154,8 +155,8 @@ final class ShallowStairModelBaker {
                 data[offset + 1] = Float.floatToRawIntBits(p.y());
                 data[offset + 2] = Float.floatToRawIntBits(p.z());
                 data[offset + 3] = -1;
-                data[offset + 4] = Float.floatToRawIntBits(sprite.getFrameU(16 * SpiralStairCtmGeometry.u(face, s)));
-                data[offset + 5] = Float.floatToRawIntBits(sprite.getFrameV(16 * SpiralStairCtmGeometry.v(face, t)));
+                data[offset + 4] = Float.floatToRawIntBits(sprite.getFrameU(SpiralStairCtmGeometry.u(face, s)));
+                data[offset + 5] = Float.floatToRawIntBits(sprite.getFrameV(SpiralStairCtmGeometry.v(face, t)));
                 data[offset + 7] = packed;
             }
             (cull ? sides.get(face) : general).add(new BakedQuad(data, -1, face, sprite, true));

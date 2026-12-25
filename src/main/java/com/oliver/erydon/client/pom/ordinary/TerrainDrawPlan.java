@@ -2,7 +2,7 @@ package com.oliver.erydon.client.pom.ordinary;
 
 import java.util.Arrays;
 import java.util.function.IntUnaryOperator;
-import me.jellysquid.mods.sodium.client.gl.device.MultiDrawBatch;
+import net.caffeinemc.mods.sodium.client.gl.device.MultiDrawBatch;
 import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.system.Pointer;
 

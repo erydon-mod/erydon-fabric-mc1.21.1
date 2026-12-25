@@ -62,13 +62,13 @@ final class SynapheiaManifest {
                 continue;
             }
 
-            Rule parsedRule = parseRule(resourceId, resource.getResourcePackName(), properties, blocks);
+            Rule parsedRule = parseRule(resourceId, resource.getPackId(), properties, blocks);
             if (parsedRule.method() == Method.OVERLAY_CTM && usesLegacyTranslucentLayer(properties)) {
                 legacyTranslucentOverlayRules++;
             }
             Rule rule = parsedRule.withTiles(tileSequences.intern(parsedRule.tiles()));
             rules.add(rule);
-            sourcePacks.add(resource.getResourcePackName());
+            sourcePacks.add(resource.getPackId());
             if (metricsEnabled) {
                 SynapheiaMetrics.event("ctm_rule_parsed", SynapheiaMode.SYNAPHEIA, 0L, fields(
                         "rule_id", rule.id(), "method", rule.method().propertyValue(),
@@ -452,7 +452,7 @@ final class SynapheiaManifest {
         Rule {
             LinkedHashSet<Identifier> canonicalBlocks = new LinkedHashSet<>(blocks);
             for (Identifier block : blocks) {
-                canonicalBlocks.add(new Identifier(block.getNamespace(),
+                canonicalBlocks.add(Identifier.of(block.getNamespace(),
                         ErydonIdMigration.canonicalPath(block.getPath())));
             }
             blocks = Set.copyOf(canonicalBlocks);

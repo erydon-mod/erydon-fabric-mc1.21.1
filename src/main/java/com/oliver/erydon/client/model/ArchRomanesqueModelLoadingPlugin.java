@@ -17,17 +17,17 @@ public final class ArchRomanesqueModelLoadingPlugin implements ModelLoadingPlugi
         pluginContext.addModels(extraModels());
 
         pluginContext.modifyModelAfterBake().register((model, context) -> {
-            Identifier id = context.id();
-            if (!(id instanceof ModelIdentifier mid)) {
+            ModelIdentifier mid = context.topLevelId();
+            if (mid == null) {
                 return model;
             }
 
-            if (!Erydon.MOD_ID.equals(mid.getNamespace()) || !ErydonModelFamilyIndex.isArchRomanesqueBlock(mid.getPath())) {
+            if (!Erydon.MOD_ID.equals(mid.id().getNamespace()) || !ErydonModelFamilyIndex.isArchRomanesqueBlock(mid.id().getPath())) {
                 return model;
             }
 
             return cache.wrap(mid, model, ArchRomanesqueBakedModel::new,
-                    ErydonLoadProfiler.customWrapObserver("romanesque_arches", "inventory".equals(mid.getVariant())));
+                    ErydonLoadProfiler.customWrapObserver("romanesque_arches", "inventory".equals(mid.variant())));
         });
     }
 

@@ -24,7 +24,7 @@ public final class CopingModelLoadingPlugin implements PreparableModelLoadingPlu
                 Map<CopingBlock.Surface,CopingGeometry> models = new EnumMap<>(CopingBlock.Surface.class);
                 for (CopingBlock.Surface surface : CopingBlock.Surface.values()) {
                     if(surface.authoringProfile()!=surface) continue;
-                    Identifier id = new Identifier(Erydon.MOD_ID, "authoring_models/block/coping/"+design.authoringDirectory()+"/"+design.idSuffix()+"_"+surface.asString()+".json");
+                    Identifier id = Identifier.of(Erydon.MOD_ID, "authoring_models/block/coping/"+design.authoringDirectory()+"/"+design.idSuffix()+"_"+surface.asString()+".json");
                     try (var reader=resources.getResource(id).orElseThrow(() -> new IOException("Missing coping model: "+id)).getReader()) {
                         models.put(surface,CopingGeometry.parse(JsonParser.parseReader(reader).getAsJsonObject(),id,surface));
                     } catch (IOException | RuntimeException exception) {
@@ -46,11 +46,12 @@ public final class CopingModelLoadingPlugin implements PreparableModelLoadingPlu
     @Override public void onInitializeModelLoader(Map<CopingDesign,Map<CopingBlock.Surface,CopingGeometry>> models, ModelLoadingPlugin.Context context) {
         Map<String,CopingBakedModel> wrappers=new java.util.HashMap<>();
         context.modifyModelAfterBake().register((model, modification) -> {
-            if (!(modification.id() instanceof ModelIdentifier id) || !Erydon.MOD_ID.equals(id.getNamespace())) return model;
-            CopingDesign design=CopingDesign.fromBlockPath(id.getPath());
+            ModelIdentifier id = modification.topLevelId();
+            if (id == null || !Erydon.MOD_ID.equals(id.id().getNamespace())) return model;
+            CopingDesign design=CopingDesign.fromBlockPath(id.id().getPath());
             if(design==null) return model;
             if (model == null) return null;
-            String key=id.getPath()+("inventory".equals(id.getVariant()) ? "/item" : "/placed");
+            String key=id.id().getPath()+("inventory".equals(id.variant()) ? "/item" : "/placed");
             return wrappers.computeIfAbsent(key,ignored -> new CopingBakedModel(model,models.get(design)));
         });
     }

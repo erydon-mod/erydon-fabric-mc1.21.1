@@ -3,10 +3,9 @@ package com.oliver.erydon.mixin.client.compat.ordinary;
 import com.oliver.erydon.client.pom.ordinary.OrdinaryTerrainCertificate;
 import com.oliver.erydon.client.pom.ordinary.OrdinaryTerrainCertificate.Evidence;
 import com.oliver.erydon.client.pom.ordinary.OrdinaryTerrainCertificate.Storage;
-import me.jellysquid.mods.sodium.client.gl.arena.GlBufferSegment;
-import me.jellysquid.mods.sodium.client.gl.util.VertexRange;
-import me.jellysquid.mods.sodium.client.render.chunk.data.SectionRenderDataStorage;
-import me.jellysquid.mods.sodium.client.render.chunk.region.RenderRegion;
+import net.caffeinemc.mods.sodium.client.gl.arena.GlBufferSegment;
+import net.caffeinemc.mods.sodium.client.render.chunk.data.SectionRenderDataStorage;
+import net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegion;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,8 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class CertifiedStorageMixin implements Storage {
     @Unique private Evidence[] erydon$metalProof;
 
-    @Inject(method = "setMeshes", at = @At("RETURN"))
-    private void erydon$acceptActuallyStoredMesh(int section, GlBufferSegment segment, VertexRange[] ranges,
+    @Inject(method = "setVertexData", at = @At("RETURN"))
+    private void erydon$acceptActuallyStoredMesh(int section, GlBufferSegment segment, int[] ranges,
                                                   CallbackInfo ci) {
         Evidence found = OrdinaryTerrainCertificate.adoptUpload(
                 (SectionRenderDataStorage) (Object) this, section, segment, ranges);
@@ -28,8 +27,8 @@ abstract class CertifiedStorageMixin implements Storage {
         if (erydon$metalProof != null) erydon$metalProof[section] = found;
     }
 
-    @Inject(method = "removeMeshes", at = @At("HEAD"))
-    private void erydon$invalidateRemovedMesh(int section, CallbackInfo ci) {
+    @Inject(method = "removeVertexData(IZ)V", at = @At("HEAD"))
+    private void erydon$invalidateRemovedMesh(int section, boolean retainIndexData, CallbackInfo ci) {
         if (erydon$metalProof != null) erydon$metalProof[section] = null;
     }
 

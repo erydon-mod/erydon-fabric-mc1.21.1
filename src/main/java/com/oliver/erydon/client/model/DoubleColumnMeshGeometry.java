@@ -155,8 +155,8 @@ final class DoubleColumnMeshGeometry {
                     data[at+1]=Float.floatToRawIntBits((float)vertex.y);
                     data[at+2]=Float.floatToRawIntBits((float)vertex.z);
                     data[at+3]=-1;
-                    data[at+4]=Float.floatToRawIntBits(sprite.getFrameU(u(face.direction,vertex)*16));
-                    data[at+5]=Float.floatToRawIntBits(sprite.getFrameV(v(face.direction,vertex)*16));
+                    data[at+4]=Float.floatToRawIntBits(sprite.getFrameU(u(face.direction,vertex)));
+                    data[at+5]=Float.floatToRawIntBits(sprite.getFrameV(v(face.direction,vertex)));
                     data[at+7]=(Math.round((float)vertex.nx*127)&255)
                             | (Math.round((float)vertex.ny*127)&255)<<8
                             | (Math.round((float)vertex.nz*127)&255)<<16;

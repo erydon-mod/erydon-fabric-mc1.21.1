@@ -39,6 +39,13 @@ public final class ErydonClient implements ClientModInitializer {
         com.oliver.erydon.client.AuthoredSettingsNetworkingClient.register();
         CollectionResourcePackNotice.register();
         // Ã¢Å“â€¦ REQUIRED: register model plugin manually
+        ModelLoadingPlugin.register(context -> context.modifyModelBeforeBake().register((model, bake) -> {
+            if (model instanceof com.oliver.erydon.client.model.ErydonMultipart multipart
+                    && bake.topLevelId() != null && Erydon.MOD_ID.equals(bake.topLevelId().id().getNamespace())) {
+                multipart.erydon$enableBakeReuse();
+            }
+            return model;
+        }));
         ModelLoadingPlugin.register(new CoverModelLoadingPlugin());
         if (Boolean.getBoolean("erydon.debug.disable_raw_model_loader")) {
             Erydon.LOGGER.warn("[{}] Raw authoring model loader disabled by debug flag.", Erydon.MOD_ID);

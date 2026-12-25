@@ -40,13 +40,14 @@ public final class ErydonFamilyModelLoadingPlugin implements ModelLoadingPlugin 
         pluginContext.addModels(extraModels());
 
         pluginContext.modifyModelAfterBake().register((model, context) -> {
-            Identifier id = context.id();
-            if (model != null && !(id instanceof ModelIdentifier) && Erydon.MOD_ID.equals(id.getNamespace())
+            ModelIdentifier mid = context.topLevelId();
+            Identifier id = mid == null ? context.resourceId() : mid.id();
+            if (model != null && mid == null && Erydon.MOD_ID.equals(id.getNamespace())
                     && id.getPath().startsWith(WindowGothicBakedModel.MODEL_PATH)) {
                 WindowGothicBakedModel.prepare(gothicWindows, id, model);
                 return model;
             }
-            if (model != null && !(id instanceof ModelIdentifier) && Erydon.MOD_ID.equals(id.getNamespace())
+            if (model != null && mid == null && Erydon.MOD_ID.equals(id.getNamespace())
                     && (id.getPath().startsWith("block/window/arch/")
                     || id.getPath().startsWith("block/window/french_georgian/"))
                     && context.sourceModel() instanceof JsonUnbakedModel source) {
@@ -56,7 +57,7 @@ public final class ErydonFamilyModelLoadingPlugin implements ModelLoadingPlugin 
                 if (path.startsWith("block/window/arch/") && withoutAge.endsWith("_glass_lower")) {
                     String wallPath = withoutAge.substring(0, withoutAge.length() - "_glass_lower".length())
                             + "_wall" + (path.endsWith("_aged") ? "_aged" : "");
-                    if (context.baker().getOrLoadModel(new Identifier(id.getNamespace(), wallPath))
+                    if (context.baker().getOrLoadModel(Identifier.of(id.getNamespace(), wallPath))
                             instanceof JsonUnbakedModel sibling) wall = sibling;
                 }
                 BakedModel capped = WindowBottomCaps.wrap(model, source, context.textureGetter(), context.settings(), id, wall);
@@ -66,12 +67,12 @@ public final class ErydonFamilyModelLoadingPlugin implements ModelLoadingPlugin 
                         ? WindowBottomRail.wrapSill(capped, source, context.textureGetter(), context.settings(), id, seed)
                         : WindowBottomRail.wrapChild(capped, seed);
             }
-            if (!(id instanceof ModelIdentifier mid) || !Erydon.MOD_ID.equals(mid.getNamespace())) {
+            if (mid == null || !Erydon.MOD_ID.equals(mid.id().getNamespace())) {
                 return model;
             }
 
-            String path = mid.getPath();
-            boolean itemModel = "inventory".equals(mid.getVariant());
+            String path = mid.id().getPath();
+            boolean itemModel = "inventory".equals(mid.variant());
             if (ErydonModelFamilyIndex.isWindowGothicBlock(path) && !itemModel) {
                 return wrap(cache, mid, model, wrapped -> new WindowGothicBakedModel(wrapped,
                         gothicWindows.computeIfAbsent(path, WindowGothicBakedModel.Parts::new),
@@ -117,7 +118,7 @@ public final class ErydonFamilyModelLoadingPlugin implements ModelLoadingPlugin 
             }
             if (ErydonModelFamilyIndex.isWindowArchBlock(path)) {
                 return wrap(cache, mid, model, wrapped -> new WindowArchBakedModel(wrapped,
-                        com.oliver.erydon.client.ErydonHighPolish.usesHighPolish(mid.getNamespace(), path),
+                        com.oliver.erydon.client.ErydonHighPolish.usesHighPolish(mid.id().getNamespace(), path),
                         com.oliver.erydon.client.ErydonHighPolish.twoWayEnabled()), "arch_windows", itemModel);
             }
             if (ErydonModelFamilyIndex.isWindowFrenchGeorgianBlock(path)) {
@@ -152,7 +153,7 @@ public final class ErydonFamilyModelLoadingPlugin implements ModelLoadingPlugin 
         for (String suffix : suffixes) {
             if (!base.endsWith("_" + suffix)) continue;
             String resourcePath = base.substring(0, base.length() - suffix.length() - 1) + (aged ? "_aged" : "");
-            var block = Registries.BLOCK.get(new Identifier(id.getNamespace(), ErydonIdMigration.canonicalPath(resourcePath)));
+            var block = Registries.BLOCK.get(Identifier.of(id.getNamespace(), ErydonIdMigration.canonicalPath(resourcePath)));
             if (block instanceof WindowArchBlock || block instanceof WindowFrenchGeorgianBlock) return block.getDefaultState();
             break;
         }

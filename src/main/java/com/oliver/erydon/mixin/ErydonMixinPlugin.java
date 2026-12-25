@@ -51,7 +51,7 @@ public final class ErydonMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".compat.iris.")) {
             if (!FabricLoader.getInstance().isModLoaded("iris")) return false;
             if (mixinClassName.equals("com.oliver.erydon.mixin.client.compat.iris.InlaySubstrateVertexMixin")
-                    || mixinClassName.equals("com.oliver.erydon.mixin.client.compat.iris.CornicePartBlockContextAccessor")) {
+                    || mixinClassName.equals("com.oliver.erydon.mixin.client.compat.iris.SodiumEntityMixin")) {
                 return IrisTerrainHooks.SUPPORTED;
             }
             return true;
@@ -81,9 +81,8 @@ public final class ErydonMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".compat.worldedit.")) {
             return FabricLoader.getInstance().isModLoaded("worldedit");
         }
-        if (mixinClassName.contains(".client.indium.")) {
-            return FabricLoader.getInstance().isModLoaded("indium")
-                    && FabricLoader.getInstance().isModLoaded("sodium");
+        if (mixinClassName.contains(".client.frapi.")) {
+            return FabricLoader.getInstance().getModContainer("sodium").map(mod -> mod.getMetadata().getVersion().getFriendlyString().equals("0.6.13+mc1.21.1")).orElse(false);
         }
         if (mixinClassName.contains(".client.indigo.")) {
             return FabricLoader.getInstance().isModLoaded("fabric-renderer-indigo");

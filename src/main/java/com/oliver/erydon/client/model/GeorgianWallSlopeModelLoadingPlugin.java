@@ -18,47 +18,47 @@ import java.util.concurrent.Executor;
 
 public final class GeorgianWallSlopeModelLoadingPlugin
         implements PreparableModelLoadingPlugin<GeorgianWallSlopeModelLoadingPlugin.PreparedModels> {
-    private static final Identifier SHALLOW_UPPER_MODEL = new Identifier(
+    private static final Identifier SHALLOW_UPPER_MODEL = Identifier.of(
             Erydon.MOD_ID,
             "authoring_models/block/wall/georgian/wall_georgian_27_upper.json"
     );
-    private static final Identifier SHALLOW_LOWER_MODEL = new Identifier(
+    private static final Identifier SHALLOW_LOWER_MODEL = Identifier.of(
             Erydon.MOD_ID,
             "authoring_models/block/wall/georgian/wall_georgian_27_lower.json"
     );
-    private static final Identifier SHALLOW_UPPER_OFFRAMP_MODEL = new Identifier(
+    private static final Identifier SHALLOW_UPPER_OFFRAMP_MODEL = Identifier.of(
             Erydon.MOD_ID,
             "authoring_models/block/wall/georgian/wall_georgian_27_upper_offramp.json"
     );
-    private static final Identifier SHALLOW_LOWER_ONRAMP_MODEL = new Identifier(
+    private static final Identifier SHALLOW_LOWER_ONRAMP_MODEL = Identifier.of(
             Erydon.MOD_ID,
             "authoring_models/block/wall/georgian/wall_georgian_27_lower_onramp.json"
     );
-    private static final Identifier STEEP_MODEL = new Identifier(
+    private static final Identifier STEEP_MODEL = Identifier.of(
             Erydon.MOD_ID,
             "authoring_models/block/wall/georgian/wall_georgian_45.json"
     );
-    private static final Identifier STEEP_ONRAMP_MODEL = new Identifier(
+    private static final Identifier STEEP_ONRAMP_MODEL = Identifier.of(
             Erydon.MOD_ID,
             "authoring_models/block/wall/georgian/wall_georgian_45_onramp.json"
     );
-    private static final Identifier STEEP_OFFRAMP_MODEL = new Identifier(
+    private static final Identifier STEEP_OFFRAMP_MODEL = Identifier.of(
             Erydon.MOD_ID,
             "authoring_models/block/wall/georgian/wall_georgian_45_offramp.json"
     );
-    private static final Identifier FLAT_SIDE_MODEL = new Identifier(
+    private static final Identifier FLAT_SIDE_MODEL = Identifier.of(
             Erydon.MOD_ID,
             "models/block/wall/georgian/wall_georgian_side.json"
     );
-    private static final Identifier FLAT_DIAGONAL_MODEL = new Identifier(
+    private static final Identifier FLAT_DIAGONAL_MODEL = Identifier.of(
             Erydon.MOD_ID, "models/block/wall/georgian/wall_georgian_side_diagonal.json");
-    private static final Identifier POST_MODEL = new Identifier(
+    private static final Identifier POST_MODEL = Identifier.of(
             Erydon.MOD_ID, "models/block/wall/georgian/wall_georgian_post.json");
-    private static final Identifier PIER_MODEL = new Identifier(
+    private static final Identifier PIER_MODEL = Identifier.of(
             Erydon.MOD_ID, "models/block/wall/georgian/wall_georgian_pier.json");
-    private static final Identifier PIER_STUB_MODEL = new Identifier(
+    private static final Identifier PIER_STUB_MODEL = Identifier.of(
             Erydon.MOD_ID, "models/block/wall/georgian/wall_georgian_pier_stub.json");
-    private static final Identifier MODEL_PHASE = new Identifier(
+    private static final Identifier MODEL_PHASE = Identifier.of(
             Erydon.MOD_ID,
             "georgian_wall_slope"
     );
@@ -109,10 +109,10 @@ public final class GeorgianWallSlopeModelLoadingPlugin
                 SynapheiaModelLoadingPlugin.CTM_PHASE
         );
         context.modifyModelAfterBake().register(MODEL_PHASE, (model, modificationContext) -> {
-            Identifier id = modificationContext.id();
-            if (!(id instanceof ModelIdentifier modelId)
-                    || !Erydon.MOD_ID.equals(modelId.getNamespace())
-                    || !isGeorgianWall(modelId.getPath())) {
+            ModelIdentifier modelId = modificationContext.topLevelId();
+            if (modelId == null
+                    || !Erydon.MOD_ID.equals(modelId.id().getNamespace())
+                    || !isGeorgianWall(modelId.id().getPath())) {
                 return model;
             }
             return new GeorgianWallSlopeBakedModel(model, data);

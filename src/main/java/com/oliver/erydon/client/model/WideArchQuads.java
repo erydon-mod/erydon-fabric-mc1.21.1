@@ -131,8 +131,8 @@ final class WideArchQuads {
             uv[vertex * 2 + 1] = v;
         }
         for (int vertex = 0; vertex < 4; vertex++) {
-            data[vertex * 8 + 4] = Float.floatToRawIntBits(source.getSprite().getFrameU(uv[vertex * 2] * 16));
-            data[vertex * 8 + 5] = Float.floatToRawIntBits(source.getSprite().getFrameV(uv[vertex * 2 + 1] * 16));
+            data[vertex * 8 + 4] = Float.floatToRawIntBits(source.getSprite().getFrameU(uv[vertex * 2]));
+            data[vertex * 8 + 5] = Float.floatToRawIntBits(source.getSprite().getFrameV(uv[vertex * 2 + 1]));
         }
     }
 

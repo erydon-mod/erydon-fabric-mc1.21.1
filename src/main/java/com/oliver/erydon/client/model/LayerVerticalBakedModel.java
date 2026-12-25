@@ -85,7 +85,7 @@ public final class LayerVerticalBakedModel implements BakedModel, FabricBakedMod
         boolean aged = resourcePath.endsWith("_aged");
         String basePath = aged ? resourcePath.substring(0, resourcePath.length() - "_aged".length()) : resourcePath;
         String suffix = "_depth" + (layers * 2) + (aged ? "_aged" : "");
-        return new Identifier(Erydon.MOD_ID, modelRoot(basePath) + basePath + suffix);
+        return Identifier.of(Erydon.MOD_ID, modelRoot(basePath) + basePath + suffix);
     }
 
     public static boolean isLayerVerticalBlock(String path) {

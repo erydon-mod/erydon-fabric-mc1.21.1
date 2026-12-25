@@ -278,7 +278,7 @@ public final class SlopeVerticalBakedModel implements BakedModel, FabricBakedMod
         String resourcePath = ErydonIdMigration.legacyResourcePath(blockPath);
         boolean aged = resourcePath.endsWith("_aged");
         String basePath = aged ? resourcePath.substring(0, resourcePath.length() - "_aged".length()) : resourcePath;
-        return new Identifier(Erydon.MOD_ID, MODEL_PATH + basePath + suffix + (aged ? "_aged" : ""));
+        return Identifier.of(Erydon.MOD_ID, MODEL_PATH + basePath + suffix + (aged ? "_aged" : ""));
     }
     private static int repeatTileIndex(BlockPos pos, Direction face) {
         int tileX;
@@ -428,8 +428,8 @@ public final class SlopeVerticalBakedModel implements BakedModel, FabricBakedMod
         int offset = vertex * 8;
         transform.packPosition(data, vertex, x, y, z);
         data[offset + 3] = -1;
-        data[offset + 4] = Float.floatToRawIntBits(sprite.getFrameU(u));
-        data[offset + 5] = Float.floatToRawIntBits(sprite.getFrameV(v));
+        data[offset + 4] = Float.floatToRawIntBits(sprite.getFrameU((u) / 16.0F));
+        data[offset + 5] = Float.floatToRawIntBits(sprite.getFrameV((v) / 16.0F));
     }
 
     @Override

@@ -41,7 +41,7 @@ public final class HighPolishLabelsPack implements ResourcePack {
                                 + language.getValue().get(level.ordinal()));
             }
             byte[] bytes = labels.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
-            overrides.put(new Identifier("erydon", "lang/" + language.getKey() + ".json"),
+            overrides.put(Identifier.of("erydon", "lang/" + language.getKey() + ".json"),
                     () -> new ByteArrayInputStream(bytes));
         }
         List<ResourcePack> result = new ArrayList<>(packs);
@@ -97,6 +97,9 @@ public final class HighPolishLabelsPack implements ResourcePack {
         });
     }
     @Override public <T> T parseMetadata(ResourceMetadataReader<T> reader) { return null; }
-    @Override public String getName() { return "erydon:stone_finish_labels"; }
+    @Override public ResourcePackInfo getInfo() {
+        return new ResourcePackInfo("erydon:stone_finish_labels", net.minecraft.text.Text.literal("ERYDON"),
+                ResourcePackSource.BUILTIN, java.util.Optional.empty());
+    }
     @Override public void close() { }
 }

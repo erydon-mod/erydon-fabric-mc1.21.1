@@ -217,7 +217,7 @@ public final class WindowFrenchGeorgianBakedModel implements BakedModel, FabricB
         String resourcePath = ErydonIdMigration.legacyResourcePath(blockPath);
         boolean aged = resourcePath.endsWith("_aged");
         String basePath = aged ? resourcePath.substring(0, resourcePath.length() - "_aged".length()) : resourcePath;
-        return new Identifier(Erydon.MOD_ID, MODEL_PATH + basePath + "_" + suffix + (aged ? "_aged" : ""));
+        return Identifier.of(Erydon.MOD_ID, MODEL_PATH + basePath + "_" + suffix + (aged ? "_aged" : ""));
     }
 
     private static int rotationForFacing(Direction facing) {

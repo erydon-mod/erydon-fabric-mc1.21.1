@@ -17,7 +17,7 @@ import java.util.function.Predicate;
 
 @JeiPlugin
 public final class ErydonJeiPlugin implements IModPlugin {
-    private static final Identifier PLUGIN_UID = new Identifier(Erydon.MOD_ID, "jei");
+    private static final Identifier PLUGIN_UID = Identifier.of(Erydon.MOD_ID, "jei");
 
     @Override
     public Identifier getPluginUid() {

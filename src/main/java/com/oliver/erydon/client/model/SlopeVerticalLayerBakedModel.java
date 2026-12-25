@@ -108,8 +108,8 @@ final class SlopeVerticalLayerBakedModel extends ForwardingBakedModel {
                 data[offset + 1] = Float.floatToRawIntBits(point.y());
                 data[offset + 2] = Float.floatToRawIntBits(point.z());
                 data[offset + 3] = -1;
-                data[offset + 4] = Float.floatToRawIntBits(particle.getFrameU(cell.localS() * 16));
-                data[offset + 5] = Float.floatToRawIntBits(particle.getFrameV(cell.localT() * 16));
+                data[offset + 4] = Float.floatToRawIntBits(particle.getFrameU(cell.localS()));
+                data[offset + 5] = Float.floatToRawIntBits(particle.getFrameV(cell.localT()));
             }
             BakedQuad baked = new BakedQuad(data, -1, quad.face(), particle, true);
             if (quad.cullFace() == null) unculled.add(baked);

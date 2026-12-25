@@ -102,8 +102,8 @@ final class EktabronMeshGeometry {
                 data[at + 1] = Float.floatToRawIntBits((float) v.y);
                 data[at + 2] = Float.floatToRawIntBits((float) v.z);
                 data[at + 3] = -1;
-                data[at + 4] = Float.floatToRawIntBits(sprite.getFrameU(u(face.projection, v) * 16));
-                data[at + 5] = Float.floatToRawIntBits(sprite.getFrameV(v(face.projection, v) * 16));
+                data[at + 4] = Float.floatToRawIntBits(sprite.getFrameU(u(face.projection, v)));
+                data[at + 5] = Float.floatToRawIntBits(sprite.getFrameV(v(face.projection, v)));
                 data[at + 7] = (Math.round((float) v.nx * 127) & 255)
                         | (Math.round((float) v.ny * 127) & 255) << 8
                         | (Math.round((float) v.nz * 127) & 255) << 16;

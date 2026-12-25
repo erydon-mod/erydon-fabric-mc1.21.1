@@ -17,17 +17,17 @@ public final class SurroundModelLoadingPlugin implements ModelLoadingPlugin {
         pluginContext.addModels(extraModels());
 
         pluginContext.modifyModelAfterBake().register((model, context) -> {
-            Identifier id = context.id();
-            if (!(id instanceof ModelIdentifier mid)) {
+            ModelIdentifier mid = context.topLevelId();
+            if (mid == null) {
                 return model;
             }
 
-            if (!Erydon.MOD_ID.equals(mid.getNamespace()) || !ErydonModelFamilyIndex.isSurroundBlock(mid.getPath())) {
+            if (!Erydon.MOD_ID.equals(mid.id().getNamespace()) || !ErydonModelFamilyIndex.isSurroundBlock(mid.id().getPath())) {
                 return model;
             }
 
             return cache.wrap(mid, model, SurroundBakedModel::new,
-                    ErydonLoadProfiler.customWrapObserver("surrounds", "inventory".equals(mid.getVariant())));
+                    ErydonLoadProfiler.customWrapObserver("surrounds", "inventory".equals(mid.variant())));
         });
     }
 

@@ -7,7 +7,7 @@ public final class ErydonTooltipClient {
     }
 
     public static void init() {
-        ItemTooltipCallback.EVENT.register((stack, context, lines) ->
+        ItemTooltipCallback.EVENT.register((stack, context, type, lines) ->
                 lines.addAll(ErydonTooltipDelay.getTooltipLines(stack)));
     }
 }

@@ -9,17 +9,18 @@ public final class CoverModelLoadingPlugin implements ModelLoadingPlugin {
     @Override
     public void onInitializeModelLoader(Context pluginContext) {
         pluginContext.modifyModelAfterBake().register((model, context) -> {
-            Identifier id = context.id();
+            ModelIdentifier mid = context.topLevelId();
+            Identifier id = mid == null ? context.resourceId() : mid.id();
             if (id == null) return model;
 
             // Blockstate models: erydon:cover_*#facing=...,size=...,finish=...
             boolean isCoverBlockState =
-                    (id instanceof ModelIdentifier mid)
-                            && "erydon".equals(mid.getNamespace())
-                            && ( "cover_white".equals(mid.getPath())
-                            || "cover_black".equals(mid.getPath())
-                            || "cover_bronze".equals(mid.getPath())
-                            || "cover_silver".equals(mid.getPath()) );
+                    (mid != null)
+                            && "erydon".equals(mid.id().getNamespace())
+                            && ( "cover_white".equals(mid.id().getPath())
+                            || "cover_black".equals(mid.id().getPath())
+                            || "cover_bronze".equals(mid.id().getPath())
+                            || "cover_silver".equals(mid.id().getPath()) );
 
             // Raw json models: erydon:block/cover/cover/cover_*_...
             boolean isCoverJson =

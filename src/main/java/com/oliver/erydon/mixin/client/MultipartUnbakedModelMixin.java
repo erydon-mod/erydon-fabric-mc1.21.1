@@ -20,7 +20,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 
 @Mixin(MultipartUnbakedModel.class)
-public abstract class MultipartUnbakedModelMixin {
+public abstract class MultipartUnbakedModelMixin implements com.oliver.erydon.client.model.ErydonMultipart {
+    @Unique private boolean erydon$reuse;
+    @Override public void erydon$enableBakeReuse() { erydon$reuse = true; }
+
     @Unique
     private static final AtomicBoolean ERYDON$REUSE_LOGGED = new AtomicBoolean();
 
@@ -31,10 +34,9 @@ public abstract class MultipartUnbakedModelMixin {
     private BakedModel erydon$reuseMultipartBake(Baker baker,
                                                   Function<SpriteIdentifier, Sprite> textureGetter,
                                                   ModelBakeSettings settings,
-                                                  Identifier modelId,
                                                   Operation<BakedModel> original) {
-        if (!(modelId instanceof ModelIdentifier) || !Erydon.MOD_ID.equals(modelId.getNamespace())) {
-            return original.call(baker, textureGetter, settings, modelId);
+        if (!erydon$reuse) {
+            return original.call(baker, textureGetter, settings);
         }
 
         synchronized (erydon$cachedBakes) {
@@ -45,7 +47,7 @@ public abstract class MultipartUnbakedModelMixin {
                 return erydon$cachedBakes.get(settings);
             }
 
-            BakedModel baked = original.call(baker, textureGetter, settings, modelId);
+            BakedModel baked = original.call(baker, textureGetter, settings);
             erydon$cachedBakes.put(settings, baked);
             return baked;
         }

@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /** Observes a failed CPU staging allocation without changing Sodium's allocation or exception. */
 public final class SodiumChunkBufferDiagnostics {
     public static final String DISABLE_PROPERTY = "erydon.debug.disableSodiumChunkBufferDiagnostics";
-    public static final String BUILDER = "me/jellysquid/mods/sodium/client/render/chunk/vertex/builder/ChunkMeshBufferBuilder";
+    public static final String BUILDER = "net/caffeinemc/mods/sodium/client/render/chunk/vertex/builder/ChunkMeshBufferBuilder";
     public static final String LOGGER_NAME = "Erydon/SodiumChunkBuffers";
     private static final Logger LOGGER = LoggerFactory.getLogger(LOGGER_NAME);
     private static final AtomicBoolean REPORTED = new AtomicBoolean();
@@ -25,7 +25,7 @@ public final class SodiumChunkBufferDiagnostics {
 
     /** Resource inspection does not load Sodium, Minecraft or optional renderer classes. */
     public static boolean supported(String version) {
-        if (!"0.5.13+mc1.20.1".equals(version)) return false;
+        if (!"0.6.13+mc1.21.1".equals(version)) return false;
         try (var input = SodiumChunkBufferDiagnostics.class.getClassLoader().getResourceAsStream(BUILDER + ".class")) {
             if (input == null) return false;
             var type = new ClassNode();

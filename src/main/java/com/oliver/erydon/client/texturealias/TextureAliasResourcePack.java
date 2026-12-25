@@ -1,7 +1,6 @@
 package com.oliver.erydon.client.texturealias;
 
 import net.fabricmc.fabric.api.resource.ModResourcePack;
-import net.fabricmc.fabric.impl.resource.loader.GroupResourcePack;
 import net.fabricmc.loader.api.metadata.ModMetadata;
 import net.minecraft.resource.InputSupplier;
 import net.minecraft.resource.ResourcePack;
@@ -50,14 +49,14 @@ public class TextureAliasResourcePack implements ResourcePack {
             String previousSha = expectedHashesByTarget.putIfAbsent(alias.getValue(), expectedSha);
             if (previousSha != null && !previousSha.equals(expectedSha)) {
                 throw new IOException("Conflicting hashes for texture alias target in pack '"
-                        + delegate.getName() + "': " + alias.getValue());
+                        + delegate.getId() + "': " + alias.getValue());
             }
         }
         for (Map.Entry<String, String> target : expectedHashesByTarget.entrySet()) {
-            Identifier targetId = new Identifier(namespace, target.getKey());
+            Identifier targetId = Identifier.of(namespace, target.getKey());
             InputSupplier<InputStream> supplier = delegate.open(ResourceType.CLIENT_RESOURCES, targetId);
             if (supplier == null) {
-                throw new IOException("Dangling texture alias target in pack '" + delegate.getName()
+                throw new IOException("Dangling texture alias target in pack '" + delegate.getId()
                         + "': " + target.getKey());
             }
             byte[] bytes;
@@ -67,7 +66,7 @@ public class TextureAliasResourcePack implements ResourcePack {
             String actualSha = sha256(bytes);
             if (!actualSha.equals(target.getValue())) {
                 throw new IOException("Texture alias blob hash differs from manifest in pack '"
-                        + delegate.getName() + "': " + target.getKey()
+                        + delegate.getId() + "': " + target.getKey()
                         + " (" + actualSha + " != " + target.getValue() + ")");
             }
         }
@@ -81,9 +80,7 @@ public class TextureAliasResourcePack implements ResourcePack {
             return pack;
         }
 
-        if (pack instanceof GroupResourcePack) {
-            return pack;
-        }
+
         if (findHandler(pack, namespace) != null) {
             return pack;
         }
@@ -98,7 +95,7 @@ public class TextureAliasResourcePack implements ResourcePack {
             }
             TextureAliasResourcePack aliasPack = new TextureAliasResourcePack(pack, namespace, manifest);
             LOGGER.info("Loaded {} exact texture aliases for namespace {} from pack '{}'",
-                    manifest.aliases().size(), namespace, pack.getName());
+                    manifest.aliases().size(), namespace, pack.getId());
             return aliasPack;
         } catch (IOException | RuntimeException exception) {
             throw closeAndWrapFailure(pack, namespace, exception);
@@ -185,7 +182,7 @@ public class TextureAliasResourcePack implements ResourcePack {
             ModAliasResourcePack aliasPack =
                     new ModAliasResourcePack(pack, namespace, manifest);
             LOGGER.info("Loaded {} exact texture aliases for namespace {} from Fabric mod pack '{}'",
-                    manifest.aliases().size(), namespace, pack.getName());
+                    manifest.aliases().size(), namespace, pack.getId());
             return aliasPack;
         } catch (IOException | RuntimeException exception) {
             throw wrapFailure(pack, namespace, exception);
@@ -214,7 +211,7 @@ public class TextureAliasResourcePack implements ResourcePack {
         }
         return delegate.open(
                 ResourceType.CLIENT_RESOURCES,
-                new Identifier(namespace, targetPath)
+                Identifier.of(namespace, targetPath)
         );
     }
 
@@ -247,7 +244,7 @@ public class TextureAliasResourcePack implements ResourcePack {
         if (targetPath == null) {
             return null;
         }
-        return delegate.open(type, new Identifier(namespace, targetPath));
+        return delegate.open(type, Identifier.of(namespace, targetPath));
     }
 
     @Override
@@ -265,7 +262,7 @@ public class TextureAliasResourcePack implements ResourcePack {
 
         for (Map.Entry<String, String> alias : (aliasIndex == null
                 ? aliases.entrySet() : aliasIndex.entries(prefix))) {
-            Identifier aliasId = new Identifier(namespace, alias.getKey());
+            Identifier aliasId = Identifier.of(namespace, alias.getKey());
             if (!matchesPrefix(aliasId.getPath(), prefix)
                     || physicalIds.contains(aliasId)
                     || delegate.open(type, aliasId) != null) {
@@ -274,10 +271,10 @@ public class TextureAliasResourcePack implements ResourcePack {
 
             InputSupplier<InputStream> target = delegate.open(
                     ResourceType.CLIENT_RESOURCES,
-                    new Identifier(namespace, alias.getValue())
+                    Identifier.of(namespace, alias.getValue())
             );
             if (target == null) {
-                throw new IllegalStateException("Texture alias target disappeared from pack '" + delegate.getName()
+                throw new IllegalStateException("Texture alias target disappeared from pack '" + delegate.getId()
                         + "': " + alias.getKey() + " -> " + alias.getValue());
             }
             consumer.accept(aliasId, target);
@@ -295,13 +292,8 @@ public class TextureAliasResourcePack implements ResourcePack {
     }
 
     @Override
-    public String getName() {
-        return delegate.getName();
-    }
-
-    @Override
-    public boolean isAlwaysStable() {
-        return delegate.isAlwaysStable();
+    public net.minecraft.resource.ResourcePackInfo getInfo() {
+            return delegate.getInfo();
     }
 
     @Override
@@ -334,7 +326,7 @@ public class TextureAliasResourcePack implements ResourcePack {
     ) {
         return new IllegalStateException(
                 "Invalid texture alias manifest for namespace " + namespace
-                        + " in pack '" + pack.getName() + "'",
+                        + " in pack '" + pack.getId() + "'",
                 cause
         );
     }
@@ -359,6 +351,14 @@ public class TextureAliasResourcePack implements ResourcePack {
         ) throws IOException {
             super(delegate, namespace, manifest);
             this.modDelegate = delegate;
+        }
+
+        @Override
+        public ModResourcePack createOverlay(String overlay) {
+            ModResourcePack child = modDelegate.createOverlay(overlay);
+            if (child == null) return null;
+            for (String namespace : FAMILY_NAMESPACES) child = wrapModPack(child, namespace);
+            return child;
         }
 
         @Override

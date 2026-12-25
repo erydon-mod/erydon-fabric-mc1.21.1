@@ -14,7 +14,7 @@ import java.util.List;
 
 /** Owns the invalid placeholder and the post-atlas ERYDON repeat-CTM lookup texture. */
 public final class ErydonCuPomLookupTexture {
-    public static final Identifier TEXTURE_ID = new Identifier(Erydon.MOD_ID, "ctm_pom_lookup");
+    public static final Identifier TEXTURE_ID = Identifier.of(Erydon.MOD_ID, "ctm_pom_lookup");
 
     public static void registerPlaceholder() {
         InlaySubstrateTransport.clearRecords();

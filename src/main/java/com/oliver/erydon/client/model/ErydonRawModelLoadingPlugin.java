@@ -67,180 +67,180 @@ public final class ErydonRawModelLoadingPlugin implements PreparableModelLoading
     private static final Pattern ROMANESQUE_ARCH_COMPONENT = Pattern.compile("^block/arch/romanesque/(.+)_arch_romanesque_(corner_small|corner_medium|corner_large_upper|corner_large_lower|side_small|side_medium|side_large|side_large_lower|side_medium_upper|side_large_upper|side_column|side_column_upper|plinth|top_large|icon|non_column_(?:side_small|side_small_base|side_small_crown|side_medium|side_medium_base|side_medium_crown|side_large|side_large_base|side_large_lower|side_large_crown|corner_small|corner_medium|corner_large_lower|corner_large_upper))(_aged)?$");
     private static final Pattern GEORGIAN_ARCH_COMPONENT = Pattern.compile("^block/arch/georgian/(.+)_arch_georgian_(base_(?:left|right)|middle_(?:left|right)|width[1-6]_top_row[01]_column[0-5]|width[4-6]_short_top_column[0-5]|icon)$");
     private static final Map<String, Identifier> AUTHORING_MODELS = Map.ofEntries(
-            Map.entry("coping_georgian/flat", new Identifier(Erydon.MOD_ID, "authoring_models/block/coping/georgian/coping_georgian_flat.json")),
-            Map.entry("coping_georgian/slope", new Identifier(Erydon.MOD_ID, "authoring_models/block/coping/georgian/coping_georgian_slope.json")),
-            Map.entry("coping_georgian/shallow_lower", new Identifier(Erydon.MOD_ID, "authoring_models/block/coping/georgian/coping_georgian_shallow_lower.json")),
-            Map.entry("coping_georgian/shallow_upper", new Identifier(Erydon.MOD_ID, "authoring_models/block/coping/georgian/coping_georgian_shallow_upper.json")),
-            Map.entry("coping_georgian/steep_lower", new Identifier(Erydon.MOD_ID, "authoring_models/block/coping/georgian/coping_georgian_steep_lower.json")),
-            Map.entry("coping_georgian/steep_upper", new Identifier(Erydon.MOD_ID, "authoring_models/block/coping/georgian/coping_georgian_steep_upper.json")),
-            Map.entry("coping_georgian_grand/flat", new Identifier(Erydon.MOD_ID, "authoring_models/block/coping/georgian_grand/coping_georgian_grand_flat.json")),
-            Map.entry("coping_georgian_grand/slope", new Identifier(Erydon.MOD_ID, "authoring_models/block/coping/georgian_grand/coping_georgian_grand_slope.json")),
-            Map.entry("coping_georgian_grand/shallow_lower", new Identifier(Erydon.MOD_ID, "authoring_models/block/coping/georgian_grand/coping_georgian_grand_shallow_lower.json")),
-            Map.entry("coping_georgian_grand/shallow_upper", new Identifier(Erydon.MOD_ID, "authoring_models/block/coping/georgian_grand/coping_georgian_grand_shallow_upper.json")),
-            Map.entry("coping_georgian_grand/steep_lower", new Identifier(Erydon.MOD_ID, "authoring_models/block/coping/georgian_grand/coping_georgian_grand_steep_lower.json")),
-            Map.entry("coping_georgian_grand/steep_upper", new Identifier(Erydon.MOD_ID, "authoring_models/block/coping/georgian_grand/coping_georgian_grand_steep_upper.json")),
-            Map.entry("column_gothic/plinth", new Identifier(Erydon.MOD_ID, "authoring_models/block/column/gothic/column_gothic_plinth.json")),
-            Map.entry("column_gothic/base", new Identifier(Erydon.MOD_ID, "authoring_models/block/column/gothic/column_gothic_base.json")),
-            Map.entry("column_gothic/pillar", new Identifier(Erydon.MOD_ID, "authoring_models/block/column/gothic/column_gothic_pillar.json")),
-            Map.entry("column_gothic/capital", new Identifier(Erydon.MOD_ID, "authoring_models/block/column/gothic/column_gothic_capital.json")),
-            Map.entry("alcove_georgian/back", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_single_back.json")),
-            Map.entry("alcove_georgian/sides", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_single_sides.json")),
-            Map.entry("alcove_georgian/base", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_single_base.json")),
-            Map.entry("alcove_georgian/top", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_single_top.json")),
-            Map.entry("alcove_georgian/icon", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_icon.json")),
-            Map.entry("alcove_georgian/base_detail_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_base_detail_left.json")),
-            Map.entry("alcove_georgian/base_detail_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_base_detail_right.json")),
-            Map.entry("alcove_georgian/middle_detail_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_middle_detail_left.json")),
-            Map.entry("alcove_georgian/middle_detail_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_middle_detail_right.json")),
-            Map.entry("alcove_georgian/double_base_detail_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_double_base_detail_left.json")),
-            Map.entry("alcove_georgian/double_base_detail_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_double_base_detail_right.json")),
-            Map.entry("alcove_georgian/double_middle_detail_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_double_middle_detail_left.json")),
-            Map.entry("alcove_georgian/double_middle_detail_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_double_middle_detail_right.json")),
-            Map.entry("alcove_georgian/triple_base_detail_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_base_detail_left.json")),
-            Map.entry("alcove_georgian/triple_base_detail_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_base_detail_right.json")),
-            Map.entry("alcove_georgian/triple_middle_detail_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_middle_detail_left.json")),
-            Map.entry("alcove_georgian/triple_middle_detail_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_middle_detail_right.json")),
-            Map.entry("alcove_georgian/double_side_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_double_side_left.json")),
-            Map.entry("alcove_georgian/double_side_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_double_side_right.json")),
-            Map.entry("alcove_georgian/double_top_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_double_top_left.json")),
-            Map.entry("alcove_georgian/double_top_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_double_top_right.json")),
-            Map.entry("alcove_georgian/triple_side_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_side_left.json")),
-            Map.entry("alcove_georgian/triple_side_center", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_side_center.json")),
-            Map.entry("alcove_georgian/triple_side_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_side_right.json")),
-            Map.entry("alcove_georgian/triple_top_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_top_left.json")),
-            Map.entry("alcove_georgian/triple_top_center", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_top_center.json")),
-            Map.entry("alcove_georgian/triple_top_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_top_right.json")),
-            Map.entry("alcove_gothic/back", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_single_back.json")),
-            Map.entry("alcove_gothic/sides", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_single_sides.json")),
-            Map.entry("alcove_gothic/base", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_single_base.json")),
-            Map.entry("alcove_gothic/top", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_single_top.json")),
-            Map.entry("alcove_gothic/icon", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_icon.json")),
-            Map.entry("alcove_gothic/double_side_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_double_side_left.json")),
-            Map.entry("alcove_gothic/double_side_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_double_side_right.json")),
-            Map.entry("alcove_gothic/double_top_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_double_top_left.json")),
-            Map.entry("alcove_gothic/double_top_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_double_top_right.json")),
-            Map.entry("alcove_gothic/triple_side_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_triple_side_left.json")),
-            Map.entry("alcove_gothic/triple_side_center", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_triple_side_center.json")),
-            Map.entry("alcove_gothic/triple_side_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_triple_side_right.json")),
-            Map.entry("alcove_gothic/triple_top_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_triple_top_left.json")),
-            Map.entry("alcove_gothic/triple_top_center", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_triple_top_center.json")),
-            Map.entry("alcove_gothic/triple_top_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_triple_top_right.json")),
-            Map.entry("alcove_modern/back", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_single_back.json")),
-            Map.entry("alcove_modern/sides", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_single_sides.json")),
-            Map.entry("alcove_modern/base", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_single_base.json")),
-            Map.entry("alcove_modern/top", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_single_top.json")),
-            Map.entry("alcove_modern/icon", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_icon.json")),
-            Map.entry("alcove_modern/double_side_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_double_side_left.json")),
-            Map.entry("alcove_modern/double_side_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_double_side_right.json")),
-            Map.entry("alcove_modern/double_top_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_double_top_left.json")),
-            Map.entry("alcove_modern/double_top_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_double_top_right.json")),
-            Map.entry("alcove_modern/triple_side_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_triple_side_left.json")),
-            Map.entry("alcove_modern/triple_side_center", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_triple_side_center.json")),
-            Map.entry("alcove_modern/triple_side_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_triple_side_right.json")),
-            Map.entry("alcove_modern/triple_top_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_triple_top_left.json")),
-            Map.entry("alcove_modern/triple_top_center", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_triple_top_center.json")),
-            Map.entry("alcove_modern/triple_top_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_triple_top_right.json")),
-            Map.entry("arch_gothic/corner_small", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/gothic/arch_gothic_corner_small.json")),
-            Map.entry("arch_gothic/corner_medium", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/gothic/arch_gothic_corner_medium.json")),
-            Map.entry("arch_gothic/corner_large_upper", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/gothic/arch_gothic_corner_large_upper.json")),
-            Map.entry("arch_gothic/corner_large_lower", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/gothic/arch_gothic_corner_large_lower.json")),
-            Map.entry("arch_gothic/side_small", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/gothic/arch_gothic_side_small.json")),
-            Map.entry("arch_gothic/side_medium", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/gothic/arch_gothic_side_medium.json")),
-            Map.entry("arch_gothic/side_large", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/gothic/arch_gothic_side_large.json")),
-            Map.entry("arch_gothic/top_large", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/gothic/arch_gothic_top_large.json")),
-            Map.entry("arch_gothic/icon", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/gothic/arch_gothic_icon.json")),
-            Map.entry("arch_romanesque/corner_small", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_corner_small.json")),
-            Map.entry("arch_romanesque/corner_medium", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_corner_medium.json")),
-            Map.entry("arch_romanesque/corner_large_upper", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_corner_large_upper.json")),
-            Map.entry("arch_romanesque/corner_large_lower", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_corner_large_lower.json")),
-            Map.entry("arch_romanesque/side_small", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_side_small.json")),
-            Map.entry("arch_romanesque/side_medium", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_side_medium.json")),
-            Map.entry("arch_romanesque/side_large", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_side_large.json")),
-            Map.entry("arch_romanesque/side_large_lower", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_side_large_lower.json")),
-            Map.entry("arch_romanesque/side_medium_upper", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_side_medium_upper.json")),
-            Map.entry("arch_romanesque/side_large_upper", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_side_large_upper.json")),
-            Map.entry("arch_romanesque/side_column", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_side_column.json")),
-            Map.entry("arch_romanesque/side_column_upper", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_side_column_upper.json")),
-            Map.entry("arch_romanesque/non_column_side_small", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_small.json")),
-            Map.entry("arch_romanesque/non_column_side_small_crown", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_small_crown.json")),
-            Map.entry("arch_romanesque/non_column_side_small_base", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_small_base.json")),
-            Map.entry("arch_romanesque/non_column_side_medium", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_medium.json")),
-            Map.entry("arch_romanesque/non_column_side_medium_crown", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_medium_crown.json")),
-            Map.entry("arch_romanesque/non_column_side_medium_base", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_medium_base.json")),
-            Map.entry("arch_romanesque/non_column_side_large", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_large.json")),
-            Map.entry("arch_romanesque/non_column_side_large_base", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_large_base.json")),
-            Map.entry("arch_romanesque/non_column_side_large_lower", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_large_lower.json")),
-            Map.entry("arch_romanesque/non_column_side_large_crown", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_large_crown.json")),
-            Map.entry("arch_romanesque/non_column_corner_small", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_corner_small.json")),
-            Map.entry("arch_romanesque/non_column_corner_medium", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_corner_medium.json")),
-            Map.entry("arch_romanesque/non_column_corner_large_lower", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_corner_large_lower.json")),
-            Map.entry("arch_romanesque/non_column_corner_large_upper", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_corner_large_upper.json")),
-            Map.entry("arch_romanesque/plinth", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_plinth.json")),
-            Map.entry("arch_romanesque/top_large", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_top_large.json")),
-            Map.entry("arch_romanesque/icon", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_icon.json")),
-            Map.entry("arch_georgian/base_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_base_left.json")),
-            Map.entry("arch_georgian/base_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_base_right.json")),
-            Map.entry("arch_georgian/middle_left", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_middle_left.json")),
-            Map.entry("arch_georgian/middle_right", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_middle_right.json")),
-            Map.entry("arch_georgian/width1_top_row0_column0", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width1_top_row0_column0.json")),
-            Map.entry("arch_georgian/width2_top_row0_column0", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width2_top_row0_column0.json")),
-            Map.entry("arch_georgian/width2_top_row0_column1", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width2_top_row0_column1.json")),
-            Map.entry("arch_georgian/width3_top_row0_column0", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width3_top_row0_column0.json")),
-            Map.entry("arch_georgian/width3_top_row0_column1", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width3_top_row0_column1.json")),
-            Map.entry("arch_georgian/width3_top_row0_column2", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width3_top_row0_column2.json")),
-            Map.entry("arch_georgian/width4_top_row0_column0", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_top_row0_column0.json")),
-            Map.entry("arch_georgian/width4_top_row0_column1", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_top_row0_column1.json")),
-            Map.entry("arch_georgian/width4_top_row0_column2", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_top_row0_column2.json")),
-            Map.entry("arch_georgian/width4_top_row0_column3", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_top_row0_column3.json")),
-            Map.entry("arch_georgian/width4_top_row1_column0", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_top_row1_column0.json")),
-            Map.entry("arch_georgian/width4_top_row1_column1", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_top_row1_column1.json")),
-            Map.entry("arch_georgian/width4_top_row1_column2", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_top_row1_column2.json")),
-            Map.entry("arch_georgian/width4_top_row1_column3", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_top_row1_column3.json")),
-            Map.entry("arch_georgian/width5_top_row0_column0", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row0_column0.json")),
-            Map.entry("arch_georgian/width5_top_row0_column1", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row0_column1.json")),
-            Map.entry("arch_georgian/width5_top_row0_column2", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row0_column2.json")),
-            Map.entry("arch_georgian/width5_top_row0_column3", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row0_column3.json")),
-            Map.entry("arch_georgian/width5_top_row0_column4", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row0_column4.json")),
-            Map.entry("arch_georgian/width5_top_row1_column0", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row1_column0.json")),
-            Map.entry("arch_georgian/width5_top_row1_column1", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row1_column1.json")),
-            Map.entry("arch_georgian/width5_top_row1_column2", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row1_column2.json")),
-            Map.entry("arch_georgian/width5_top_row1_column3", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row1_column3.json")),
-            Map.entry("arch_georgian/width5_top_row1_column4", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row1_column4.json")),
-            Map.entry("arch_georgian/width6_top_row0_column0", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row0_column0.json")),
-            Map.entry("arch_georgian/width6_top_row0_column1", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row0_column1.json")),
-            Map.entry("arch_georgian/width6_top_row0_column2", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row0_column2.json")),
-            Map.entry("arch_georgian/width6_top_row0_column3", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row0_column3.json")),
-            Map.entry("arch_georgian/width6_top_row0_column4", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row0_column4.json")),
-            Map.entry("arch_georgian/width6_top_row0_column5", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row0_column5.json")),
-            Map.entry("arch_georgian/width6_top_row1_column0", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row1_column0.json")),
-            Map.entry("arch_georgian/width6_top_row1_column1", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row1_column1.json")),
-            Map.entry("arch_georgian/width6_top_row1_column2", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row1_column2.json")),
-            Map.entry("arch_georgian/width6_top_row1_column3", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row1_column3.json")),
-            Map.entry("arch_georgian/width6_top_row1_column4", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row1_column4.json")),
-            Map.entry("arch_georgian/width6_top_row1_column5", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row1_column5.json")),
-            Map.entry("arch_georgian/width4_short_top_column0", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_short_top_column0.json")),
-            Map.entry("arch_georgian/width4_short_top_column1", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_short_top_column1.json")),
-            Map.entry("arch_georgian/width4_short_top_column2", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_short_top_column2.json")),
-            Map.entry("arch_georgian/width4_short_top_column3", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_short_top_column3.json")),
-            Map.entry("arch_georgian/width5_short_top_column0", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_short_top_column0.json")),
-            Map.entry("arch_georgian/width5_short_top_column1", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_short_top_column1.json")),
-            Map.entry("arch_georgian/width5_short_top_column2", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_short_top_column2.json")),
-            Map.entry("arch_georgian/width5_short_top_column3", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_short_top_column3.json")),
-            Map.entry("arch_georgian/width5_short_top_column4", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_short_top_column4.json")),
-            Map.entry("arch_georgian/width6_short_top_column0", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_short_top_column0.json")),
-            Map.entry("arch_georgian/width6_short_top_column1", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_short_top_column1.json")),
-            Map.entry("arch_georgian/width6_short_top_column2", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_short_top_column2.json")),
-            Map.entry("arch_georgian/width6_short_top_column3", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_short_top_column3.json")),
-            Map.entry("arch_georgian/width6_short_top_column4", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_short_top_column4.json")),
-            Map.entry("arch_georgian/width6_short_top_column5", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_short_top_column5.json")),
-            Map.entry("arch_georgian/icon", new Identifier(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_icon.json")),
-            Map.entry("wall_georgian_slope/27_upper", new Identifier(Erydon.MOD_ID, "authoring_models/block/wall/georgian/wall_georgian_27_upper.json")),
-            Map.entry("wall_georgian_slope/27_lower", new Identifier(Erydon.MOD_ID, "authoring_models/block/wall/georgian/wall_georgian_27_lower.json")),
-            Map.entry("wall_georgian_slope/27_lower_onramp", new Identifier(Erydon.MOD_ID, "authoring_models/block/wall/georgian/wall_georgian_27_lower_onramp.json")),
-            Map.entry("wall_georgian_slope/27_upper_offramp", new Identifier(Erydon.MOD_ID, "authoring_models/block/wall/georgian/wall_georgian_27_upper_offramp.json")),
-            Map.entry("wall_georgian_slope/45", new Identifier(Erydon.MOD_ID, "authoring_models/block/wall/georgian/wall_georgian_45.json")),
-            Map.entry("wall_georgian_slope/45_onramp", new Identifier(Erydon.MOD_ID, "authoring_models/block/wall/georgian/wall_georgian_45_onramp.json")),
-            Map.entry("wall_georgian_slope/45_offramp", new Identifier(Erydon.MOD_ID, "authoring_models/block/wall/georgian/wall_georgian_45_offramp.json"))
+            Map.entry("coping_georgian/flat", Identifier.of(Erydon.MOD_ID, "authoring_models/block/coping/georgian/coping_georgian_flat.json")),
+            Map.entry("coping_georgian/slope", Identifier.of(Erydon.MOD_ID, "authoring_models/block/coping/georgian/coping_georgian_slope.json")),
+            Map.entry("coping_georgian/shallow_lower", Identifier.of(Erydon.MOD_ID, "authoring_models/block/coping/georgian/coping_georgian_shallow_lower.json")),
+            Map.entry("coping_georgian/shallow_upper", Identifier.of(Erydon.MOD_ID, "authoring_models/block/coping/georgian/coping_georgian_shallow_upper.json")),
+            Map.entry("coping_georgian/steep_lower", Identifier.of(Erydon.MOD_ID, "authoring_models/block/coping/georgian/coping_georgian_steep_lower.json")),
+            Map.entry("coping_georgian/steep_upper", Identifier.of(Erydon.MOD_ID, "authoring_models/block/coping/georgian/coping_georgian_steep_upper.json")),
+            Map.entry("coping_georgian_grand/flat", Identifier.of(Erydon.MOD_ID, "authoring_models/block/coping/georgian_grand/coping_georgian_grand_flat.json")),
+            Map.entry("coping_georgian_grand/slope", Identifier.of(Erydon.MOD_ID, "authoring_models/block/coping/georgian_grand/coping_georgian_grand_slope.json")),
+            Map.entry("coping_georgian_grand/shallow_lower", Identifier.of(Erydon.MOD_ID, "authoring_models/block/coping/georgian_grand/coping_georgian_grand_shallow_lower.json")),
+            Map.entry("coping_georgian_grand/shallow_upper", Identifier.of(Erydon.MOD_ID, "authoring_models/block/coping/georgian_grand/coping_georgian_grand_shallow_upper.json")),
+            Map.entry("coping_georgian_grand/steep_lower", Identifier.of(Erydon.MOD_ID, "authoring_models/block/coping/georgian_grand/coping_georgian_grand_steep_lower.json")),
+            Map.entry("coping_georgian_grand/steep_upper", Identifier.of(Erydon.MOD_ID, "authoring_models/block/coping/georgian_grand/coping_georgian_grand_steep_upper.json")),
+            Map.entry("column_gothic/plinth", Identifier.of(Erydon.MOD_ID, "authoring_models/block/column/gothic/column_gothic_plinth.json")),
+            Map.entry("column_gothic/base", Identifier.of(Erydon.MOD_ID, "authoring_models/block/column/gothic/column_gothic_base.json")),
+            Map.entry("column_gothic/pillar", Identifier.of(Erydon.MOD_ID, "authoring_models/block/column/gothic/column_gothic_pillar.json")),
+            Map.entry("column_gothic/capital", Identifier.of(Erydon.MOD_ID, "authoring_models/block/column/gothic/column_gothic_capital.json")),
+            Map.entry("alcove_georgian/back", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_single_back.json")),
+            Map.entry("alcove_georgian/sides", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_single_sides.json")),
+            Map.entry("alcove_georgian/base", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_single_base.json")),
+            Map.entry("alcove_georgian/top", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_single_top.json")),
+            Map.entry("alcove_georgian/icon", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_icon.json")),
+            Map.entry("alcove_georgian/base_detail_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_base_detail_left.json")),
+            Map.entry("alcove_georgian/base_detail_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_base_detail_right.json")),
+            Map.entry("alcove_georgian/middle_detail_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_middle_detail_left.json")),
+            Map.entry("alcove_georgian/middle_detail_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_middle_detail_right.json")),
+            Map.entry("alcove_georgian/double_base_detail_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_double_base_detail_left.json")),
+            Map.entry("alcove_georgian/double_base_detail_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_double_base_detail_right.json")),
+            Map.entry("alcove_georgian/double_middle_detail_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_double_middle_detail_left.json")),
+            Map.entry("alcove_georgian/double_middle_detail_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_double_middle_detail_right.json")),
+            Map.entry("alcove_georgian/triple_base_detail_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_base_detail_left.json")),
+            Map.entry("alcove_georgian/triple_base_detail_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_base_detail_right.json")),
+            Map.entry("alcove_georgian/triple_middle_detail_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_middle_detail_left.json")),
+            Map.entry("alcove_georgian/triple_middle_detail_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_middle_detail_right.json")),
+            Map.entry("alcove_georgian/double_side_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_double_side_left.json")),
+            Map.entry("alcove_georgian/double_side_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_double_side_right.json")),
+            Map.entry("alcove_georgian/double_top_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_double_top_left.json")),
+            Map.entry("alcove_georgian/double_top_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_double_top_right.json")),
+            Map.entry("alcove_georgian/triple_side_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_side_left.json")),
+            Map.entry("alcove_georgian/triple_side_center", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_side_center.json")),
+            Map.entry("alcove_georgian/triple_side_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_side_right.json")),
+            Map.entry("alcove_georgian/triple_top_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_top_left.json")),
+            Map.entry("alcove_georgian/triple_top_center", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_top_center.json")),
+            Map.entry("alcove_georgian/triple_top_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_georgian_triple_top_right.json")),
+            Map.entry("alcove_gothic/back", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_single_back.json")),
+            Map.entry("alcove_gothic/sides", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_single_sides.json")),
+            Map.entry("alcove_gothic/base", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_single_base.json")),
+            Map.entry("alcove_gothic/top", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_single_top.json")),
+            Map.entry("alcove_gothic/icon", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_icon.json")),
+            Map.entry("alcove_gothic/double_side_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_double_side_left.json")),
+            Map.entry("alcove_gothic/double_side_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_double_side_right.json")),
+            Map.entry("alcove_gothic/double_top_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_double_top_left.json")),
+            Map.entry("alcove_gothic/double_top_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_double_top_right.json")),
+            Map.entry("alcove_gothic/triple_side_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_triple_side_left.json")),
+            Map.entry("alcove_gothic/triple_side_center", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_triple_side_center.json")),
+            Map.entry("alcove_gothic/triple_side_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_triple_side_right.json")),
+            Map.entry("alcove_gothic/triple_top_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_triple_top_left.json")),
+            Map.entry("alcove_gothic/triple_top_center", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_triple_top_center.json")),
+            Map.entry("alcove_gothic/triple_top_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_gothic_triple_top_right.json")),
+            Map.entry("alcove_modern/back", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_single_back.json")),
+            Map.entry("alcove_modern/sides", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_single_sides.json")),
+            Map.entry("alcove_modern/base", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_single_base.json")),
+            Map.entry("alcove_modern/top", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_single_top.json")),
+            Map.entry("alcove_modern/icon", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_icon.json")),
+            Map.entry("alcove_modern/double_side_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_double_side_left.json")),
+            Map.entry("alcove_modern/double_side_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_double_side_right.json")),
+            Map.entry("alcove_modern/double_top_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_double_top_left.json")),
+            Map.entry("alcove_modern/double_top_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_double_top_right.json")),
+            Map.entry("alcove_modern/triple_side_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_triple_side_left.json")),
+            Map.entry("alcove_modern/triple_side_center", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_triple_side_center.json")),
+            Map.entry("alcove_modern/triple_side_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_triple_side_right.json")),
+            Map.entry("alcove_modern/triple_top_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_triple_top_left.json")),
+            Map.entry("alcove_modern/triple_top_center", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_triple_top_center.json")),
+            Map.entry("alcove_modern/triple_top_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/alcove/alcove_modern_triple_top_right.json")),
+            Map.entry("arch_gothic/corner_small", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/gothic/arch_gothic_corner_small.json")),
+            Map.entry("arch_gothic/corner_medium", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/gothic/arch_gothic_corner_medium.json")),
+            Map.entry("arch_gothic/corner_large_upper", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/gothic/arch_gothic_corner_large_upper.json")),
+            Map.entry("arch_gothic/corner_large_lower", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/gothic/arch_gothic_corner_large_lower.json")),
+            Map.entry("arch_gothic/side_small", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/gothic/arch_gothic_side_small.json")),
+            Map.entry("arch_gothic/side_medium", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/gothic/arch_gothic_side_medium.json")),
+            Map.entry("arch_gothic/side_large", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/gothic/arch_gothic_side_large.json")),
+            Map.entry("arch_gothic/top_large", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/gothic/arch_gothic_top_large.json")),
+            Map.entry("arch_gothic/icon", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/gothic/arch_gothic_icon.json")),
+            Map.entry("arch_romanesque/corner_small", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_corner_small.json")),
+            Map.entry("arch_romanesque/corner_medium", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_corner_medium.json")),
+            Map.entry("arch_romanesque/corner_large_upper", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_corner_large_upper.json")),
+            Map.entry("arch_romanesque/corner_large_lower", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_corner_large_lower.json")),
+            Map.entry("arch_romanesque/side_small", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_side_small.json")),
+            Map.entry("arch_romanesque/side_medium", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_side_medium.json")),
+            Map.entry("arch_romanesque/side_large", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_side_large.json")),
+            Map.entry("arch_romanesque/side_large_lower", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_side_large_lower.json")),
+            Map.entry("arch_romanesque/side_medium_upper", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_side_medium_upper.json")),
+            Map.entry("arch_romanesque/side_large_upper", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_side_large_upper.json")),
+            Map.entry("arch_romanesque/side_column", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_side_column.json")),
+            Map.entry("arch_romanesque/side_column_upper", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_side_column_upper.json")),
+            Map.entry("arch_romanesque/non_column_side_small", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_small.json")),
+            Map.entry("arch_romanesque/non_column_side_small_crown", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_small_crown.json")),
+            Map.entry("arch_romanesque/non_column_side_small_base", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_small_base.json")),
+            Map.entry("arch_romanesque/non_column_side_medium", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_medium.json")),
+            Map.entry("arch_romanesque/non_column_side_medium_crown", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_medium_crown.json")),
+            Map.entry("arch_romanesque/non_column_side_medium_base", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_medium_base.json")),
+            Map.entry("arch_romanesque/non_column_side_large", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_large.json")),
+            Map.entry("arch_romanesque/non_column_side_large_base", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_large_base.json")),
+            Map.entry("arch_romanesque/non_column_side_large_lower", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_large_lower.json")),
+            Map.entry("arch_romanesque/non_column_side_large_crown", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_side_large_crown.json")),
+            Map.entry("arch_romanesque/non_column_corner_small", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_corner_small.json")),
+            Map.entry("arch_romanesque/non_column_corner_medium", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_corner_medium.json")),
+            Map.entry("arch_romanesque/non_column_corner_large_lower", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_corner_large_lower.json")),
+            Map.entry("arch_romanesque/non_column_corner_large_upper", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_non_column_corner_large_upper.json")),
+            Map.entry("arch_romanesque/plinth", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_plinth.json")),
+            Map.entry("arch_romanesque/top_large", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_top_large.json")),
+            Map.entry("arch_romanesque/icon", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/romanesque/arch_romanesque_icon.json")),
+            Map.entry("arch_georgian/base_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_base_left.json")),
+            Map.entry("arch_georgian/base_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_base_right.json")),
+            Map.entry("arch_georgian/middle_left", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_middle_left.json")),
+            Map.entry("arch_georgian/middle_right", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_middle_right.json")),
+            Map.entry("arch_georgian/width1_top_row0_column0", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width1_top_row0_column0.json")),
+            Map.entry("arch_georgian/width2_top_row0_column0", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width2_top_row0_column0.json")),
+            Map.entry("arch_georgian/width2_top_row0_column1", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width2_top_row0_column1.json")),
+            Map.entry("arch_georgian/width3_top_row0_column0", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width3_top_row0_column0.json")),
+            Map.entry("arch_georgian/width3_top_row0_column1", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width3_top_row0_column1.json")),
+            Map.entry("arch_georgian/width3_top_row0_column2", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width3_top_row0_column2.json")),
+            Map.entry("arch_georgian/width4_top_row0_column0", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_top_row0_column0.json")),
+            Map.entry("arch_georgian/width4_top_row0_column1", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_top_row0_column1.json")),
+            Map.entry("arch_georgian/width4_top_row0_column2", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_top_row0_column2.json")),
+            Map.entry("arch_georgian/width4_top_row0_column3", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_top_row0_column3.json")),
+            Map.entry("arch_georgian/width4_top_row1_column0", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_top_row1_column0.json")),
+            Map.entry("arch_georgian/width4_top_row1_column1", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_top_row1_column1.json")),
+            Map.entry("arch_georgian/width4_top_row1_column2", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_top_row1_column2.json")),
+            Map.entry("arch_georgian/width4_top_row1_column3", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_top_row1_column3.json")),
+            Map.entry("arch_georgian/width5_top_row0_column0", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row0_column0.json")),
+            Map.entry("arch_georgian/width5_top_row0_column1", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row0_column1.json")),
+            Map.entry("arch_georgian/width5_top_row0_column2", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row0_column2.json")),
+            Map.entry("arch_georgian/width5_top_row0_column3", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row0_column3.json")),
+            Map.entry("arch_georgian/width5_top_row0_column4", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row0_column4.json")),
+            Map.entry("arch_georgian/width5_top_row1_column0", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row1_column0.json")),
+            Map.entry("arch_georgian/width5_top_row1_column1", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row1_column1.json")),
+            Map.entry("arch_georgian/width5_top_row1_column2", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row1_column2.json")),
+            Map.entry("arch_georgian/width5_top_row1_column3", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row1_column3.json")),
+            Map.entry("arch_georgian/width5_top_row1_column4", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_top_row1_column4.json")),
+            Map.entry("arch_georgian/width6_top_row0_column0", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row0_column0.json")),
+            Map.entry("arch_georgian/width6_top_row0_column1", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row0_column1.json")),
+            Map.entry("arch_georgian/width6_top_row0_column2", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row0_column2.json")),
+            Map.entry("arch_georgian/width6_top_row0_column3", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row0_column3.json")),
+            Map.entry("arch_georgian/width6_top_row0_column4", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row0_column4.json")),
+            Map.entry("arch_georgian/width6_top_row0_column5", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row0_column5.json")),
+            Map.entry("arch_georgian/width6_top_row1_column0", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row1_column0.json")),
+            Map.entry("arch_georgian/width6_top_row1_column1", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row1_column1.json")),
+            Map.entry("arch_georgian/width6_top_row1_column2", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row1_column2.json")),
+            Map.entry("arch_georgian/width6_top_row1_column3", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row1_column3.json")),
+            Map.entry("arch_georgian/width6_top_row1_column4", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row1_column4.json")),
+            Map.entry("arch_georgian/width6_top_row1_column5", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_top_row1_column5.json")),
+            Map.entry("arch_georgian/width4_short_top_column0", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_short_top_column0.json")),
+            Map.entry("arch_georgian/width4_short_top_column1", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_short_top_column1.json")),
+            Map.entry("arch_georgian/width4_short_top_column2", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_short_top_column2.json")),
+            Map.entry("arch_georgian/width4_short_top_column3", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width4_short_top_column3.json")),
+            Map.entry("arch_georgian/width5_short_top_column0", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_short_top_column0.json")),
+            Map.entry("arch_georgian/width5_short_top_column1", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_short_top_column1.json")),
+            Map.entry("arch_georgian/width5_short_top_column2", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_short_top_column2.json")),
+            Map.entry("arch_georgian/width5_short_top_column3", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_short_top_column3.json")),
+            Map.entry("arch_georgian/width5_short_top_column4", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width5_short_top_column4.json")),
+            Map.entry("arch_georgian/width6_short_top_column0", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_short_top_column0.json")),
+            Map.entry("arch_georgian/width6_short_top_column1", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_short_top_column1.json")),
+            Map.entry("arch_georgian/width6_short_top_column2", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_short_top_column2.json")),
+            Map.entry("arch_georgian/width6_short_top_column3", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_short_top_column3.json")),
+            Map.entry("arch_georgian/width6_short_top_column4", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_short_top_column4.json")),
+            Map.entry("arch_georgian/width6_short_top_column5", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_width6_short_top_column5.json")),
+            Map.entry("arch_georgian/icon", Identifier.of(Erydon.MOD_ID, "authoring_models/block/arch/georgian/arch_georgian_icon.json")),
+            Map.entry("wall_georgian_slope/27_upper", Identifier.of(Erydon.MOD_ID, "authoring_models/block/wall/georgian/wall_georgian_27_upper.json")),
+            Map.entry("wall_georgian_slope/27_lower", Identifier.of(Erydon.MOD_ID, "authoring_models/block/wall/georgian/wall_georgian_27_lower.json")),
+            Map.entry("wall_georgian_slope/27_lower_onramp", Identifier.of(Erydon.MOD_ID, "authoring_models/block/wall/georgian/wall_georgian_27_lower_onramp.json")),
+            Map.entry("wall_georgian_slope/27_upper_offramp", Identifier.of(Erydon.MOD_ID, "authoring_models/block/wall/georgian/wall_georgian_27_upper_offramp.json")),
+            Map.entry("wall_georgian_slope/45", Identifier.of(Erydon.MOD_ID, "authoring_models/block/wall/georgian/wall_georgian_45.json")),
+            Map.entry("wall_georgian_slope/45_onramp", Identifier.of(Erydon.MOD_ID, "authoring_models/block/wall/georgian/wall_georgian_45_onramp.json")),
+            Map.entry("wall_georgian_slope/45_offramp", Identifier.of(Erydon.MOD_ID, "authoring_models/block/wall/georgian/wall_georgian_45_offramp.json"))
     );
     private static final float EPSILON = 0.0005F;
     static final String SHARED_GEOMETRY_MODE_PROPERTY = "erydon.shared_geometry.mode";
@@ -285,7 +285,7 @@ public final class ErydonRawModelLoadingPlugin implements PreparableModelLoading
             try (BufferedReader reader = resource.get().getReader()) {
                 long openNanos = System.nanoTime() - openStarted;
                 ErydonSharedGeometryMetrics.resourceOpened(
-                        entry.getValue(), resource.get().getResourcePackName(), openNanos, true,
+                        entry.getValue(), resource.get().getPackId(), openNanos, true,
                         isGothicColumnKey(entry.getKey()));
                 long parseStarted = System.nanoTime();
                 JsonElement root = JsonParser.parseReader(reader);
@@ -328,7 +328,7 @@ public final class ErydonRawModelLoadingPlugin implements PreparableModelLoading
                 }
                 SharedGeometry geometry = data.sharedGeometries.get(component.modelKey);
                 if (geometry != null) {
-                    return new RawUnbakedModel(
+                    return new RawUnbakedModel(context.id(),
                             model,
                             decision.materialBinding,
                             geometry,
@@ -337,7 +337,7 @@ public final class ErydonRawModelLoadingPlugin implements PreparableModelLoading
                 }
             }
 
-            return new RawUnbakedModel(
+            return new RawUnbakedModel(context.id(),
                     model,
                     new MaterialBinding(component.textureId, component.textureId),
                     null,
@@ -396,12 +396,12 @@ public final class ErydonRawModelLoadingPlugin implements PreparableModelLoading
                 case "arch_georgian" -> "block/arch/georgian/arch_georgian_" + suffix;
                 default -> throw new IllegalStateException("Unexpected raw-model family " + family);
             };
-            return new Identifier(Erydon.MOD_ID, path);
+            return Identifier.of(Erydon.MOD_ID, path);
         }
 
         private Identifier parentResourceId() {
             Identifier parent = parentModelId();
-            return new Identifier(parent.getNamespace(), "models/" + parent.getPath() + ".json");
+            return Identifier.of(parent.getNamespace(), "models/" + parent.getPath() + ".json");
         }
 
         private static RawComponent from(Identifier id) {
@@ -471,7 +471,7 @@ public final class ErydonRawModelLoadingPlugin implements PreparableModelLoading
 
         private static Identifier textureId(String textureBase, boolean aged) {
             String texturePath = "block/" + textureBase + "_block" + (aged ? "_aged" : "");
-            return new Identifier(Erydon.MOD_ID, texturePath);
+            return Identifier.of(Erydon.MOD_ID, texturePath);
         }
     }
 
@@ -481,7 +481,9 @@ public final class ErydonRawModelLoadingPlugin implements PreparableModelLoading
         private final SharedGeometry sharedGeometry;
         private final AssemblyKey assemblyKey;
 
-        private RawUnbakedModel(RawModelData data,
+        private final Identifier modelId;
+
+        private RawUnbakedModel(Identifier modelId, RawModelData data,
                                 MaterialBinding materialBinding,
                                 SharedGeometry sharedGeometry,
                                 AssemblyKey assemblyKey) {
@@ -489,6 +491,7 @@ public final class ErydonRawModelLoadingPlugin implements PreparableModelLoading
             this.materialBinding = materialBinding;
             this.sharedGeometry = sharedGeometry;
             this.assemblyKey = assemblyKey;
+            this.modelId = modelId;
         }
 
         @Override
@@ -503,8 +506,7 @@ public final class ErydonRawModelLoadingPlugin implements PreparableModelLoading
         @Override
         public BakedModel bake(Baker baker,
                                Function<SpriteIdentifier, Sprite> textureGetter,
-                               ModelBakeSettings rotationContainer,
-                               Identifier modelId) {
+                               ModelBakeSettings rotationContainer) {
             Sprite sprite = textureGetter.apply(new SpriteIdentifier(
                     PlayerScreenHandler.BLOCK_ATLAS_TEXTURE,
                     materialBinding.surfaceTextureId));
@@ -643,8 +645,8 @@ public final class ErydonRawModelLoadingPlugin implements PreparableModelLoading
             data[offset + 1] = Float.floatToRawIntBits(position.y / 16.0F);
             data[offset + 2] = Float.floatToRawIntBits(position.z / 16.0F);
             data[offset + 3] = -1;
-            data[offset + 4] = Float.floatToRawIntBits(sprite.getFrameU(u));
-            data[offset + 5] = Float.floatToRawIntBits(sprite.getFrameV(v));
+            data[offset + 4] = Float.floatToRawIntBits(sprite.getFrameU((u) / 16.0F));
+            data[offset + 5] = Float.floatToRawIntBits(sprite.getFrameV((v) / 16.0F));
         }
 
         private static Direction closestDirection(Vector3f[] vertices) {
@@ -1087,25 +1089,25 @@ public final class ErydonRawModelLoadingPlugin implements PreparableModelLoading
             String material = "shared_geometry_probe";
             Identifier id;
             if (modelKey.startsWith("column_gothic/")) {
-                id = new Identifier(Erydon.MOD_ID, "block/column/gothic/" + material
+                id = Identifier.of(Erydon.MOD_ID, "block/column/gothic/" + material
                         + "_column_gothic_" + modelKey.substring("column_gothic/".length()));
             } else if (modelKey.startsWith("alcove_georgian/")) {
-                id = new Identifier(Erydon.MOD_ID, "block/alcove/georgian/" + material
+                id = Identifier.of(Erydon.MOD_ID, "block/alcove/georgian/" + material
                         + "_alcove_georgian_" + modelKey.substring("alcove_georgian/".length()));
             } else if (modelKey.startsWith("alcove_gothic/")) {
-                id = new Identifier(Erydon.MOD_ID, "block/alcove/gothic/" + material
+                id = Identifier.of(Erydon.MOD_ID, "block/alcove/gothic/" + material
                         + "_alcove_gothic_" + modelKey.substring("alcove_gothic/".length()));
             } else if (modelKey.startsWith("alcove_modern/")) {
-                id = new Identifier(Erydon.MOD_ID, "block/alcove/modern/" + material
+                id = Identifier.of(Erydon.MOD_ID, "block/alcove/modern/" + material
                         + "_alcove_modern_" + modelKey.substring("alcove_modern/".length()));
             } else if (modelKey.startsWith("arch_gothic/")) {
-                id = new Identifier(Erydon.MOD_ID, "block/arch/gothic/" + material
+                id = Identifier.of(Erydon.MOD_ID, "block/arch/gothic/" + material
                         + "_arch_gothic_" + modelKey.substring("arch_gothic/".length()));
             } else if (modelKey.startsWith("arch_romanesque/")) {
-                id = new Identifier(Erydon.MOD_ID, "block/arch/romanesque/" + material
+                id = Identifier.of(Erydon.MOD_ID, "block/arch/romanesque/" + material
                         + "_arch_romanesque_" + modelKey.substring("arch_romanesque/".length()));
             } else if (modelKey.startsWith("arch_georgian/")) {
-                id = new Identifier(Erydon.MOD_ID, "block/arch/georgian/" + material
+                id = Identifier.of(Erydon.MOD_ID, "block/arch/georgian/" + material
                         + "_arch_georgian_" + modelKey.substring("arch_georgian/".length()));
             } else {
                 throw new IllegalArgumentException("Unexpected raw-model key " + modelKey);
@@ -1136,7 +1138,7 @@ public final class ErydonRawModelLoadingPlugin implements PreparableModelLoading
                 }
                 Identifier resourceId = entry.getValue();
                 for (Resource resource : resourceManager.getAllResources(resourceId)) {
-                    counts.merge(resource.getResourcePackName(), 1, Integer::sum);
+                    counts.merge(resource.getPackId(), 1, Integer::sum);
                 }
             }
             String selected = null;
@@ -1161,7 +1163,7 @@ public final class ErydonRawModelLoadingPlugin implements PreparableModelLoading
             // getAllResources identifies its owning mod pack. Compare the same
             // underlying provenance used by mostFrequentAuthoringPack above.
             return builtInPack != null
-                    && !builtInPack.equals(resources.get(0).getResourcePackName());
+                    && !builtInPack.equals(resources.get(0).getPackId());
         }
 
         private static JsonObject readActiveModel(ResourceManager resourceManager, Identifier resourceId) {
@@ -1188,7 +1190,7 @@ public final class ErydonRawModelLoadingPlugin implements PreparableModelLoading
             if (!path.startsWith("models/") || !path.endsWith(".json")) {
                 return null;
             }
-            return new Identifier(
+            return Identifier.of(
                     resourceId.getNamespace(),
                     path.substring("models/".length(), path.length() - ".json".length())
             );
@@ -1256,8 +1258,8 @@ public final class ErydonRawModelLoadingPlugin implements PreparableModelLoading
             }
             try {
                 return value.contains(":")
-                        ? new Identifier(value)
-                        : new Identifier(Erydon.MOD_ID, value);
+                        ? Identifier.of(value)
+                        : Identifier.of(Erydon.MOD_ID, value);
             } catch (RuntimeException exception) {
                 return null;
             }
@@ -1662,9 +1664,9 @@ public final class ErydonRawModelLoadingPlugin implements PreparableModelLoading
 
         private static Identifier parseTextureId(String value) {
             if (value.contains(":")) {
-                return new Identifier(value);
+                return Identifier.of(value);
             }
-            return new Identifier(Erydon.MOD_ID, value);
+            return Identifier.of(Erydon.MOD_ID, value);
         }
 
         private static Map<Integer, List<RawRotation>> collectGroupRotations(JsonObject model) {

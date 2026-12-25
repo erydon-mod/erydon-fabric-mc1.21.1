@@ -40,7 +40,7 @@ final class SynapheiaService {
                         && rule.method() == SynapheiaManifest.Method.REPEAT
                         && rule.resourceId().getPath().endsWith("_diaphanes_base.properties")) continue;
                 mutable.computeIfAbsent(block, ignored -> new LinkedHashSet<>()).add(rule);
-                Identifier canonical = new Identifier(block.getNamespace(),
+                Identifier canonical = Identifier.of(block.getNamespace(),
                         ErydonIdMigration.canonicalPath(block.getPath()));
                 if (!canonical.equals(block)) {
                     mutable.computeIfAbsent(canonical, ignored -> new LinkedHashSet<>()).add(rule);
@@ -104,7 +104,7 @@ final class SynapheiaService {
         rulesByBlock.forEach((block, layerRules) -> {
             String path = block.getPath();
             if (!Erydon.MOD_ID.equals(block.getNamespace()) || !ErydonSlopeModelClassifier.isVerticalLayerPath(path)) return;
-            Identifier original = new Identifier(block.getNamespace(), path.replace("_slope_vertical_layer", "_slope_vertical"));
+            Identifier original = Identifier.of(block.getNamespace(), path.replace("_slope_vertical_layer", "_slope_vertical"));
             List<SynapheiaManifest.Rule> originalRules = rulesByBlock.getOrDefault(original, List.of());
             for (SynapheiaManifest.Rule layer : layerRules) {
                 if (layer.method() != SynapheiaManifest.Method.OVERLAY_CTM

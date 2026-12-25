@@ -32,7 +32,7 @@ import java.util.function.Supplier;
 
 public final class WindowArchBakedModel implements BakedModel, FabricBakedModel {
     private static final String MODEL_PATH = "block/window/arch/";
-    public static final Identifier MIRROR_MATERIAL_MODEL = new Identifier(Erydon.MOD_ID, MODEL_PATH + "mirror_material");
+    public static final Identifier MIRROR_MATERIAL_MODEL = Identifier.of(Erydon.MOD_ID, MODEL_PATH + "mirror_material");
     private static final Object MATERIAL_LOCK = new Object();
     private static RenderMaterial solidMaterial;
     private static RenderMaterial translucentMaterial;
@@ -164,7 +164,7 @@ public final class WindowArchBakedModel implements BakedModel, FabricBakedModel 
         String resourcePath = ErydonIdMigration.legacyResourcePath(blockPath);
         boolean aged = resourcePath.endsWith("_aged");
         String basePath = aged ? resourcePath.substring(0, resourcePath.length() - "_aged".length()) : resourcePath;
-        return new Identifier(Erydon.MOD_ID, MODEL_PATH + basePath + "_" + suffix + (aged ? "_aged" : ""));
+        return Identifier.of(Erydon.MOD_ID, MODEL_PATH + basePath + "_" + suffix + (aged ? "_aged" : ""));
     }
 
     private static int rotationForFacing(Direction facing) {
@@ -303,9 +303,9 @@ public final class WindowArchBakedModel implements BakedModel, FabricBakedModel 
             float u = Float.intBitsToFloat(data[offset + 4]);
             float v = Float.intBitsToFloat(data[offset + 5]);
             data[offset + 4] = Float.floatToRawIntBits(mirror.getFrameU(
-                    16 * (u - original.getMinU()) / (original.getMaxU() - original.getMinU())));
+                    (u - original.getMinU()) / (original.getMaxU() - original.getMinU())));
             data[offset + 5] = Float.floatToRawIntBits(mirror.getFrameV(
-                    16 * (v - original.getMinV()) / (original.getMaxV() - original.getMinV())));
+                    (v - original.getMinV()) / (original.getMaxV() - original.getMinV())));
         }
         return new BakedQuad(data, -1, quad.getFace(), mirror, quad.hasShade());
     }

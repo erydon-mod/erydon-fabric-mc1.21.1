@@ -8,30 +8,30 @@ import net.minecraft.util.Identifier;
 
 /** Applies Gothic arch world projection before the final Synapheia pass. */
 public final class GothicArchCtmModelLoadingPlugin implements ModelLoadingPlugin {
-    static final Identifier REPEAT_CTM_PHASE = new Identifier(Erydon.MOD_ID, "gothic_arch_repeat_ctm");
+    static final Identifier REPEAT_CTM_PHASE = Identifier.of(Erydon.MOD_ID, "gothic_arch_repeat_ctm");
 
     @Override
     public void onInitializeModelLoader(Context pluginContext) {
         pluginContext.modifyModelAfterBake().addPhaseOrdering(ModelModifier.WRAP_LAST_PHASE, REPEAT_CTM_PHASE);
         pluginContext.modifyModelAfterBake().register(REPEAT_CTM_PHASE, (model, context) -> {
-            Identifier id = context.id();
-            if (!(id instanceof ModelIdentifier modelId)
+            ModelIdentifier modelId = context.topLevelId();
+            if (modelId == null
                     || !isWorldGothicArchModel(modelId)) {
                 return model;
             }
             if (model == null) {
                 return null;
             }
-            String ctmSet = ErydonCtmService.get(null).gothicArchCtmSetName(modelId.getPath());
+            String ctmSet = ErydonCtmService.get(null).gothicArchCtmSetName(modelId.id().getPath());
             return ctmSet == null ? model : new ArchRepeatCtmRenderer(
                     model, ctmSet, ArchRepeatCtmRenderer.Family.GOTHIC);
         });
     }
 
     static boolean isWorldGothicArchModel(ModelIdentifier id) {
-        if (!Erydon.MOD_ID.equals(id.getNamespace()) || "inventory".equals(id.getVariant())) {
+        if (!Erydon.MOD_ID.equals(id.id().getNamespace()) || "inventory".equals(id.variant())) {
             return false;
         }
-        return ErydonModelFamilyIndex.isArchGothicBlock(id.getPath());
+        return ErydonModelFamilyIndex.isArchGothicBlock(id.id().getPath());
     }
 }

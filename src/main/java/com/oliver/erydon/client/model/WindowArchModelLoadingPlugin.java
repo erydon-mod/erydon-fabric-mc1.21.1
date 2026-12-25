@@ -17,17 +17,17 @@ public final class WindowArchModelLoadingPlugin implements ModelLoadingPlugin {
         pluginContext.addModels(extraModels());
 
         pluginContext.modifyModelAfterBake().register((model, context) -> {
-            Identifier id = context.id();
-            if (!(id instanceof ModelIdentifier mid)) {
+            ModelIdentifier mid = context.topLevelId();
+            if (mid == null) {
                 return model;
             }
 
-            if (!Erydon.MOD_ID.equals(mid.getNamespace()) || !ErydonModelFamilyIndex.isWindowArchBlock(mid.getPath())) {
+            if (!Erydon.MOD_ID.equals(mid.id().getNamespace()) || !ErydonModelFamilyIndex.isWindowArchBlock(mid.id().getPath())) {
                 return model;
             }
 
             return cache.wrap(mid, model, WindowArchBakedModel::new,
-                    ErydonLoadProfiler.customWrapObserver("arch_windows", "inventory".equals(mid.getVariant())));
+                    ErydonLoadProfiler.customWrapObserver("arch_windows", "inventory".equals(mid.variant())));
         });
     }
 

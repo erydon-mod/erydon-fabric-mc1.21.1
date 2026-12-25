@@ -2,16 +2,16 @@ package com.oliver.erydon.client.pom.ordinary;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.oliver.erydon.client.pom.MetallicLookupTexture;
-import me.jellysquid.mods.sodium.client.gl.arena.GlBufferSegment;
-import me.jellysquid.mods.sodium.client.gl.util.VertexRange;
-import me.jellysquid.mods.sodium.client.model.quad.properties.ModelQuadFacing;
-import me.jellysquid.mods.sodium.client.render.chunk.RenderSection;
-import me.jellysquid.mods.sodium.client.render.chunk.compile.ChunkBuildOutput;
-import me.jellysquid.mods.sodium.client.render.chunk.data.BuiltSectionMeshParts;
-import me.jellysquid.mods.sodium.client.render.chunk.data.SectionRenderDataStorage;
-import me.jellysquid.mods.sodium.client.render.chunk.data.SectionRenderDataUnsafe;
-import me.jellysquid.mods.sodium.client.render.chunk.region.RenderRegion;
-import me.jellysquid.mods.sodium.client.render.chunk.terrain.DefaultTerrainRenderPasses;
+import net.caffeinemc.mods.sodium.client.gl.arena.GlBufferSegment;
+import net.caffeinemc.mods.sodium.client.render.chunk.compile.BuilderTaskOutput;
+import net.caffeinemc.mods.sodium.client.model.quad.properties.ModelQuadFacing;
+import net.caffeinemc.mods.sodium.client.render.chunk.RenderSection;
+import net.caffeinemc.mods.sodium.client.render.chunk.compile.ChunkBuildOutput;
+import net.caffeinemc.mods.sodium.client.render.chunk.data.BuiltSectionMeshParts;
+import net.caffeinemc.mods.sodium.client.render.chunk.data.SectionRenderDataStorage;
+import net.caffeinemc.mods.sodium.client.render.chunk.data.SectionRenderDataUnsafe;
+import net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegion;
+import net.caffeinemc.mods.sodium.client.render.chunk.terrain.DefaultTerrainRenderPasses;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.texture.NativeImageBackedTexture;
 
@@ -30,7 +30,7 @@ public final class OrdinaryTerrainCertificate {
 
     private static volatile AtlasSnapshot atlas;
     private static long atlasEpoch;
-    private static Map<VertexRange[], Prepared> preparing;
+    private static Map<int[], Prepared> preparing;
 
     private OrdinaryTerrainCertificate() {}
 
@@ -127,8 +127,8 @@ public final class OrdinaryTerrainCertificate {
         return active == null || active.table == null ? 0 : active.glId;
     }
 
-    public static UploadScope prepareUpload(RenderRegion region, Collection<ChunkBuildOutput> outputs) {
-        Map<VertexRange[], Prepared> previous = preparing;
+    public static UploadScope prepareUpload(RenderRegion region, Collection<BuilderTaskOutput> outputs) {
+        Map<int[], Prepared> previous = preparing;
         if (previous != null) {
             // A nested upload cannot adopt an outer upload's prepared ranges.
             preparing = Map.of();
@@ -136,12 +136,13 @@ public final class OrdinaryTerrainCertificate {
         }
         AtlasSnapshot snapshot = currentAtlas();
         if (snapshot == null || snapshot.table == null) return NO_UPLOAD;
-        Map<VertexRange[], Prepared> prepared = new IdentityHashMap<>();
-        for (ChunkBuildOutput output : outputs) {
+        Map<int[], Prepared> prepared = new IdentityHashMap<>();
+        for (BuilderTaskOutput job : outputs) {
+            if (!(job instanceof ChunkBuildOutput output)) continue;
             if (output.render.getRegion() != region) continue;
             BuiltSectionMeshParts mesh = output.getMesh(DefaultTerrainRenderPasses.SOLID);
             if (!(mesh instanceof MeshFormat format) || !format.erydon$isXhfp()) continue;
-            VertexRange[] ranges = mesh.getVertexRanges();
+            int[] ranges = mesh.getVertexCounts();
             if (prepared.containsKey(ranges)) {
                 prepared.put(ranges, null);
                 continue;
@@ -159,17 +160,16 @@ public final class OrdinaryTerrainCertificate {
     }
 
     private static Prepared inspect(AtlasSnapshot snapshot, RenderSection section,
-                                    BuiltSectionMeshParts mesh, VertexRange[] ranges) {
+                                    BuiltSectionMeshParts mesh, int[] ranges) {
         if (ranges == null || ranges.length != FACES) return null;
         int[] starts = new int[FACES];
         int[] counts = new int[FACES];
         int total = 0;
         for (int face = 0; face < FACES; face++) {
-            VertexRange range = ranges[face];
-            if (range == null) continue;
-            int count = range.vertexCount();
-            // Sodium uses cumulative spans. Require both representations to agree.
-            if (range.vertexStart() != total || count < 0 || (count & 3) != 0
+            // Sodium 0.6 stores cumulative face spans as counts only.
+            int count = ranges[face];
+            if (count == 0) continue;
+            if (count < 0 || (count & 3) != 0
                     || (long)total + count > Integer.MAX_VALUE / PackedMetalAtlas.STRIDE) {
                 return null;
             }
@@ -193,7 +193,7 @@ public final class OrdinaryTerrainCertificate {
 
     /** Called only after Sodium has installed the accepted native buffer segment. */
     public static Evidence adoptUpload(SectionRenderDataStorage storage, int index, GlBufferSegment segment,
-                                       VertexRange[] ranges) {
+                                       int[] ranges) {
         AtlasSnapshot active = atlas;
         if (preparing == null || active == null) return null;
         Prepared prepared = preparing.get(ranges);

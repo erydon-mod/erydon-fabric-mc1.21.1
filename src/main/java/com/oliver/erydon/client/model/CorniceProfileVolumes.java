@@ -27,10 +27,10 @@ final class CorniceProfileVolumes {
             ModelElementFace material=element.faces.values().iterator().next();
             for(Direction direction:Direction.values()) {
                 ModelElementFace face=element.faces.get(direction);
-                if(face==null)face=new ModelElementFace(null,material.tintIndex,material.textureId,
+                if(face==null)face=new ModelElementFace(null,material.tintIndex(),material.textureId(),
                         new ModelElementTexture(new float[]{0,0,16,16},0));
-                result.add(factory.bake(element.from,element.to,face,textures.apply(source.resolveSprite(face.textureId)),
-                        direction,ModelRotation.X0_Y0,element.rotation,element.shade,id));
+                result.add(factory.bake(element.from,element.to,face,textures.apply(source.resolveSprite(face.textureId())),
+                        direction,ModelRotation.X0_Y0,element.rotation,element.shade));
             }
         }
         return List.copyOf(result);

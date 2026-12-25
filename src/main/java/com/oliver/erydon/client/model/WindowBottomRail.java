@@ -157,7 +157,7 @@ public final class WindowBottomRail {
             }
             var element = new ModelElement(new Vector3f(xs[x], 0, zs[z]), new Vector3f(xs[x + 1], 1.5F, zs[z + 1]), faces, null, true);
             for (var face : element.faces.entrySet()) result.add(factory.bake(element.from, element.to, face.getValue(),
-                    stone, face.getKey(), settings, null, true, id));
+                    stone, face.getKey(), settings, null, true));
         }
         return List.copyOf(result);
     }

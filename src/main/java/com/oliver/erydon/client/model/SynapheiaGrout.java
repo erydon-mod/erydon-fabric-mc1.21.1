@@ -40,7 +40,7 @@ public enum SynapheiaGrout {
     }
 
     private Identifier spriteId(int resolution) {
-        return new Identifier("minecraft", "optifine/ctm/tiled_grout/" + resolution + "/"
+        return Identifier.of("minecraft", "optifine/ctm/tiled_grout/" + resolution + "/"
                 + name().toLowerCase(Locale.ROOT));
     }
 

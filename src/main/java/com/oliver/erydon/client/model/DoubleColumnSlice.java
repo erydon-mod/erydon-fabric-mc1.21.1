@@ -99,7 +99,7 @@ final class DoubleColumnSlice {
         }
         if (!planar(face, quad.x(0), quad.y(0), quad.z(0),
                 i -> quad.x(i), i -> quad.y(i), i -> quad.z(i))) return;
-        for (int i = 0; i < 4; i++) quad.uv(i, sprite.getFrameU(u[i]), sprite.getFrameV(v[i]));
+        for (int i = 0; i < 4; i++) quad.uv(i, sprite.getFrameU((u[i]) / 16.0F), sprite.getFrameV((v[i]) / 16.0F));
     }
 
     private static void projectUv(int[] data, Sprite sprite, Direction face) {
@@ -115,8 +115,8 @@ final class DoubleColumnSlice {
         }
         if (!planar(face, x[0], y[0], z[0], i -> x[i], i -> y[i], i -> z[i])) return;
         for (int i = 0; i < 4; i++) {
-            data[i * 8 + 4] = Float.floatToRawIntBits(sprite.getFrameU(u[i]));
-            data[i * 8 + 5] = Float.floatToRawIntBits(sprite.getFrameV(v[i]));
+            data[i * 8 + 4] = Float.floatToRawIntBits(sprite.getFrameU((u[i]) / 16.0F));
+            data[i * 8 + 5] = Float.floatToRawIntBits(sprite.getFrameV((v[i]) / 16.0F));
         }
     }
 

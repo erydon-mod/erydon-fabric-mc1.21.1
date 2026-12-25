@@ -13,15 +13,15 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.BlockView;
+import net.minecraft.world.WorldView;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(MinecraftClient.class)
 public abstract class CorniceAssemblyPickMixin {
     @WrapOperation(method = "doItemPick", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/block/Block;getPickStack(Lnet/minecraft/world/BlockView;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;)Lnet/minecraft/item/ItemStack;"))
-    private ItemStack erydon$pickOriginalPart(Block block, BlockView world, BlockPos pos, BlockState state,
+            target = "Lnet/minecraft/block/Block;getPickStack(Lnet/minecraft/world/WorldView;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;)Lnet/minecraft/item/ItemStack;"))
+    private ItemStack erydon$pickOriginalPart(Block block, WorldView world, BlockPos pos, BlockState state,
                                               Operation<ItemStack> original) {
         return PickedBlockProperties.owns(state) ? ErydonBlockPick.pick(world, pos, state, ErydonPropertyPickGesture.isCopying())
                 : original.call(block, world, pos, state);

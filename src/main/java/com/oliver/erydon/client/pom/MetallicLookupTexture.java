@@ -18,7 +18,7 @@ import java.util.List;
 
 /** Rebuilt once per block-atlas upload. ResourceManager reads also honour virtual texture aliases. */
 public final class MetallicLookupTexture {
-    public static final Identifier TEXTURE_ID = new Identifier(Erydon.MOD_ID, "metal_lookup");
+    public static final Identifier TEXTURE_ID = Identifier.of(Erydon.MOD_ID, "metal_lookup");
 
     private MetallicLookupTexture() { }
 
@@ -101,7 +101,7 @@ public final class MetallicLookupTexture {
         }
         byte[] coverage = MetallicMaterials.coverage(albedo, specular, material.pureMetalFallback());
         if (nativePair) {
-            Identifier counterpart = new Identifier(id.getNamespace(), MetallicMaterials.nativeBronzeCounterpart(id.getPath()));
+            Identifier counterpart = Identifier.of(id.getNamespace(), MetallicMaterials.nativeBronzeCounterpart(id.getPath()));
             Identifier groutId = resourceId(counterpart, "");
             try (NativeImage image = readImage(resources, groutId)) {
                 if (image == null) throw new IllegalArgumentException("Missing native bronze counterpart " + groutId);
@@ -119,7 +119,7 @@ public final class MetallicLookupTexture {
     }
 
     static Identifier resourceId(Identifier sprite, String suffix) {
-        return new Identifier(sprite.getNamespace(), "textures/" + sprite.getPath() + suffix + ".png");
+        return Identifier.of(sprite.getNamespace(), "textures/" + sprite.getPath() + suffix + ".png");
     }
 
     private static NativeImage readImage(ResourceManager resources, Identifier id) throws IOException {

@@ -17,17 +17,17 @@ public final class LayerVerticalModelLoadingPlugin implements ModelLoadingPlugin
         pluginContext.addModels(extraModels());
 
         pluginContext.modifyModelAfterBake().register((model, context) -> {
-            Identifier id = context.id();
-            if (!(id instanceof ModelIdentifier mid)) {
+            ModelIdentifier mid = context.topLevelId();
+            if (mid == null) {
                 return model;
             }
 
-            if (!Erydon.MOD_ID.equals(mid.getNamespace()) || !ErydonModelFamilyIndex.isLayerVerticalBlock(mid.getPath())) {
+            if (!Erydon.MOD_ID.equals(mid.id().getNamespace()) || !ErydonModelFamilyIndex.isLayerVerticalBlock(mid.id().getPath())) {
                 return model;
             }
 
             return cache.wrap(mid, model, LayerVerticalBakedModel::new,
-                    ErydonLoadProfiler.customWrapObserver("layer_vertical", "inventory".equals(mid.getVariant())));
+                    ErydonLoadProfiler.customWrapObserver("layer_vertical", "inventory".equals(mid.variant())));
         });
     }
 

@@ -9,7 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Carries CTM material pairs through Iris's unused block render-type short. */
+/** Carries CTM material pairs through Iris's packed entity attribute. */
 public final class InlaySubstrateTransport {
     public static final int MAX_RECORD = ErydonCuPomLookupLayout.MAX_RECORDS - 1;
     /** Upper half of the signed payload marks UV-rotated perimeter ribbons. */
@@ -79,7 +79,7 @@ public final class InlaySubstrateTransport {
         // A mesh-building/caching context must never capture this transient payload.
         context = CornicePartMaterialTransport.unwrap(context);
         return context != null && context.getClass().getName().equals(
-                "link.infra.indium.renderer.render.TerrainRenderContext");
+                "net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer");
     }
 
     public static boolean enabled() {
@@ -141,7 +141,7 @@ public final class InlaySubstrateTransport {
         return payload >= 0 && enabled() ? (short) (-2 - payload) : 0;
     }
 
-    /** Called only by the supported Iris encoder after its ordinary 40-byte vertex writes. */
+    /** Called only by the supported Iris encoder after its ordinary variable-stride vertex writes. */
     public static int currentRecord() {
         if (!enabled()) return -1;
         int record = CURRENT.get().value;
@@ -169,9 +169,20 @@ public final class InlaySubstrateTransport {
         private int value = -1;
     }
 
+    /**
+     * Iris normally stores (id+1, fluid) in one unsigned 32-bit attribute.
+     * Tagged block draws use bit 31 as a discriminator, bits 15..30 for the signed
+     * render type and 0..14 for id+1. Keep out-of-range material IDs intact.
+     */
+    public static int packEntity(int packed, short renderType) {
+        int material = packed >>> 1;
+        if (renderType == 0 || material > 0x7fff || (packed & 1) != 0) return packed;
+        return Integer.MIN_VALUE | ((renderType & 0xffff) << 15) | material;
+    }
+
     static boolean supportedVersions(String iris, String sodium, String indium) {
-        return "1.7.6+mc1.20.1".equals(iris) && "0.5.13+mc1.20.1".equals(sodium)
-                && "1.0.36+mc1.20.1".equals(indium);
+        return "1.8.8+mc1.21.1".equals(iris) && "0.6.13+mc1.21.1".equals(sodium)
+                && "".equals(indium);
     }
 
     public static boolean rendererSupported() { return RendererSupport.SUPPORTED; }
@@ -188,7 +199,10 @@ public final class InlaySubstrateTransport {
             }
         }
         private static String version(FabricLoader loader, String id) {
-            return loader.getModContainer(id).map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("");
+            // Sodium 0.6 advertises "indium" via Fabric's provides list. Only a
+            // separately installed renderer has its own matching metadata ID.
+            return loader.getModContainer(id).filter(mod -> id.equals(mod.getMetadata().getId()))
+                    .map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("");
         }
     }
 }

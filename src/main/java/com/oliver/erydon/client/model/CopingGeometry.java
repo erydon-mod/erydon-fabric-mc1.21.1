@@ -431,7 +431,7 @@ public final class CopingGeometry {
         positions(emitter,surface,offset,indices);
         for(int i=0;i<4;i++) {
             Vertex v=surface.vertices.get(indices[i]);
-            emitter.sprite(i,0,sprite.getFrameU(v.u),sprite.getFrameV(v.v)).spriteColor(i,0,-1).lightmap(i,0);
+            emitter.sprite(i,0,sprite.getFrameU((v.u) / 16.0F),sprite.getFrameV((v.v) / 16.0F)).spriteColor(i,0,-1).lightmap(i,0);
         }
         emitter.emit();
     }

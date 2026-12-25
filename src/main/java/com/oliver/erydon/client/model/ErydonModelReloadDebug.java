@@ -29,7 +29,7 @@ final class ErydonModelReloadDebug {
             return;
         }
 
-        if (INVENTORY_VARIANT.equals(id.getVariant())) {
+        if (INVENTORY_VARIANT.equals(id.variant())) {
             SLOPE_ITEM_MODELS_WRAPPED.incrementAndGet();
         } else {
             SLOPE_BLOCK_MODELS_WRAPPED.incrementAndGet();

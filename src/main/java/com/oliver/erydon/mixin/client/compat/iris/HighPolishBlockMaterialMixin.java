@@ -34,7 +34,7 @@ abstract class HighPolishBlockMaterialMixin {
         // Iris uses the owner's block-state ID for its animated block-entity draw.
         // Preserve explicit pack mappings. Never classify an unrelated entity by colour.
         if (HighPolishShaderAdapter.glauxIdFree() && HighPolishShaderAdapter.labPbrEnabled()) {
-            var owl = Registries.BLOCK.getOrEmpty(new Identifier("daedalon", "glaux"));
+            var owl = Registries.BLOCK.getOrEmpty(Identifier.of("daedalon", "glaux"));
             if (owl.isPresent() && !ids.containsValue(HighPolishShaderAdapter.GLAUX_ID)) {
                 for (var state : owl.get().getStateManager().getStates()) {
                     ids.putIfAbsent(state, HighPolishShaderAdapter.GLAUX_ID);

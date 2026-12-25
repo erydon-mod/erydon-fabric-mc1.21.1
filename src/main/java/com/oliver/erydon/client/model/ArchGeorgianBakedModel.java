@@ -44,7 +44,7 @@ public final class ArchGeorgianBakedModel implements BakedModel, FabricBakedMode
     public static List<String> modelSuffixes(String blockPath) { return GeorgianArchLayout.modelSuffixes(); }
 
     public static Identifier modelId(String blockPath, String suffix) {
-        return new Identifier(Erydon.MOD_ID, "block/arch/georgian/" + blockPath + "_" + suffix);
+        return Identifier.of(Erydon.MOD_ID, "block/arch/georgian/" + blockPath + "_" + suffix);
     }
 
     @Override public boolean isVanillaAdapter() { return false; }

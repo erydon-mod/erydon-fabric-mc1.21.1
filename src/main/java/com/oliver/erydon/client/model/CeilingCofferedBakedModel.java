@@ -159,14 +159,14 @@ public final class CeilingCofferedBakedModel implements BakedModel, FabricBakedM
     public static Identifier panelModelId(String blockPath, String finish) {
         String resourcePath = ErydonIdMigration.legacyResourcePath(blockPath);
         CofferedCeilingStyle style = CofferedCeilingStyle.fromBlockPath(resourcePath);
-        return new Identifier(Erydon.MOD_ID, MODEL_ROOT + style.path() + "/" + resourcePath + "_" + finish);
+        return Identifier.of(Erydon.MOD_ID, MODEL_ROOT + style.path() + "/" + resourcePath + "_" + finish);
     }
 
     private static Identifier stemModelId(String blockPath, String finish, boolean outer) {
         String resourcePath = ErydonIdMigration.legacyResourcePath(blockPath);
         CofferedCeilingStyle style = CofferedCeilingStyle.fromBlockPath(resourcePath);
         String genericPath = genericCeilingPath(resourcePath);
-        return new Identifier(Erydon.MOD_ID,
+        return Identifier.of(Erydon.MOD_ID,
                 MODEL_ROOT + style.path() + "/" + genericPath + "_" + finish + (outer ? "_stem_outer" : "_stem"));
     }
 
@@ -178,7 +178,7 @@ public final class CeilingCofferedBakedModel implements BakedModel, FabricBakedM
             return null;
         }
 
-        return new Identifier(Erydon.MOD_ID,
+        return Identifier.of(Erydon.MOD_ID,
                 CORNICE_ROOT + style.path() + "/" + prefix + "_cornice_" + style.path() + "_" + style.corniceSuffix(outer));
     }
 

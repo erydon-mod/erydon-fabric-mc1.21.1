@@ -10,13 +10,13 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 import java.util.function.ToIntFunction;
 
-/** Sodium 0.5.13 counts pending bytes as vertices when growing an arena (upstream PR #3139). */
+/** Sodium 0.6.13 counts pending bytes as vertices when growing an arena (upstream PR #3139). */
 @Pseudo
-@Mixin(targets = "me.jellysquid.mods.sodium.client.gl.arena.GlBufferArena", remap = false)
+@Mixin(targets = "net.caffeinemc.mods.sodium.client.gl.arena.GlBufferArena", remap = false)
 public abstract class SodiumArenaUploadMixin {
     @Shadow @Final private int stride;
 
-    @ModifyArg(method = "upload(Lme/jellysquid/mods/sodium/client/gl/device/CommandList;Ljava/util/stream/Stream;)Z",
+    @ModifyArg(method = "upload(Lnet/caffeinemc/mods/sodium/client/gl/device/CommandList;Ljava/util/stream/Stream;)Z",
             at = @At(value = "INVOKE", target = "Ljava/util/stream/Stream;mapToInt(Ljava/util/function/ToIntFunction;)Ljava/util/stream/IntStream;"),
             index = 0, require = 1, remap = false)
     private ToIntFunction<Object> erydon$countUploadVertices(ToIntFunction<Object> byteLengths) {

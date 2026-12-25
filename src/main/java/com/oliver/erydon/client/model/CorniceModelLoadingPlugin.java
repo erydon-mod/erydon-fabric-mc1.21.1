@@ -18,17 +18,17 @@ public final class CorniceModelLoadingPlugin implements ModelLoadingPlugin {
         pluginContext.addModels(extraModels());
 
         pluginContext.modifyModelAfterBake().register((model, context) -> {
-            Identifier id = context.id();
-            if (!(id instanceof ModelIdentifier mid)) {
+            ModelIdentifier mid = context.topLevelId();
+            if (mid == null) {
                 return model;
             }
 
-            if (!Erydon.MOD_ID.equals(mid.getNamespace()) || !ErydonModelFamilyIndex.isCorniceBlock(mid.getPath())) {
+            if (!Erydon.MOD_ID.equals(mid.id().getNamespace()) || !ErydonModelFamilyIndex.isCorniceBlock(mid.id().getPath())) {
                 return model;
             }
 
             return cache.wrap(mid, model, wrapped -> new CorniceBakedModel(wrapped, fittedQuads),
-                    ErydonLoadProfiler.customWrapObserver("cornices", "inventory".equals(mid.getVariant())));
+                    ErydonLoadProfiler.customWrapObserver("cornices", "inventory".equals(mid.variant())));
         });
     }
 

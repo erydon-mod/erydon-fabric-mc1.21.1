@@ -1,6 +1,8 @@
 package com.oliver.erydon.client.pom.ordinary;
 
-import net.irisshaders.iris.pipeline.SodiumTerrainPipeline;
+import java.util.Map;
+import net.irisshaders.iris.pipeline.transform.PatchShaderType;
+import net.irisshaders.iris.shaderpack.programs.ProgramSource;
 import org.lwjgl.opengl.GL20C;
 
 import java.nio.charset.StandardCharsets;
@@ -29,17 +31,14 @@ public final class OrdinaryTerrainShaders {
 
     public record Candidate(String vertex, String original, String alternative) {}
 
-    public static Candidate prepare(SodiumTerrainPipeline pipeline) {
-        if (pipeline == null || !TerrainRouteProfile.enabled()) return null;
-        var bufferOverrides = pipeline.getTerrainSolidBufferOverrides();
-        if (pipeline.getTerrainSolidFramebuffer() == null || pipeline.getTerrainSolidBlendOverride() != null
-                || bufferOverrides != null && !bufferOverrides.isEmpty()
-                || pipeline.getTerrainSolidGeometryShaderSource().isPresent()
-                || pipeline.getTerrainSolidTessControlShaderSource().isPresent()
-                || pipeline.getTerrainSolidTessEvalShaderSource().isPresent()) return null;
-        String vertex = pipeline.getTerrainSolidVertexShaderSource().orElse("");
-        String fragment = pipeline.getTerrainSolidFragmentShaderSource().orElse("");
-        return select(vertex, fragment);
+    public static Candidate prepare(ProgramSource source, Map<PatchShaderType, String> transformed) {
+        if (!TerrainRouteProfile.enabled()
+                || source.getDirectives().getBlendModeOverride().isPresent()
+                || !source.getDirectives().getBufferBlendOverrides().isEmpty()
+                || source.getGeometrySource().isPresent()
+                || source.getTessControlSource().isPresent()
+                || source.getTessEvalSource().isPresent()) return null;
+        return select(transformed.get(PatchShaderType.VERTEX), transformed.get(PatchShaderType.FRAGMENT));
     }
 
     static Candidate select(String vertex, String fragment) {

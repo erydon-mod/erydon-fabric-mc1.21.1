@@ -104,7 +104,7 @@ public final class ColumnBakedModel implements BakedModel, FabricBakedModel {
         boolean aged = ErydonIdNaming.isAged(resourcePath);
         String basePath = ErydonIdNaming.withoutAged(resourcePath);
         String stylePath = stylePath(basePath);
-        return new Identifier(Erydon.MOD_ID,
+        return Identifier.of(Erydon.MOD_ID,
                 MODEL_ROOT + stylePath + "/" + basePath + "_" + suffix + (aged ? "_aged" : ""));
     }
 

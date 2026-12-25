@@ -222,7 +222,7 @@ public final class ErydonSharedGeometryBenchmarkHarness {
             }
             if (!itemPrepared) {
                 Block gothicColumn = Registries.BLOCK.get(
-                        new Identifier(Erydon.MOD_ID, "aganite_column_gothic"));
+                        Identifier.of(Erydon.MOD_ID, "aganite_column_gothic"));
                 if (gothicColumn == Blocks.AIR) {
                     throw new IllegalStateException("Missing ERYDON Aganite Gothic-column item.");
                 }
@@ -471,7 +471,7 @@ public final class ErydonSharedGeometryBenchmarkHarness {
                 int flags = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
                 int floorY = BENCHMARK_FLOOR_Y;
                 sceneFloorY = floorY;
-                Block floor = Registries.BLOCK.get(new Identifier(Erydon.MOD_ID, "aganite_block"));
+                Block floor = Registries.BLOCK.get(Identifier.of(Erydon.MOD_ID, "aganite_block"));
                 if (floor == Blocks.AIR) {
                     throw new IllegalStateException("Missing ERYDON aganite benchmark floor block.");
                 }
@@ -560,7 +560,7 @@ public final class ErydonSharedGeometryBenchmarkHarness {
 
                 List<Block> batchSamples = new ArrayList<>();
                 for (String blockId : BATCH_SAMPLE_BLOCK_IDS) {
-                    Block block = Registries.BLOCK.get(new Identifier(Erydon.MOD_ID, blockId));
+                    Block block = Registries.BLOCK.get(Identifier.of(Erydon.MOD_ID, blockId));
                     if (block == Blocks.AIR) {
                         throw new IllegalStateException("Missing ERYDON batch benchmark block " + blockId + ".");
                     }

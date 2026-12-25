@@ -174,10 +174,10 @@ public final class CorniceBakedModel implements BakedModel, FabricBakedModel {
         String basePath = ErydonIdNaming.withoutAged(resourcePath);
         Style style = styleForBlockPath(basePath);
         if (style == null) {
-            return new Identifier(Erydon.MOD_ID, MODEL_ROOT + basePath + "_" + suffix + (aged ? "_aged" : ""));
+            return Identifier.of(Erydon.MOD_ID, MODEL_ROOT + basePath + "_" + suffix + (aged ? "_aged" : ""));
         }
 
-        return new Identifier(Erydon.MOD_ID,
+        return Identifier.of(Erydon.MOD_ID,
                 MODEL_ROOT + style.path + "/" + basePath + "_" + suffix + (aged ? "_aged" : ""));
     }
 
