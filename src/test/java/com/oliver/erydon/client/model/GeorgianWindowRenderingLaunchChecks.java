@@ -22,6 +22,7 @@ import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
 import net.minecraft.client.texture.SpriteDimensions;
+import net.minecraft.client.util.ModelIdentifier;
 import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -884,10 +885,19 @@ public final class GeorgianWindowRenderingLaunchChecks {
     private static void require(boolean value, String message) { if (!value) throw new AssertionError(message); }
     private static final class Lookup extends HashMap<Identifier, BakedModel> {
         final List<Identifier> lookups = new ArrayList<>();
-        private void record(Object key) {
-            if (!key.equals(WindowArchBakedModel.MIRROR_MATERIAL_MODEL)) lookups.add((Identifier) key);
+        private Identifier record(Object key) {
+            // Fabric looks up resource models through the manager's ModelIdentifier map.
+            Identifier id;
+            if (key instanceof ModelIdentifier model) {
+                require(model.variant().equals("fabric_resource"), "Unexpected window model variant " + model);
+                id = model.id();
+            } else {
+                id = (Identifier) key;
+            }
+            if (!id.equals(WindowArchBakedModel.MIRROR_MATERIAL_MODEL)) lookups.add(id);
+            return id;
         }
-        @Override public BakedModel get(Object key) { record(key); return super.get(key); }
-        @Override public BakedModel getOrDefault(Object key, BakedModel fallback) { record(key); return super.getOrDefault(key, fallback); }
+        @Override public BakedModel get(Object key) { return super.get(record(key)); }
+        @Override public BakedModel getOrDefault(Object key, BakedModel fallback) { return super.getOrDefault(record(key), fallback); }
     }
 }
