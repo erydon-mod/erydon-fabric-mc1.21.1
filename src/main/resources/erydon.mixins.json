@@ -80,6 +80,7 @@
     "client.compat.iris.HighPolishShaderPackMixin",
     "client.compat.iris.ProgramSetMixin",
     "client.compat.iris.ShaderPropertiesMixin",
+    "client.compat.sodium.PendingRebuildMixin",
     "client.compat.sodium.SodiumArenaUploadMixin",
     "client.compat.sodium.SodiumChunkBufferAllocationMixin",
     "client.compat.rei.ReiFullBlockArgumentMixin",

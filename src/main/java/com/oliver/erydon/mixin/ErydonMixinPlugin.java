@@ -34,6 +34,11 @@ public final class ErydonMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.equals("com.oliver.erydon.mixin.client.compat.sodium.SodiumChunkBufferAllocationMixin")) {
             return !Boolean.getBoolean(SodiumChunkBufferDiagnostics.DISABLE_PROPERTY) && SodiumChunkBufferHooks.SUPPORTED;
         }
+        if (mixinClassName.equals("com.oliver.erydon.mixin.client.compat.sodium.PendingRebuildMixin")) {
+            return FabricLoader.getInstance().getModContainer("sodium")
+                    .map(mod -> mod.getMetadata().getVersion().getFriendlyString().equals("0.6.13+mc1.21.1"))
+                    .orElse(false);
+        }
         if (mixinClassName.contains(".compat.sodium.")) {
             return !Boolean.getBoolean(SodiumArenaUploadCompat.DISABLE_PROPERTY) && SodiumArenaHooks.SUPPORTED;
         }
