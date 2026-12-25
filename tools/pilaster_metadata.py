@@ -321,7 +321,7 @@ class CircularPilasterCtmTest {
                 }
             }
             Files.writeString(pack.resolve("pack.mcmeta"),
-                    "{\\"pack\\":{\\"pack_format\\":15,\\"description\\":\\"Collection rule fixture\\"}}");
+                    "{\\"pack\\":{\\"pack_format\\": 34,\\"description\\":\\"Collection rule fixture\\"}}");
             check(pack);
         }
     }
