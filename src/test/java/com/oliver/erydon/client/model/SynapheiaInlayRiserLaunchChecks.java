@@ -16,7 +16,7 @@ import net.minecraft.block.StairsBlock;
 import net.minecraft.block.enums.BlockHalf;
 import net.minecraft.block.enums.StairShape;
 import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -80,11 +80,11 @@ final class SynapheiaInlayRiserLaunchChecks {
             List<Sprite> stock = new ArrayList<>(), overlaySprites = new ArrayList<>();
             Map<Identifier, Integer> stockRecords = new LinkedHashMap<>();
             for (int i = 0; i < 36; i++) {
-                Identifier id = new Identifier("minecraft", "riser_probe_stock/" + i);
+                Identifier id = Identifier.of("minecraft", "riser_probe_stock/" + i);
                 SpriteContents content = content(id); contents.add(content);
                 stock.add(new ProbeSprite(content, i)); stockRecords.put(id, i);
             }
-            SpriteContents overlayContents = content(new Identifier("erydon", "riser_probe_overlay"));
+            SpriteContents overlayContents = content(Identifier.of("erydon", "riser_probe_overlay"));
             contents.add(overlayContents);
             for (int i = 0; i < 47; i++) overlaySprites.add(new ProbeSprite(overlayContents, 64 + i));
             records.set(null, Map.copyOf(stockRecords));
@@ -375,7 +375,7 @@ final class SynapheiaInlayRiserLaunchChecks {
         return result;
     }
     private static Block fixture(String motif, String metal, String form) {
-        Identifier id = new Identifier("erydon", "glacium_" + motif + "_" + metal + "_" + form);
+        Identifier id = Identifier.of("erydon", "glacium_" + motif + "_" + metal + "_" + form);
         Block block = Registries.BLOCK.get(id);
         if (block == Blocks.AIR) {
             var settings = Block.Settings.copy(Blocks.STONE);
@@ -393,23 +393,23 @@ final class SynapheiaInlayRiserLaunchChecks {
         return block;
     }
     private static SynapheiaManifest.Rule repeat(Identifier id, List<Sprite> stock) {
-        return new SynapheiaManifest.Rule(new Identifier("erydon", "riser_repeat_probe"), "fixture",
+        return new SynapheiaManifest.Rule(Identifier.of("erydon", "riser_repeat_probe"), "fixture",
                 SynapheiaManifest.Method.REPEAT, stock.stream().map(s -> s.getContents().getId()).toList(),
                 Set.of(Direction.values()), Set.of(id), Set.of(), SynapheiaManifest.OverlayShape.UNIT_FACE,
                 SynapheiaManifest.OverlayConnection.BLOCK, true, 10);
     }
     private static SynapheiaManifest.Rule overlay(Identifier id, String motif, String metal) {
         String family = motif.equals("rosette") ? "rose" : motif;
-        return new SynapheiaManifest.Rule(new Identifier("erydon", "riser_overlay_probe"), "fixture",
-                SynapheiaManifest.Method.OVERLAY_CTM, IntStream.range(0, 47).mapToObj(i -> new Identifier("minecraft",
+        return new SynapheiaManifest.Rule(Identifier.of("erydon", "riser_overlay_probe"), "fixture",
+                SynapheiaManifest.Method.OVERLAY_CTM, IntStream.range(0, 47).mapToObj(i -> Identifier.of("minecraft",
                 "optifine/ctm/overlay/" + family + "/" + metal + "/" + i)).toList(), Set.of(Direction.values()),
                 Set.of(id), Set.of(), SynapheiaManifest.OverlayShape.SOURCE, SynapheiaManifest.OverlayConnection.RULE, true, 20);
     }
     private static SpriteContents content(Identifier id) {
-        return new SpriteContents(id, new SpriteDimensions(16, 16), new NativeImage(16, 16, false), AnimationResourceMetadata.EMPTY);
+        return new SpriteContents(id, new SpriteDimensions(16, 16), new NativeImage(16, 16, false), ResourceMetadata.NONE);
     }
     private static final class ProbeSprite extends Sprite {
-        private ProbeSprite(SpriteContents contents, int slot) { super(new Identifier("erydon", "riser_probe_atlas"), contents, 2048, 16, slot * 16, 0); }
+        private ProbeSprite(SpriteContents contents, int slot) { super(Identifier.of("erydon", "riser_probe_atlas"), contents, 2048, 16, slot * 16, 0); }
     }
     private static final class Reflection {
         final Constructor<?> capture, source;

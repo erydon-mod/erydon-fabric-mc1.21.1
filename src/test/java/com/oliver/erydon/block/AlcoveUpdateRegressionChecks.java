@@ -169,7 +169,7 @@ public final class AlcoveUpdateRegressionChecks {
         MemoryWorld world = DoubleColumnRepairLaunchProbe.allocate(MemoryWorld.class);
         world.states = new HashMap<>();
         world.pending = new ArrayDeque<>();
-        world.persistentStates = new PersistentStateManager(new File("alcove-memory-only-never-saved"), null);
+        world.persistentStates = new PersistentStateManager(new File("alcove-memory-only-never-saved"), null, net.minecraft.registry.DynamicRegistryManager.EMPTY);
         // Seed the actual key so getOrCreate never attempts a file read. No save method is called.
         world.persistentStates.set("erydon_cluster_manual_locks", new ClusterManualLockState());
         return world;

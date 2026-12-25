@@ -6,5 +6,5 @@
   "environment": "client",
   "license": "MIT",
   "mixins": ["erydon-perf-dev.mixins.json"],
-  "depends": {"fabricloader": ">=0.16.10", "minecraft": "1.20.1", "java": ">=17", "erydon": "*"}
+  "depends": {"fabricloader": ">=0.19.3", "minecraft": "1.21.1", "java": ">=21", "erydon": "*"}
 }

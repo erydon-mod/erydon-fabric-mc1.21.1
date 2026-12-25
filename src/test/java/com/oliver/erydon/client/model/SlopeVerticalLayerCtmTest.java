@@ -49,6 +49,6 @@ final class SlopeVerticalLayerCtmTest {
     }
 
     private static Identifier id(String path) {
-        return new Identifier("erydon", path);
+        return Identifier.of("erydon", path);
     }
 }

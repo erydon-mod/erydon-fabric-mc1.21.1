@@ -49,7 +49,7 @@ final class ArchitecturalInteractionChecks {
                 RaycastContext.ShapeType.OUTLINE, RaycastContext.FluidHandling.NONE, marker));
         require(sillHit.getType() == HitResult.Type.BLOCK && sillHit.getSide() == Direction.UP
                 && sillHit.getBlockPos().equals(ORIGIN), "Arch window sill missed its projecting top face");
-        var column = Registries.BLOCK.get(new Identifier("erydon", "control_probe_column_square")).getDefaultState()
+        var column = Registries.BLOCK.get(Identifier.of("erydon", "control_probe_column_square")).getDefaultState()
                 .with(ColumnBlock.PART, ColumnBlock.ColumnPart.PLINTH);
         Vec3d above = new Vec3d(-.08, 1.5, .51), below = new Vec3d(-.08, -.5, .51);
         for (var orientation : ColumnBlock.Orientation.values()) {
@@ -92,7 +92,7 @@ final class ArchitecturalInteractionChecks {
                     "Georgian hearth stub lost the opposite end of its authored shelf");
         }
         for (String style : new String[]{"byzantine", "gothic_ornate"}) {
-            var surround = Registry.register(Registries.BLOCK, new Identifier("erydon", "probe_surround_" + style),
+            var surround = Registry.register(Registries.BLOCK, Identifier.of("erydon", "probe_surround_" + style),
                     new HandedSurroundBlock(Block.Settings.copy(Blocks.STONE)));
             for (Direction facing : Direction.Type.HORIZONTAL) {
                 double x = style.equals("byzantine") ? 2.1/16 : 1.1/16, z = 1.1/16;
@@ -159,7 +159,7 @@ final class ArchitecturalInteractionChecks {
     }
 
     private static boolean contains(BlockState state, double x, double y, double z) {
-        var shape = state.getBlock().getCollisionShape(state, EmptyBlockView.INSTANCE, ORIGIN, ShapeContext.absent());
+        var shape = state.getCollisionShape(EmptyBlockView.INSTANCE, ORIGIN, ShapeContext.absent());
         return shape.getBoundingBoxes().stream().anyMatch(box -> box.contains(x, y, z));
     }
 

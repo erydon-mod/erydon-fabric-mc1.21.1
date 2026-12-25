@@ -34,7 +34,7 @@ class DiaphanesCtmCoverageTest {
                     }
                     String targets = props.getProperty("matchBlocks");
                     if (legacy && suffix.equals("base")) targets += " erydon:" + family + "_light_modern";
-                    rules.add(SynapheiaManifest.parseRule(new Identifier("minecraft", file), "fixture", props,
+                    rules.add(SynapheiaManifest.parseRule(Identifier.of("minecraft", file), "fixture", props,
                             SynapheiaManifest.parseBlocks(targets)));
                 }
             }
@@ -42,11 +42,11 @@ class DiaphanesCtmCoverageTest {
                     rules, "fixture", 0, rules.size(), 0, 0));
             for (String stone : STONES) {
                 String family = stone + "_diaphanes";
-                var sprite = new Identifier("erydon", "block/" + family + "_block");
-                var cube = snapshot.planFor(new Identifier("erydon", family + "_block"));
+                var sprite = Identifier.of("erydon", "block/" + family + "_block");
+                var cube = snapshot.planFor(Identifier.of("erydon", family + "_block"));
                 for (String form : List.of("", "_block", "_layer", "_layer_vertical", "_slab",
                         "_light_modern", "_light_wall", "_light_pendant")) {
-                    var id = new Identifier("erydon", family + form);
+                    var id = Identifier.of("erydon", family + form);
                     var plan = snapshot.planFor(id);
                     assertNotNull(plan, id::toString);
                     for (Direction face : Direction.values()) {
@@ -58,7 +58,7 @@ class DiaphanesCtmCoverageTest {
                         assertNull(plan.repeatRule(face, pattern.tiles().get(0)));
                         if (form.startsWith("_light_")) {
                             for (String fitting : List.of("cover_bronze_gloss", "cover_silver_gloss", "glazing_silver")) {
-                                assertNull(plan.repeatRule(face, new Identifier("erydon", "block/" + fitting)), id::toString);
+                                assertNull(plan.repeatRule(face, Identifier.of("erydon", "block/" + fitting)), id::toString);
                             }
                         }
                     }

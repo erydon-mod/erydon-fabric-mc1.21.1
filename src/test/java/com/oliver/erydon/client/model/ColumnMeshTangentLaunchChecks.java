@@ -3,14 +3,14 @@ package com.oliver.erydon.client.model;
 import com.google.gson.JsonParser;
 import com.oliver.erydon.client.pom.ColumnMeshNormalFormat;
 import com.oliver.erydon.client.pom.ColumnMeshNormalTransport;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import me.jellysquid.mods.sodium.client.model.quad.properties.ModelQuadOrientation;
-import me.jellysquid.mods.sodium.client.render.chunk.terrain.material.Material;
-import me.jellysquid.mods.sodium.client.render.chunk.terrain.material.parameters.AlphaCutoffParameter;
-import me.jellysquid.mods.sodium.client.render.chunk.vertex.format.ChunkVertexEncoder;
+import com.oliver.erydon.client.pom.IrisTerrainFixture;
+import net.caffeinemc.mods.sodium.client.model.quad.properties.ModelQuadOrientation;
+import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.Material;
+import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.parameters.AlphaCutoffParameter;
+import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkVertexEncoder;
 import net.fabricmc.fabric.impl.client.indigo.renderer.IndigoRenderer;
-import net.irisshaders.iris.compat.sodium.impl.block_context.BlockContextHolder;
-import net.irisshaders.iris.compat.sodium.impl.vertex_format.terrain_xhfp.XHFPTerrainVertex;
+import net.irisshaders.iris.vertices.sodium.terrain.BlockContextHolder;
+import net.irisshaders.iris.vertices.sodium.terrain.XHFPTerrainVertex;
 import net.irisshaders.iris.vertices.NormI8;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -28,11 +28,11 @@ public final class ColumnMeshTangentLaunchChecks {
 
     public static void run() throws Exception {
         require(ColumnMeshNormalFormat.supported()&&ColumnMeshNormalFormat.supportsTangents(),"Actual Iris normal/tangent fixture needs the pinned native layout");
-        XHFPTerrainVertex encoder=new XHFPTerrainVertex();
-        BlockContextHolder holder=new BlockContextHolder(new Object2IntOpenHashMap<BlockState>());
+        XHFPTerrainVertex encoder=new XHFPTerrainVertex(20, 24, 28, 32, 36);
+        BlockContextHolder holder=new BlockContextHolder();
         encoder.iris$setContextHolder(holder);
         Material material=new Material(null,AlphaCutoffParameter.ZERO,true);
-        long memory=MemoryUtil.nmemAlloc(160);
+        long memory=MemoryUtil.nmemAlloc(144);
         long[] totals={0,0,0,0,0,0,0,0};double[] worst={0,0,0,0};
         try {
             for(String suffix:DoubleColumnMeshBaker.SUFFIXES) {
@@ -47,7 +47,7 @@ public final class ColumnMeshTangentLaunchChecks {
                     for(int y=0;y<(shaft?3:2);y++)for(int x=0;x<2;x++)for(int z=0;z<2;z++) {
                         BlockPos owner=new BlockPos(offset+x,offset+y,offset+z);
                         template.cell(IndigoRenderer.INSTANCE,shaft,shaft?0:y,x,z).mesh().forEach(quad->{
-                            var plane=SynapheiaRepeatBakedModel.repeatProjectionFace(new net.minecraft.util.Identifier("erydon","aganite_column_circular_double"),
+                            var plane=SynapheiaRepeatBakedModel.repeatProjectionFace(net.minecraft.util.Identifier.of("erydon","aganite_column_circular_double"),
                                     quad.lightFace(),quad.nominalFace(),quad.tag());
                             var repeat=atlas==16384?SynapheiaCellGeometry.singleCell(plane,quad):null;
                             require(atlas!=16384||repeat!=null,"Actual cell mesh no longer fits the Synapheia single-cell path");
@@ -61,22 +61,23 @@ public final class ColumnMeshTangentLaunchChecks {
                                     vertex.u=.75F+u*64F/atlas;vertex.v=.5F+v*64F/atlas;
                                     vertex.color=-1;vertex.light=0x00F00000;
                                 }
-                                holder.localPosX=owner.getX()&15;holder.localPosY=owner.getY()&15;holder.localPosZ=owner.getZ()&15;
+                                holder.setBlockData(0,(byte)0,(byte)0,owner.getX()&15,owner.getY()&15,owner.getZ()&15);
                                 require(!ColumnMeshNormalTransport.hasScope(),"A previous encoded frame leaked its scope");
-                                require(encoder.write(memory,material,vertices,0)==memory+160,"Raw tangent negative control changed stride");
-                                int[] rawTangents=new int[4];for(int i=0;i<4;i++)rawTangents[i]=MemoryUtil.memGetInt(memory+i*40L+24);
-                                byte[] originalBytes=new byte[160];MemoryUtil.memByteBuffer(memory,160).get(originalBytes);
+                                require(encoder.write(memory,material.bits(),vertices,0)==memory+144,"Raw tangent negative control changed stride");
+                                int[] rawTangents=new int[4];for(int i=0;i<4;i++)rawTangents[i]=IrisTerrainFixture.decode(MemoryUtil.memGetInt(memory+i*36L+24),true);
+                                byte[] originalBytes=new byte[144];MemoryUtil.memByteBuffer(memory,144).get(originalBytes);
                                 int previous=ColumnMeshNormalTransport.push(quad,vertices,order.getVertexIndex(0),order.getVertexIndex(1),order.getVertexIndex(2),order.getVertexIndex(3));
                                 try {
-                                    require(encoder.write(memory,material,vertices,0)==memory+160,"Actual Iris vertex stride changed");
-                                    for(int offsetByte=0;offsetByte<160;offsetByte++) {
-                                        int field=offsetByte%40;if(field>=24&&field<32)continue;
+                                    require(encoder.write(memory,material.bits(),vertices,0)==memory+144,"Actual Iris vertex stride changed");
+                                    for(int offsetByte=0;offsetByte<144;offsetByte++) {
+                                        int field=offsetByte%36;if(field>=24&&field<28)continue;
                                         require(MemoryUtil.memGetByte(memory+offsetByte)==originalBytes[offsetByte],"Projection frame changed a non-frame Iris payload byte");
                                     }
                                     for(int i=0;i<4;i++) {
                                         int source=order.getVertexIndex(i);
-                                        int normal=MemoryUtil.memGetInt(memory+i*40L+28),tangent=MemoryUtil.memGetInt(memory+i*40L+24);
-                                        require(normal==NormI8.pack(quad.normalX(source),quad.normalY(source),quad.normalZ(source),0),"Actual mesh lost its shared shader normal");
+                                        int encoded = MemoryUtil.memGetInt(memory+i*36L+24);
+                                        int normal = IrisTerrainFixture.decode(encoded,false), tangent = IrisTerrainFixture.decode(encoded,true);
+                                        require((encoded & 65535)==IrisTerrainFixture.normal(quad.normalX(source),quad.normalY(source),quad.normalZ(source)),"Actual mesh lost its shared shader normal");
                                         double normalLength=length(normal),tangentLength=length(tangent);
                                         totals[0]++;
                                         if(tangentLength<.5){totals[1]++;continue;}
@@ -117,8 +118,10 @@ public final class ColumnMeshTangentLaunchChecks {
                 +" actualIrisEncoder=true orders=NORMAL/FLIP atlas=256-native/16384-Synapheia chunkOffsets=0/15");
         require(totals[0]==297504&&totals[2]>100,"Actual mesh tangent controls did not exercise the full frozen mesh matrix");
         require(totals[1]==0&&totals[3]==0,"Actual projected column tangents contain zero vectors or shared-frame flips");
-        require(worst[0]<=Math.sqrt(3)/(127-Math.sqrt(3))+1.e-6,"Encoded tangent/normal is not orthogonal within signed-byte quantization");
-        require(totals[4]>0&&totals[6]>0&&worst[2]>.05,"Original per-triangle tangent negative controls stopped exposing the defect");
+        // Each folded octahedral axis has 7 bits, the tangent Y has six after handedness.
+        // The decoded frame is normalized a second time and then requantized for this test.
+        require(worst[0] <= .15, "Decoded tangent and normal differ beyond octahedral quantization");
+        require(totals[6]>0&&worst[2]>.05,"Original per-triangle tangent negative controls stopped exposing the defect");
     }
 
     private static double length(int packed){return Math.sqrt(dot(packed,packed));}

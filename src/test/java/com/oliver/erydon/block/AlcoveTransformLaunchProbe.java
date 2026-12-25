@@ -157,7 +157,7 @@ public final class AlcoveTransformLaunchProbe implements PreLaunchEntrypoint {
     }
 
     private static Box bounds(BlockState state) {
-        return state.getBlock().getCollisionShape(state, EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent()).getBoundingBox();
+        return state.getCollisionShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent()).getBoundingBox();
     }
 
     private static Box transformBounds(Box bounds, BlockMirror mirror, BlockRotation rotation, boolean rotateFirst) {

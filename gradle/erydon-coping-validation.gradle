@@ -36,7 +36,7 @@ tasks.register('verifyCopingPlacement', JavaExec) {
         systemProperty 'fabric.gameJarPath', gameJar.absolutePath
         if (System.getProperty('os.name').toLowerCase(java.util.Locale.ROOT).contains('windows')) {
             // A manifest-only classpath also gives Knot an incomplete parent
-            // classpath and can load Fabric interfaces twice. Java 17 argument
+            // classpath and can load Fabric interfaces twice. Java 21 argument
             // files keep the real classpath visible without the command limit.
             def argumentFile = new File(root, 'launch-classpath.args')
             argumentFile.setText('-classpath\n"' + classpath.asPath.replace('\\', '\\\\').replace('"', '\\"') + '"\n', 'UTF-8')

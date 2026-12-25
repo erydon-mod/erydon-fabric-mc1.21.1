@@ -1,5 +1,7 @@
 package com.oliver.erydon.client.pom;
 
+import static com.oliver.erydon.client.TestResourcePacks.info;
+
 import net.minecraft.resource.DirectoryResourcePack;
 import net.minecraft.resource.LifecycledResourceManagerImpl;
 import net.minecraft.resource.ResourcePack;
@@ -94,8 +96,8 @@ class ErydonCuPomFamilyDiscoveryTest {
 
     private static void verifyTiledStockBanks(Path pack) throws IOException {
         var packs = new ArrayList<ResourcePack>();
-        packs.add(new DirectoryResourcePack("erydon-native", Path.of("src/main/resources"), true));
-        if (pack != null) packs.add(new ZipResourcePack(pack.getFileName().toString(), pack.toFile(), false));
+        packs.add(new DirectoryResourcePack(info("erydon-native"), Path.of("src/main/resources")));
+        if (pack != null) packs.add(new ZipResourcePack.ZipBackedFactory(pack).open(info(pack.getFileName().toString())));
         try (var resources = new LifecycledResourceManagerImpl(ResourceType.CLIENT_RESOURCES, packs)) {
             Set<Identifier> expected = new HashSet<>();
             for (var rule : resources.findResources("optifine/ctm",
@@ -121,7 +123,7 @@ class ErydonCuPomFamilyDiscoveryTest {
     }
 
     private static Identifier id(String path) {
-        return new Identifier("minecraft", path);
+        return Identifier.of("minecraft", path);
     }
 
     private static byte[] bytes(String value) {

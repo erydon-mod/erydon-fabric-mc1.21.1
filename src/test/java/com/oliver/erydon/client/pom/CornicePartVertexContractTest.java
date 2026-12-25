@@ -49,8 +49,8 @@ class CornicePartVertexContractTest {
                         return loaded;
                     }
                     if (name.startsWith("net.minecraft.") || name.startsWith("net.fabricmc.")
-                            || name.startsWith("net.irisshaders.") || name.startsWith("link.infra.indium.")
-                            || name.startsWith("me.jellysquid.") || name.startsWith("it.unimi.dsi.fastutil.")) {
+                            || name.startsWith("net.irisshaders.")
+                            || name.startsWith("net.caffeinemc.mods.sodium.") || name.startsWith("it.unimi.dsi.fastutil.")) {
                         throw new ClassNotFoundException("Startup guard attempted to load " + name);
                     }
                     return super.loadClass(name, resolve);
@@ -69,8 +69,8 @@ class CornicePartVertexContractTest {
         int changed = 0;
         for (var method : encoder.methods) if (method.name.equals("write")) {
             for (var instruction : method.instructions) {
-                if (instruction instanceof LdcInsnNode value && Long.valueOf(39).equals(value.cst)) {
-                    value.cst = 38L;
+                if (instruction instanceof LdcInsnNode value && Long.valueOf(3).equals(value.cst)) {
+                    value.cst = 2L;
                     changed++;
                 }
             }

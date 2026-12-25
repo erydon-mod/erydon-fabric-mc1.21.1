@@ -162,7 +162,7 @@ public final class DynamicLightingLaunchChecks {
 
     private static Block.Settings settings() { return Block.Settings.copy(Blocks.STONE).nonOpaque(); }
     private static <T extends Block> T register(String id, T block) {
-        return Registry.register(Registries.BLOCK, new Identifier("erydon_lighting_probe", id), block);
+        return Registry.register(Registries.BLOCK, Identifier.of("erydon_lighting_probe", id), block);
     }
     private static List<BlockState> states(Block block) { return List.copyOf(block.getStateManager().getStates()); }
     @SafeVarargs private static List<BlockState> concat(List<BlockState>... groups) {

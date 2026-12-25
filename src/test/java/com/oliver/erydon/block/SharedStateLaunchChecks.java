@@ -38,8 +38,8 @@ final class SharedStateLaunchChecks {
 
     private static void pair(String suffix, int count, Supplier<Block> create, UnaryOperator<BlockState> shape)
             throws Exception {
-        Block first = Registry.register(Registries.BLOCK, new Identifier("erydon", "borealis_" + suffix), create.get());
-        Block second = Registry.register(Registries.BLOCK, new Identifier("erydon", "brectite_" + suffix), create.get());
+        Block first = Registry.register(Registries.BLOCK, Identifier.of("erydon", "borealis_" + suffix), create.get());
+        Block second = Registry.register(Registries.BLOCK, Identifier.of("erydon", "brectite_" + suffix), create.get());
         verifyStates(first, second, count);
         if (shape != null) {
             require(verifiedShapeCache(shape.apply(first.getDefaultState()))

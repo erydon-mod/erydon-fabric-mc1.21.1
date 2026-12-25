@@ -115,7 +115,7 @@ class HighPolishShaderPackTest {
                             .replaceAll("(?m)^([ \\t]*#define WORLD_SPACE_REFLECTIONS) -1", "$1 1")
                             .replaceAll("(?m)^([ \\t]*#define COLORED_LIGHTING) 0", "$1 128");
                     String source = JcppProcessor.glslPreprocessSource(expanded, List.of(
-                            new StringPair("MC_VERSION", "12001"), new StringPair("IS_IRIS", "1"),
+                            new StringPair("MC_VERSION", "12101"), new StringPair("IS_IRIS", "1"),
                             new StringPair("IRIS_FEATURE_CUSTOM_IMAGES", "1"), new StringPair("IRIS_FEATURE_SSBO", "1")));
                     if (!source.contains("void UpdateSceneVoxelMap(")) continue; // Older CU versions lack world-space reflections.
                     var result = HighPolishShaderAdapter.adaptColumnReflections(source, true);

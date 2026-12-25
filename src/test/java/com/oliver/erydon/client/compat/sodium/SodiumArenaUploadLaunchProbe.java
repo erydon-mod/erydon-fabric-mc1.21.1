@@ -1,13 +1,13 @@
 package com.oliver.erydon.client.compat.sodium;
 
 import com.oliver.erydon.mixin.ErydonMixinPlugin;
-import me.jellysquid.mods.sodium.client.gl.arena.GlBufferArena;
-import me.jellysquid.mods.sodium.client.gl.arena.PendingUpload;
-import me.jellysquid.mods.sodium.client.gl.arena.staging.StagingBuffer;
-import me.jellysquid.mods.sodium.client.gl.buffer.GlBuffer;
-import me.jellysquid.mods.sodium.client.gl.buffer.GlMutableBuffer;
-import me.jellysquid.mods.sodium.client.gl.device.CommandList;
-import me.jellysquid.mods.sodium.client.util.NativeBuffer;
+import net.caffeinemc.mods.sodium.client.gl.arena.GlBufferArena;
+import net.caffeinemc.mods.sodium.client.gl.arena.PendingUpload;
+import net.caffeinemc.mods.sodium.client.gl.arena.staging.StagingBuffer;
+import net.caffeinemc.mods.sodium.client.gl.buffer.GlBuffer;
+import net.caffeinemc.mods.sodium.client.gl.buffer.GlMutableBuffer;
+import net.caffeinemc.mods.sodium.client.gl.device.CommandList;
+import net.caffeinemc.mods.sodium.client.util.NativeBuffer;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 
 import java.lang.reflect.Proxy;
@@ -24,20 +24,20 @@ public final class SodiumArenaUploadLaunchProbe implements PreLaunchEntrypoint {
     @Override public void onPreLaunch() {
         try {
             // NativeBuffer consults this flag before client initialization. Supply defaults only in memory.
-            Class<?> options = Class.forName("me.jellysquid.mods.sodium.client.gui.SodiumGameOptions");
+            Class<?> options = Class.forName("net.caffeinemc.mods.sodium.client.gui.SodiumGameOptions");
             var constructor = options.getDeclaredConstructor(); constructor.setAccessible(true);
-            var config = Class.forName("me.jellysquid.mods.sodium.client.SodiumClientMod").getDeclaredField("CONFIG");
+            var config = Class.forName("net.caffeinemc.mods.sodium.client.SodiumClientMod").getDeclaredField("CONFIG");
             config.setAccessible(true); config.set(null, constructor.newInstance());
             boolean enabled = !Boolean.getBoolean(SodiumArenaUploadCompat.DISABLE_PROPERTY);
             require(new ErydonMixinPlugin().shouldApplyMixin(SodiumArenaUploadCompat.ARENA.replace('/', '.'),
                     "com.oliver.erydon.mixin.client.compat.sodium.SodiumArenaUploadMixin") == enabled, "Plugin gate");
-            for (int stride : new int[]{20, 40}) {
+            for (int stride : new int[]{20, 24, 28, 32, 36, 40}) {
                 growth(stride, enabled);
                 fragmentation(stride, enabled);
             }
             SodiumChunkBufferDiagnosticsLaunchChecks.run();
             System.out.println("ERYDON_SODIUM_ARENA_PROBE_OK: fix=" + enabled
-                    + "; actual Sodium mixed in; strides20/40; multiple uploads, compaction, exact capacities and all payload bytes preserved; no GL context");
+                    + "; actual Sodium mixed in; strides20/24/28/32/36/40; multiple uploads, compaction, exact capacities and all payload bytes preserved; no GL context");
             System.exit(0);
         } catch (Throwable failure) {
             failure.printStackTrace(); System.exit(1);

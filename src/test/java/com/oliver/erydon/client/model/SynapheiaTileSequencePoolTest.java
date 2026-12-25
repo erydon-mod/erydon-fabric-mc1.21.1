@@ -48,6 +48,6 @@ class SynapheiaTileSequencePoolTest {
     }
 
     private static Identifier id(String path) {
-        return new Identifier("minecraft", "optifine/ctm/test/" + path);
+        return Identifier.of("minecraft", "optifine/ctm/test/" + path);
     }
 }

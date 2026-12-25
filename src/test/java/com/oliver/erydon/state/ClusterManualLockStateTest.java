@@ -31,6 +31,6 @@ class ClusterManualLockStateTest {
         assertTrue(loaded.changedByChunk().isEmpty());
         assertTrue(loaded.isLocked("column", column));
         assertEquals(5, loaded.getIntInternal("georgian_wall_corner_spacing", wall));
-        assertEquals(saved, loaded.writeNbt(new NbtCompound()));
+        assertEquals(saved, loaded.writeNbt(new NbtCompound(), net.minecraft.registry.DynamicRegistryManager.EMPTY));
     }
 }

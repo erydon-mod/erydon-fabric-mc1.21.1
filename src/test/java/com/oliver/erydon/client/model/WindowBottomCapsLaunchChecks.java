@@ -140,11 +140,11 @@ final class WindowBottomCapsLaunchChecks {
         for (int index : indices) {
             var element = model.getElements().get(index);
             ModelElementFace material = element.faces.values().iterator().next();
-            ModelElementFace cap = new ModelElementFace(null, material.tintIndex, material.textureId,
+            ModelElementFace cap = new ModelElementFace(null, material.tintIndex(), material.textureId(),
                     new ModelElementTexture(new float[]{element.from.x, 16 - element.to.z,
                             element.to.x, 16 - element.from.z}, 0));
             result.add(surface(factory.bake(element.from, element.to, cap, sprite, Direction.DOWN,
-                    ModelRotation.X0_Y0, element.rotation, element.shade, new Identifier("erydon", "cap_reference"))));
+                    ModelRotation.X0_Y0, element.rotation, element.shade)));
         }
         return result;
     }
@@ -156,7 +156,7 @@ final class WindowBottomCapsLaunchChecks {
             var face = element.faces.get(Direction.DOWN);
             if (face == null) continue;
             Surface surface = surface(factory.bake(element.from, element.to, face, sprite, Direction.DOWN,
-                    ModelRotation.X0_Y0, element.rotation, element.shade, new Identifier("erydon", "cap_existing")));
+                    ModelRotation.X0_Y0, element.rotation, element.shade));
             if (surface != null) result.add(surface);
         }
         return result;

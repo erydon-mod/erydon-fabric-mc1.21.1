@@ -169,7 +169,9 @@ final class GeorgianWallSlopePierChecks {
 
     static void click(ServerWorld world, DiagonalWallBlock wall, BlockPos pos, BiConsumer<Boolean, String> check) {
         var hit = new BlockHitResult(Vec3d.ofCenter(pos), Direction.EAST, pos, false);
-        check.accept(wall.onUse(world.getBlockState(pos), world, pos, FakePlayer.get(world), Hand.MAIN_HAND, hit).isAccepted(),
+        var player = FakePlayer.get(world);
+        check.accept(world.getBlockState(pos).onUseWithItem(player.getStackInHand(Hand.MAIN_HAND),
+                        world, player, Hand.MAIN_HAND, hit).toActionResult().isAccepted(),
                 "pier control failed at " + pos);
     }
 }

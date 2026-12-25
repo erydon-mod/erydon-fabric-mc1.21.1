@@ -67,7 +67,7 @@ def settingsProbe = { String taskName, String probeName, String entrypoint ->
                     group.collect { it.canonicalPath }.join(File.pathSeparator)
                 }.join(File.pathSeparator + File.pathSeparator)
                 // Long Windows launches otherwise become a manifest-only classpath JAR, hiding
-                // the game/mod paths from Fabric's classpath discovery. Java 17 reads this file directly.
+                // the game/mod paths from Fabric's classpath discovery. Java 21 reads this file directly.
                 def classpathArgs = new File(root, 'runtime-classpath.args')
                 def runtimeClasspath = classpath.files.collect { it.canonicalPath.replace('\\', '/') }.join(File.pathSeparator)
                 classpathArgs.setText('-classpath\n"' + runtimeClasspath.replace('"', '\\"') + '"\n', 'UTF-8')

@@ -224,7 +224,7 @@ final class CopingHalfHeightPlacementLaunchChecks {
     }
 
     private static Block block(String path) {
-        Block block = Registries.BLOCK.get(new Identifier("erydon_coping_placement_probe", path));
+        Block block = Registries.BLOCK.get(Identifier.of("erydon_coping_placement_probe", path));
         require(block != Blocks.AIR, "Missing half-height support fixture " + path);
         return block;
     }

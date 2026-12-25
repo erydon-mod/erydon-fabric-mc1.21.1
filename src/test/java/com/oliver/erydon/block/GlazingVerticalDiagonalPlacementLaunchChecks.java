@@ -39,7 +39,7 @@ public final class GlazingVerticalDiagonalPlacementLaunchChecks {
     public static void run() throws Exception {
         List<Block> blocks = new ArrayList<>();
         for (String finish : List.of("tinted", "silver", "crystal", "bronze")) {
-            Identifier id = new Identifier("erydon", "glazing_framed_" + finish + "_vertical_diagonal");
+            Identifier id = Identifier.of("erydon", "glazing_framed_" + finish + "_vertical_diagonal");
             if (!Registries.BLOCK.containsId(id)) {
                 Block block = Registry.register(Registries.BLOCK, id,
                         new GlazingVerticalSlopeBlock(Block.Settings.copy(Blocks.GLASS)));
@@ -149,9 +149,10 @@ public final class GlazingVerticalDiagonalPlacementLaunchChecks {
             for (boolean allowed : new boolean[]{false, true}) {
                 reset(world, player); world.states.put(owner, source); player.facing = Direction.NORTH;
                 player.held = new ItemStack(held.asItem(), 3); player.abilities.allowModifyWorld = false;
-                var restrictions = new net.minecraft.nbt.NbtList();
-                restrictions.add(net.minecraft.nbt.NbtString.of(allowed ? Registries.BLOCK.getId(support).toString() : "minecraft:dirt"));
-                player.held.getOrCreateNbt().put("CanPlaceOn", restrictions);
+                var restriction = net.minecraft.predicate.BlockPredicate.Builder.create()
+                        .blocks(allowed ? support : net.minecraft.block.Blocks.DIRT).build();
+                player.held.set(net.minecraft.component.DataComponentTypes.CAN_PLACE_ON,
+                        new net.minecraft.item.BlockPredicatesChecker(List.of(restriction), true));
                 BlockHitResult hit = ray(source, world, owner, rotate(edgePoints(Direction.EAST).get(0), facing), rotate(Direction.EAST, facing));
                 BlockPos target = extension(owner, facing, hit.getSide());
                 require(place(held, world, player, hit).isAccepted() == allowed

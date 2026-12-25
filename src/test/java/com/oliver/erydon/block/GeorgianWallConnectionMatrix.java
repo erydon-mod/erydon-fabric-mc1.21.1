@@ -103,7 +103,7 @@ final class GeorgianWallConnectionMatrix {
     }
 
     private static BlockState registered(String id) {
-        return Registries.BLOCK.getOrEmpty(new Identifier("erydon", id)).orElseThrow().getDefaultState();
+        return Registries.BLOCK.getOrEmpty(Identifier.of("erydon", id)).orElseThrow().getDefaultState();
     }
 
     private static void verifyLayout(DiagonalWallBlock wall, Support support, Direction facing, int low, int high) {
@@ -170,7 +170,7 @@ final class GeorgianWallConnectionMatrix {
             return Blocks.STONE_STAIRS.getDefaultState().with(Properties.HORIZONTAL_FACING, facing);
         }
         String id = (i & 1) == 1 ? "aganite_stairs_shallow_bottom" : "aganite_stairs_shallow_top";
-        return Registries.BLOCK.getOrEmpty(new Identifier("erydon", id)).orElseThrow()
+        return Registries.BLOCK.getOrEmpty(Identifier.of("erydon", id)).orElseThrow()
                 .getDefaultState().with(Properties.HORIZONTAL_FACING, facing);
     }
 

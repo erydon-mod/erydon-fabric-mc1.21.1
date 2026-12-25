@@ -1,5 +1,7 @@
 package com.oliver.erydon.block;
 
+import com.oliver.erydon.util.BlockStateTagHelper;
+
 import com.oliver.erydon.state.ArchShapeCaches;
 import com.oliver.erydon.state.ArchStateTransitions;
 import com.oliver.erydon.item.EktabronBlockItem;
@@ -56,9 +58,9 @@ public final class EktabronLaunchProbe implements PreLaunchEntrypoint {
         try {
             SharedConstants.createGameVersion();
             Bootstrap.initialize();
-            block = Registry.register(Registries.BLOCK, new Identifier("erydon_ektabron_probe", "first"),
+            block = Registry.register(Registries.BLOCK, Identifier.of("erydon_ektabron_probe", "first"),
                     new EktabronBlock(AbstractBlock.Settings.copy(Blocks.STONE).nonOpaque()));
-            otherMaterial = Registry.register(Registries.BLOCK, new Identifier("erydon_ektabron_probe", "second"),
+            otherMaterial = Registry.register(Registries.BLOCK, Identifier.of("erydon_ektabron_probe", "second"),
                     new EktabronBlock(AbstractBlock.Settings.copy(Blocks.STONE).nonOpaque()));
             layoutsAndTransforms();
             compactTransitions();
@@ -218,7 +220,7 @@ public final class EktabronLaunchProbe implements PreLaunchEntrypoint {
                 require(boxes.stream().anyMatch(b -> b.contains(localX, .06, .504)) == section.bottom(), "Bottom lip");
                 require(boxes.stream().anyMatch(b -> b.contains(localX, .94, .504)) == section.top(), "Top lip");
                 require(shape == state.getRaycastShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN)
-                                && shape == block.getCollisionShape(state, EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent()),
+                                && shape == state.getCollisionShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent()),
                         "Picking and collision use different Ektabron profiles");
                 cases++;
             }
@@ -424,7 +426,7 @@ public final class EktabronLaunchProbe implements PreLaunchEntrypoint {
     }
 
     private void debugAndPaidLayers() throws Exception {
-        EktabronBlockItem item = Registry.register(Registries.ITEM, new Identifier("erydon_ektabron_probe", "first"),
+        EktabronBlockItem item = Registry.register(Registries.ITEM, Identifier.of("erydon_ektabron_probe", "first"),
                 new EktabronBlockItem(block, new Item.Settings()));
         var world = CorniceAssemblyLaunchChecks.world();
         TestPlayer player = DoubleColumnRepairLaunchProbe.allocate(TestPlayer.class);
@@ -442,9 +444,9 @@ public final class EktabronLaunchProbe implements PreLaunchEntrypoint {
         use.setAccessible(true);
         ItemStack stick = new ItemStack(Items.DEBUG_STICK);
         String id = Registries.BLOCK.getId(block).toString();
-        stick.getOrCreateSubNbt("DebugProperty").putString(id, "part");
+        BlockStateTagHelper.selectProperty(stick, block, EktabronBlock.PART);
         use.invoke(Items.DEBUG_STICK, player, world.getBlockState(centre), world, centre, false, stick);
-        require(stick.getOrCreateSubNbt("DebugProperty").getString(id).equals("diameter") && world.writes.isEmpty(),
+        require(BlockStateTagHelper.debugProperty(stick, block).equals("diameter") && world.writes.isEmpty(),
                 "Debug selection exposed an internal part or edited the structure");
         for (int diameter = 2; diameter <= 8; diameter++) {
             use.invoke(Items.DEBUG_STICK, player, world.getBlockState(centre), world, centre, true, stick);

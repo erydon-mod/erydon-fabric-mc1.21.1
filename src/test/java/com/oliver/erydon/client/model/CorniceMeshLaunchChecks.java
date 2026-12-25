@@ -19,7 +19,7 @@ import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.BakedQuadFactory;
 import net.minecraft.client.render.model.ModelRotation;
 import net.minecraft.client.render.model.json.JsonUnbakedModel;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -52,16 +52,16 @@ public final class CorniceMeshLaunchChecks {
             var textures=new com.google.gson.JsonObject();textures.addProperty("stone","erydon:cornice_probe");json.add("textures",textures);
             model=JsonUnbakedModel.deserialize(json.toString());
         }
-        try (var contents = new SpriteContents(new Identifier("erydon", "cornice_probe"), new SpriteDimensions(16, 16),
-                new NativeImage(16, 16, false), AnimationResourceMetadata.EMPTY)) {
+        try (var contents = new SpriteContents(Identifier.of("erydon", "cornice_probe"), new SpriteDimensions(16, 16),
+                new NativeImage(16, 16, false), ResourceMetadata.NONE)) {
             Sprite sprite = new TestSprite(contents);
             List<BakedQuad> source = new ArrayList<>();
             BakedQuadFactory factory = new BakedQuadFactory();
             for (var element : model.getElements()) for (var face : element.faces.entrySet()) {
                 source.add(factory.bake(element.from, element.to, face.getValue(), sprite, face.getKey(), ModelRotation.X0_Y0,
-                        element.rotation, element.shade, new Identifier("erydon", path)));
+                        element.rotation, element.shade));
             }
-            List<BakedQuad> volumes = CorniceProfileVolumes.bake(model, ignored -> sprite, new Identifier("erydon", path));
+            List<BakedQuad> volumes = CorniceProfileVolumes.bake(model, ignored -> sprite, Identifier.of("erydon", path));
             var shape = state.getOutlineShape(world, owner);
             var outlineBoxes = shape.getBoundingBoxes();
             CollisionShapeChecks.check(shape, state.getCollisionShape(world, owner));
@@ -154,7 +154,7 @@ public final class CorniceMeshLaunchChecks {
 
     private static void require(boolean condition, String message) { if (!condition) throw new AssertionError(message); }
     private static final class TestSprite extends Sprite {
-        TestSprite(SpriteContents contents) { super(new Identifier("erydon", "cornice_probe_atlas"), contents, 64, 64, 16, 32); }
+        TestSprite(SpriteContents contents) { super(Identifier.of("erydon", "cornice_probe_atlas"), contents, 64, 64, 16, 32); }
         @Override public float getAnimationFrameDelta() { return 0; }
     }
 }

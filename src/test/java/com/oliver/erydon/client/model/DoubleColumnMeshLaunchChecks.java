@@ -4,7 +4,7 @@ import com.google.gson.JsonParser;
 import com.oliver.erydon.block.ColumnBlock;
 import com.oliver.erydon.block.DoubleCircularColumnBlock;
 import com.oliver.erydon.client.pom.ColumnMeshNormalTransport;
-import link.infra.indium.renderer.IndiumRenderer;
+import net.caffeinemc.mods.sodium.client.render.frapi.SodiumRenderer;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier;
 import net.fabricmc.fabric.api.event.Event;
@@ -26,7 +26,7 @@ import net.minecraft.client.render.model.Baker;
 import net.minecraft.client.render.model.ModelRotation;
 import net.minecraft.client.render.model.UnbakedModel;
 import net.minecraft.client.render.model.json.JsonUnbakedModel;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -80,8 +80,8 @@ public final class DoubleColumnMeshLaunchChecks {
         }
         for(int resolution:new int[]{16,32,64}) {
             DoubleColumnMeshBaker atlasPrepared=DoubleColumnMeshBaker.load(resources,Runnable::run).join();
-            try(var contents=new SpriteContents(new Identifier("erydon","large_column_probe_"+resolution),
-                    new SpriteDimensions(resolution,resolution),new NativeImage(resolution,resolution,false),AnimationResourceMetadata.EMPTY)) {
+            try(var contents=new SpriteContents(Identifier.of("erydon","large_column_probe_"+resolution),
+                    new SpriteDimensions(resolution,resolution),new NativeImage(resolution,resolution,false),ResourceMetadata.NONE)) {
                 Sprite sprite=new TestSprite(contents,resolution);
                 Sources sources=new Sources();
                 Baker baker=baker(sources);
@@ -113,7 +113,7 @@ public final class DoubleColumnMeshLaunchChecks {
                             require(ColumnMeshNormalTransport.isColumn(quad.tag()),"Column normal tag lost before CTM");
                             Direction encoded=ColumnMeshNormalTransport.projectionFace(quad.tag());
                             Direction projection=SynapheiaRepeatBakedModel.repeatProjectionFace(
-                                    new Identifier("erydon","aganite_column_circular_double"),quad.lightFace(),quad.nominalFace(),quad.tag());
+                                    Identifier.of("erydon","aganite_column_circular_double"),quad.lightFace(),quad.nominalFace(),quad.tag());
                             require(encoded!=null&&projection==encoded&&projection==counterpart.getFace(),"Native/Axiom/CTM source texture plane differs");
                             require(quad.cullFace()==null,"An internal ownership wall became a cull face");
                             for(int i=0;i<4;i++) {
@@ -136,8 +136,8 @@ public final class DoubleColumnMeshLaunchChecks {
                                         && quad.v(i)>=sprite.getMinV() && quad.v(i)<=sprite.getMaxV(),"Mesh UV escaped its nonzero atlas sprite");
                                 require(Math.abs(quad.u(i)-Float.intBitsToFloat(data[i*8+4]))<.000001
                                         &&Math.abs(quad.v(i)-Float.intBitsToFloat(data[i*8+5]))<.000001,"Native/Axiom UV phase differs");
-                                float expectedU=sprite.getFrameU(projectU(projection,position)*16);
-                                float expectedV=sprite.getFrameV(projectV(projection,position)*16);
+                                float expectedU=sprite.getFrameU(projectU(projection,position));
+                                float expectedV=sprite.getFrameV(projectV(projection,position));
                                 if(!(Math.abs(quad.u(i)-expectedU)<.000001 &&Math.abs(quad.v(i)-expectedV)<.000001)) require(false,
                                         "Real mesh changed world-cell texture phase: state="+state+" suffix="+diagnosticSuffix(state)
                                                 +" layer="+(section==DoubleCircularColumnBlock.Section.BASE_UPPER||section==DoubleCircularColumnBlock.Section.CAPITAL_UPPER?1:0)
@@ -180,13 +180,13 @@ public final class DoubleColumnMeshLaunchChecks {
         var field = DoubleCircularColumnBakedModel.class.getDeclaredField("meshes");
         field.setAccessible(true);
         require(!DoubleColumnShaft.supported(null) && !DoubleColumnShaft.supported(IndigoRenderer.INSTANCE),
-                "Unknown renderer entered Indium path");
-        // The pre-launch fixture registers Indigo. Bake this family with the real Indium renderer.
+                "Unknown renderer entered Sodium FRAPI path");
+        // The pre-launch fixture registers Indigo. Bake this family with the real Sodium FRAPI renderer.
         var prepared = DoubleColumnMeshBaker.load(resources, Runnable::run).join();
-        var model = prepared.wrap(metadata, "aganite_column_circular_double", baker, id -> sprite, IndiumRenderer.INSTANCE);
+        var model = prepared.wrap(metadata, "aganite_column_circular_double", baker, id -> sprite, SodiumRenderer.INSTANCE);
         var variants = ((DoubleColumnMeshBaker.MaterialMeshes)field.get(model)).shaftMeshes;
         DoubleColumnShaftChecks.run(variants, block);
-        var other = prepared.wrap(metadata, "glacium_column_circular_double", baker, id -> sprite, IndiumRenderer.INSTANCE);
+        var other = prepared.wrap(metadata, "glacium_column_circular_double", baker, id -> sprite, SodiumRenderer.INSTANCE);
         require(((DoubleColumnMeshBaker.MaterialMeshes)field.get(other)).shaftMeshes == variants,
                 "Shaft variants duplicated for a second material");
         BlockState shaft = block.getDefaultState().with(DoubleCircularColumnBlock.SECTION, DoubleCircularColumnBlock.Section.SHAFT);
@@ -195,7 +195,7 @@ public final class DoubleColumnMeshLaunchChecks {
                 .forEach(quad -> full[0]++);
         require(full[0] == model.getQuads(shaft, null, Random.create(0)).size(), "Preview lost its end caps");
 
-        Identifier pillar = new Identifier("erydon", "meshes/large_columns/pillar.json");
+        Identifier pillar = Identifier.of("erydon", "meshes/large_columns/pillar.json");
         String original;
         try (var in = required("/assets/erydon/" + pillar.getPath())) {
             original = new String(in.readAllBytes(), StandardCharsets.UTF_8);
@@ -203,7 +203,7 @@ public final class DoubleColumnMeshLaunchChecks {
         // A mesh override can retain source_sha256. It must still lose the optimisation.
         ResourceManager custom = resources(Map.of(pillar, (" " + original).getBytes(StandardCharsets.UTF_8)));
         var altered = DoubleColumnMeshBaker.load(custom, Runnable::run).join()
-                .wrap(metadata, "aganite_column_circular_double", baker, id -> sprite, IndiumRenderer.INSTANCE);
+                .wrap(metadata, "aganite_column_circular_double", baker, id -> sprite, SodiumRenderer.INSTANCE);
         require(((DoubleColumnMeshBaker.MaterialMeshes)field.get(altered)).shaftMeshes == null,
                 "Altered shaft acquired culling variants");
         var standard = DoubleColumnMeshBaker.load(resources, Runnable::run).join()
@@ -236,7 +236,7 @@ public final class DoubleColumnMeshLaunchChecks {
                 geometry.cell(RendererAccess.INSTANCE.getRenderer(),false,layer,x,z).mesh().forEach(quad->{
                     Direction encoded=ColumnMeshNormalTransport.projectionFace(quad.tag());
                     Direction projection=SynapheiaRepeatBakedModel.repeatProjectionFace(
-                            new Identifier("erydon","aganite_column_circular_double"),quad.lightFace(),quad.nominalFace(),quad.tag());
+                            Identifier.of("erydon","aganite_column_circular_double"),quad.lightFace(),quad.nominalFace(),quad.tag());
                     require(encoded!=null&&projection==encoded,"Cross-cell CTM lost its stable source plane");
                     if(projection!=quad.lightFace())rendererTies[0]++;
                     for(int vertex=0;vertex<4;vertex++) {
@@ -283,11 +283,11 @@ public final class DoubleColumnMeshLaunchChecks {
     private static void benchmark(BakedModel mesh,DoubleCircularColumnBlock block,Sources sources,Sprite sprite) {
         BakedQuadFactory factory=new BakedQuadFactory();Random random=Random.create(0);
         for(String suffix:DoubleColumnMeshBaker.SUFFIXES) {
-            JsonUnbakedModel master=sources.resolve(new Identifier("erydon","block/column/circular/column_circular_"+suffix));
+            JsonUnbakedModel master=sources.resolve(Identifier.of("erydon","block/column/circular/column_circular_"+suffix));
             List<BakedQuad> child=new ArrayList<>();
             for(var element:master.getElements())for(var face:element.faces.entrySet())
                 child.add(factory.bake(element.from,element.to,face.getValue(),sprite,face.getKey(),ModelRotation.X0_Y0,
-                        element.rotation,element.shade,new Identifier("erydon","column_mesh_benchmark")));
+                        element.rotation,element.shade));
             boolean shaft=suffix.equals("pillar");
             List<BlockState> states=new ArrayList<>();
             for(int layer=0;layer<(shaft?1:2);layer++)for(int x=0;x<2;x++)for(int z=0;z<2;z++) {
@@ -410,7 +410,7 @@ public final class DoubleColumnMeshLaunchChecks {
         new ErydonFamilyModelLoadingPlugin(prepared).onInitializeModelLoader(load);
         Function<String,BakedModel> modify=variant->{
             ModelModifier.AfterBake.Context context=(ModelModifier.AfterBake.Context)Proxy.newProxyInstance(ModelModifier.AfterBake.Context.class.getClassLoader(),new Class<?>[]{ModelModifier.AfterBake.Context.class},(proxy,method,args)->switch(method.getName()){
-                case "id"->new ModelIdentifier(new Identifier("erydon","aganite_column_circular_double"),variant);
+                case "resourceId" -> null; case "topLevelId"->new ModelIdentifier(Identifier.of("erydon","aganite_column_circular_double"),variant);
                 case "baker"->baker;case "textureGetter"->(Function<SpriteIdentifier,Sprite>)(id->sprite);
                 default->throw new AssertionError("Unexpected prepared factory context "+method.getName());
             });
@@ -489,7 +489,7 @@ public final class DoubleColumnMeshLaunchChecks {
     private static float projectU(Direction face,float[] p) {return switch(face){case NORTH->1-p[0];case SOUTH,UP,DOWN->p[0];case WEST->p[2];case EAST->1-p[2];};}
     private static float projectV(Direction face,float[] p) {return switch(face){case UP->p[2];case DOWN->1-p[2];default->1-p[1];};}
     private static final class TestSprite extends Sprite {
-        TestSprite(SpriteContents contents,int resolution){super(new Identifier("erydon","large_column_atlas"),contents,resolution*8,resolution*8,resolution*2,resolution*3);}
+        TestSprite(SpriteContents contents,int resolution){super(Identifier.of("erydon","large_column_atlas"),contents,resolution*8,resolution*8,resolution*2,resolution*3);}
     }
     static void require(boolean condition,String message){if(!condition)throw new AssertionError(message);}
 }

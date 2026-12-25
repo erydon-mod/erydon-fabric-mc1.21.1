@@ -35,7 +35,7 @@ tasks.register('verifyWideArches', JavaExec) {
         if (foreignInitializer) {
             metadata.mixins = ['arch-foreign-initializer.mixins.json']
             new File(mod, 'arch-foreign-initializer.mixins.json').text = groovy.json.JsonOutput.toJson([
-                    required: true, minVersion: '0.8', compatibilityLevel: 'JAVA_17',
+                    required: true, minVersion: '0.8', compatibilityLevel: 'JAVA_21',
                     package: 'com.oliver.erydon.compat.state.mixin',
                     mixins: ['ForeignArchStateInitializerMixin'], injectors: [defaultRequire: 1]
             ])

@@ -55,7 +55,7 @@ class RawModelParentCompatibilityTest {
                 try (var paths = Files.walk(models)) {
                     for (Path path : paths.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
                         String relative = models.relativize(path).toString().replace('\\', '/');
-                        Identifier id = new Identifier(namespace.getFileName().toString(),
+                        Identifier id = Identifier.of(namespace.getFileName().toString(),
                                 relative.substring(0, relative.length() - ".json".length()));
                         SOURCES.put(id, new SourceModel(path, readParent(path)));
                     }
@@ -112,7 +112,7 @@ class RawModelParentCompatibilityTest {
         assertNotNull(component, "Material icon must remain on the raw rendering path: " + rawIcon);
         String plainBlock = ErydonIdNaming.withoutAged(block);
         String material = plainBlock.substring(0, plainBlock.length() - ("_arch_" + style).length());
-        Identifier texture = new Identifier("erydon", "block/" + material + "_block"
+        Identifier texture = Identifier.of("erydon", "block/" + material + "_block"
                 + (ErydonIdNaming.isAged(block) ? "_aged" : ""));
         assertEquals(texture, rawTexture.get(component), rawIcon.toString());
 
@@ -122,7 +122,7 @@ class RawModelParentCompatibilityTest {
         assertEquals(texture, item.resolveSprite("stone").getTextureId(), itemId.toString());
         assertEquals(texture, item.resolveSprite("particle").getTextureId(), itemId.toString());
 
-        Identifier anchorId = new Identifier("erydon", "block/arch/" + style + "/arch_" + style + "_icon");
+        Identifier anchorId = Identifier.of("erydon", "block/arch/" + style + "/arch_" + style + "_icon");
         JsonUnbakedModel anchor = resolver.json(anchorId);
         anchor.setParents(resolver::resolve);
         assertNotEquals(net.minecraft.client.render.model.json.Transformation.IDENTITY,
@@ -137,7 +137,7 @@ class RawModelParentCompatibilityTest {
         try (JsonReader reader = new JsonReader(Files.newBufferedReader(path))) {
             reader.beginObject();
             while (reader.hasNext()) {
-                if (reader.nextName().equals("parent")) return new Identifier(reader.nextString());
+                if (reader.nextName().equals("parent")) return Identifier.of(reader.nextString());
                 reader.skipValue();
             }
             return null;
@@ -195,7 +195,7 @@ class RawModelParentCompatibilityTest {
 
         @Override
         public BakedModel bake(Baker baker, Function<SpriteIdentifier, Sprite> textureGetter,
-                               ModelBakeSettings settings, Identifier id) {
+                               ModelBakeSettings settings) {
             throw new UnsupportedOperationException("Parent compatibility tests do not bake geometry");
         }
     }

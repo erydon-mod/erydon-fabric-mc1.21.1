@@ -218,7 +218,7 @@ public final class PitchedSlopeCornerLaunchProbe implements PreLaunchEntrypoint 
                     BlockState before = getBlockState(target);
                     if (!(before.getBlock() instanceof SlopeBlock || before.getBlock() instanceof ShallowSlopeBlock
                             || before.getBlock() instanceof SlopeSteepBlock)) continue;
-                    BlockState after = before.getBlock().getStateForNeighborUpdate(before, direction.getOpposite(),
+                    BlockState after = before.getStateForNeighborUpdate(direction.getOpposite(),
                             getBlockState(source), this, target, source);
                     if (before != after) { states.put(target.toImmutable(), after); changed.add(target); }
                     require(++updates < 256, "Neighbour callbacks did not settle");

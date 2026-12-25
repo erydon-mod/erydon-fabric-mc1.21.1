@@ -1,6 +1,6 @@
 package com.oliver.erydon.client.pom.ordinary;
 
-import me.jellysquid.mods.sodium.client.gl.device.MultiDrawBatch;
+import net.caffeinemc.mods.sodium.client.gl.device.MultiDrawBatch;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.io.TempDir;

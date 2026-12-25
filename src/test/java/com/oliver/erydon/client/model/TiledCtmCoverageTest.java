@@ -1,5 +1,7 @@
 package com.oliver.erydon.client.model;
 
+import static com.oliver.erydon.client.TestResourcePacks.info;
+
 import com.google.gson.JsonParser;
 import com.oliver.erydon.client.texturealias.TextureAliasResourcePack;
 import net.minecraft.client.texture.TextureStitcher;
@@ -30,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 final class TiledCtmCoverageTest {
     private static final Path NATIVE = Path.of("src/main/resources");
-    private static final Identifier ATLAS = new Identifier("minecraft", "atlases/blocks.json");
+    private static final Identifier ATLAS = Identifier.of("minecraft", "atlases/blocks.json");
 
     @Test
     void allPlacedTiledVariantsHaveTheirOwnRuleAndPbrSprites() throws IOException, URISyntaxException {
@@ -52,14 +54,14 @@ final class TiledCtmCoverageTest {
         boolean stitchAtlas = Boolean.parseBoolean(System.getenv("ERYDON_TILED_STITCH_ATLAS"));
         if (stitchAtlas) {
             Path minecraft = Path.of(AtlasLoader.class.getProtectionDomain().getCodeSource().getLocation().toURI());
-            packs.add(new ZipResourcePack("vanilla", minecraft.toFile(), true));
+            packs.add(new ZipResourcePack.ZipBackedFactory(minecraft).open(info("vanilla")));
         }
-        packs.add(new DirectoryResourcePack("erydon-native", NATIVE, true));
+        packs.add(new DirectoryResourcePack(info("erydon-native"), NATIVE));
         if (pack != null) {
             assertTrue(Files.exists(pack), pack::toString);
             ResourcePack extra = Files.isDirectory(pack)
-                    ? new DirectoryResourcePack(pack.getFileName().toString(), pack, false)
-                    : new ZipResourcePack(pack.getFileName().toString(), pack.toFile(), false);
+                    ? new DirectoryResourcePack(info(pack.getFileName().toString()), pack)
+                    : new ZipResourcePack.ZipBackedFactory(pack).open(info(pack.getFileName().toString()));
             packs.add(TextureAliasResourcePack.wrapFamilyNamespaces(extra));
         }
         try (var resources = new LifecycledResourceManagerImpl(ResourceType.CLIENT_RESOURCES, packs)) {
@@ -77,16 +79,16 @@ final class TiledCtmCoverageTest {
                     id -> id.getNamespace().equals("erydon") && id.getPath().contains("_tiled_")
                             && id.getPath().endsWith(".json")).keySet()) {
                 String path = state.getPath();
-                Identifier block = new Identifier("erydon", path.substring("blockstates/".length(), path.length() - 5));
+                Identifier block = Identifier.of("erydon", path.substring("blockstates/".length(), path.length() - 5));
                 String stone = block.getPath().split("_tiled_")[0];
                 String stockDirectory = "optifine/ctm/" + stone;
-                Identifier fallback = new Identifier("minecraft", stockDirectory + "/0");
+                Identifier fallback = Identifier.of("minecraft", stockDirectory + "/0");
                 var plan = snapshot.planFor(block);
                 assertNotNull(plan, block::toString);
                 assertFalse(plan.hasOverlay(), block::toString);
                 assertTrue(SynapheiaModelLoadingPlugin.ownsCtmModel(new ModelIdentifier(block, "")), block::toString);
                 boolean shallow = block.getPath().contains("_tiled_stairs_shallow_");
-                var standardStair = shallow ? snapshot.planFor(new Identifier("erydon", stone + "_tiled_stairs")) : null;
+                var standardStair = shallow ? snapshot.planFor(Identifier.of("erydon", stone + "_tiled_stairs")) : null;
                 if (shallow) assertNotNull(standardStair, block::toString);
                 for (Direction face : Direction.values()) {
                     var rule = plan.groutRule(face, fallback);
@@ -122,8 +124,8 @@ final class TiledCtmCoverageTest {
         int maxAxis = com.oliver.erydon.client.pom.ErydonCuPomLookupLayout.MAX_ATLAS_DIMENSION;
         var stitcher = new TextureStitcher<SpriteSize>(maxAxis, maxAxis, 4);
         Set<Identifier> groutSprites = new HashSet<>();
-        for (var supplier : AtlasLoader.of(resources, new Identifier("blocks")).loadSources(resources)) {
-            try (var sprite = supplier.get()) {
+        for (var supplier : AtlasLoader.of(resources, Identifier.of("blocks")).loadSources(resources)) {
+            try (var sprite = supplier.apply(net.minecraft.client.texture.SpriteOpener.create(java.util.List.of()))) {
                 if (sprite != null) {
                     stitcher.add(new SpriteSize(sprite.getId(), sprite.getWidth(), sprite.getHeight()));
                     if (SynapheiaGrout.maskIds().contains(sprite.getId())) {

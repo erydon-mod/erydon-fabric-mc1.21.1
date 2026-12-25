@@ -52,22 +52,22 @@ class InlaySubstrateProjectionTest {
     }
 
     @Test void slopeBaseRuleUsesOnlyItsExactAuthoredParticleAndNeverRepeatsAnExistingOutput() {
-        Identifier block = new Identifier("erydon", "nerium_trim_bronze_slope");
-        Identifier particle = new Identifier("erydon", "block/nerium_block_bronzetrim");
-        var base = new SynapheiaManifest.Rule(new Identifier("minecraft", "optifine/ctm/nerium/base.properties"),
+        Identifier block = Identifier.of("erydon", "nerium_trim_bronze_slope");
+        Identifier particle = Identifier.of("erydon", "block/nerium_block_bronzetrim");
+        var base = new SynapheiaManifest.Rule(Identifier.of("minecraft", "optifine/ctm/nerium/base.properties"),
                 "test", SynapheiaManifest.Method.REPEAT, IntStream.range(0, 36)
-                .mapToObj(i -> new Identifier("minecraft", "optifine/ctm/nerium/" + i)).toList(),
+                .mapToObj(i -> Identifier.of("minecraft", "optifine/ctm/nerium/" + i)).toList(),
                 Set.of(Direction.values()), Set.of(block), Set.of(particle), false, 0);
-        var overlay = new SynapheiaManifest.Rule(new Identifier("minecraft", "optifine/ctm/nerium/overlay.properties"),
+        var overlay = new SynapheiaManifest.Rule(Identifier.of("minecraft", "optifine/ctm/nerium/overlay.properties"),
                 "test", SynapheiaManifest.Method.OVERLAY_CTM, IntStream.range(0, 47)
-                .mapToObj(i -> new Identifier("minecraft", "optifine/ctm/overlay/trim/bronze/" + i)).toList(),
+                .mapToObj(i -> Identifier.of("minecraft", "optifine/ctm/overlay/trim/bronze/" + i)).toList(),
                 Set.of(Direction.values()), Set.of(block), Set.of(particle), SynapheiaManifest.OverlayShape.SOURCE, false, 20);
         var plan = SynapheiaBlockPlan.compile(block, List.of(base, overlay));
-        Identifier missing = new Identifier("minecraft", "missingno");
+        Identifier missing = Identifier.of("minecraft", "missingno");
         assertSame(base, SynapheiaRepeatBakedModel.resolveRepeatRule(plan, Direction.UP, missing, particle));
         assertNull(SynapheiaRepeatBakedModel.resolveRepeatRule(plan, Direction.UP, base.tiles().get(17), particle));
         assertNull(SynapheiaRepeatBakedModel.resolveRepeatRule(plan, Direction.UP, missing,
-                new Identifier("erydon", "block/other")));
+                Identifier.of("erydon", "block/other")));
         assertNull(SynapheiaRepeatBakedModel.resolveRepeatRule(SynapheiaBlockPlan.compile(block, List.of(base)),
                 Direction.UP, missing, particle));
     }
@@ -81,7 +81,7 @@ class InlaySubstrateProjectionTest {
                 try (var stream = Files.newInputStream(path)) { properties.load(stream); }
                 var blocks = SynapheiaManifest.parseBlocks(properties.getProperty("matchBlocks"));
                 if (blocks.isEmpty()) continue;
-                rules.add(SynapheiaManifest.parseRule(new Identifier("minecraft", root.relativize(path).toString().replace('\\', '/')),
+                rules.add(SynapheiaManifest.parseRule(Identifier.of("minecraft", root.relativize(path).toString().replace('\\', '/')),
                         "test", properties, blocks));
             }
         }
@@ -101,7 +101,7 @@ class InlaySubstrateProjectionTest {
             String path = overlay.resourceId().getPath();
             if (path.contains("/z_slope_vertical_layer_")) {
                 verticalLayerOverlays++;
-                Identifier existingId = new Identifier(overlay.resourceId().getNamespace(),
+                Identifier existingId = Identifier.of(overlay.resourceId().getNamespace(),
                         path.replace("/z_slope_vertical_layer_", "/"));
                 var existing = rulesByResource.get(existingId);
                 assertNotNull(existing, "Missing original overlay for " + path);

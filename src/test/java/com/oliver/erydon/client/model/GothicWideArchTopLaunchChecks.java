@@ -144,12 +144,12 @@ final class GothicWideArchTopLaunchChecks {
                         actualTop = Math.max(actualTop, coordinate(quad, 0, 1));
                         for (int vertex = 0; vertex < 4; vertex++) {
                             float px = coordinate(quad, vertex, 0), pz = coordinate(quad, vertex, 2);
-                            require(Math.abs(coordinate(quad, vertex, 4) - sprite.getFrameU(px * 16)) < 1e-6
-                                            && Math.abs(coordinate(quad, vertex, 5) - sprite.getFrameV(pz * 16)) < 1e-6,
+                            require(Math.abs(coordinate(quad, vertex, 4) - sprite.getFrameU(px)) < 1e-6
+                                            && Math.abs(coordinate(quad, vertex, 5) - sprite.getFrameV(pz)) < 1e-6,
                                     "Gothic top changed world-cell UV phase or left its sprite: " + state + " cell=" + x
                                             + " vertex=" + vertex + " position=" + px + "," + coordinate(quad, vertex, 1) + "," + pz
                                             + " actualUV=" + coordinate(quad, vertex, 4) + "," + coordinate(quad, vertex, 5)
-                                            + " expectedUV=" + sprite.getFrameU(px * 16) + "," + sprite.getFrameV(pz * 16)
+                                            + " expectedUV=" + sprite.getFrameU(px) + "," + sprite.getFrameV(pz)
                                             + " sprite=" + sprite.getMinU() + "," + sprite.getMaxU() + "," + sprite.getMinV() + "," + sprite.getMaxV()
                                             + " vertices=" + Arrays.toString(quad.getVertexData()));
                         }
@@ -224,7 +224,7 @@ final class GothicWideArchTopLaunchChecks {
                 Identifier.class, String.class, purposeClass);
         parse.setAccessible(true);
         bake.setAccessible(true);
-        Identifier id = new Identifier("erydon", "authoring_models/block/arch/gothic/arch_gothic_" + suffix + ".json");
+        Identifier id = Identifier.of("erydon", "authoring_models/block/arch/gothic/arch_gothic_" + suffix + ".json");
         Object data = parse.invoke(null, "arch_gothic/" + suffix, id, json);
         Object baseline = Arrays.stream(purposeClass.getEnumConstants())
                 .filter(value -> ((Enum<?>) value).name().equals("BASELINE")).findFirst().orElseThrow();

@@ -66,7 +66,7 @@ public final class SavePaletteLaunchProbe implements PreLaunchEntrypoint {
         if (!allocations.isThreadAllocatedMemoryEnabled()) allocations.setThreadAllocatedMemoryEnabled(true);
         long before = allocations.getThreadAllocatedBytes(Thread.currentThread().getId());
         NbtElement encoded = codec.encodeStart(NbtOps.INSTANCE, container)
-                .getOrThrow(false, message -> { throw new AssertionError(message); });
+                .getOrThrow(AssertionError::new);
         long allocated = allocations.getThreadAllocatedBytes(Thread.currentThread().getId()) - before;
         if (name.equals("block-24bit-4096")) {
             boolean cap = Boolean.getBoolean("erydon.perf.save_palette_cap");
@@ -76,7 +76,7 @@ public final class SavePaletteLaunchProbe implements PreLaunchEntrypoint {
             System.out.println("ERYDON_SAVE_PALETTE_ALLOCATION: cap=" + cap + " bytes=" + allocated);
         }
         PalettedContainer<Integer> decoded = codec.parse(NbtOps.INSTANCE, encoded)
-                .getOrThrow(false, message -> { throw new AssertionError(message); });
+                .getOrThrow(AssertionError::new);
         for (int index = 0; index < provider.getContainerSize(); index++) {
             int actual = decoded.get(index % edge, index / edge % edge, index / (edge * edge));
             if (actual != ids.values[index % distinct]) {

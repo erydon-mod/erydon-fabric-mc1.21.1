@@ -110,7 +110,7 @@ final class StoneLightOcclusionLaunchChecks {
 
     private static BlockState register(String path, Block block) {
         StoneLightOcclusion.register(path, block);
-        Registry.register(Registries.BLOCK, new Identifier("erydon_lighting_probe", path), block);
+        Registry.register(Registries.BLOCK, Identifier.of("erydon_lighting_probe", path), block);
         return block.getDefaultState();
     }
 

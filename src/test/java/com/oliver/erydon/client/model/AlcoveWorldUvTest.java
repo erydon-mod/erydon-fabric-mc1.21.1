@@ -52,7 +52,7 @@ class AlcoveWorldUvTest {
                 }
                 // Alcoves must not enter the spiral's potentially expensive
                 // geometry-only POM fallback. Exact shader bounds need no added mesh.
-                assertFalse(SynapheiaRepeatBakedModel.usesProjectedRepeatGeometry(new Identifier("erydon", id)), id);
+                assertFalse(SynapheiaRepeatBakedModel.usesProjectedRepeatGeometry(Identifier.of("erydon", id)), id);
                 checked++;
             }
         }
@@ -81,7 +81,7 @@ class AlcoveWorldUvTest {
             Path path = RAW.resolve("alcove_" + style + "_" + suffix + ".json");
             var source = JsonParser.parseString(Files.readString(path));
             var surfaces = ErydonRawModelLoadingPlugin.surfaceSnapshots("alcove_" + style + "/" + suffix,
-                    new Identifier("erydon", "authoring_models/block/alcove/" + path.getFileName()), source);
+                    Identifier.of("erydon", "authoring_models/block/alcove/" + path.getFileName()), source);
             for (var surface : surfaces) {
                 for (int turns = 0; turns < 4; turns++) {
                     rawSurfaces[turns]++;

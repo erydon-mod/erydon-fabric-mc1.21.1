@@ -17,7 +17,7 @@ import java.util.Map;
 public final class AuthoredSettingsFixture {
     private record Cell(String id, String scope, boolean lock, int value, int span) {
         BlockState state() {
-            Block block = Registries.BLOCK.getOrEmpty(new Identifier("erydon", "aganite_" + id)).orElseThrow();
+            Block block = Registries.BLOCK.getOrEmpty(Identifier.of("erydon", "aganite_" + id)).orElseThrow();
             BlockState state = block.getDefaultState();
             return state.getBlock() instanceof AlcoveBlock ? state.with(AlcoveBlock.SPAN, AlcoveBlock.AlcoveSpan.LEFT) : state;
         }

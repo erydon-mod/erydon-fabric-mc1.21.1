@@ -28,7 +28,7 @@ public final class SynapheiaCubeConnectionsLaunchChecks {
         BlockState air = Blocks.AIR.getDefaultState();
         Identifier stoneId = Registries.BLOCK.getId(Blocks.STONE);
         List<Identifier> tiles = IntStream.range(0, 47)
-                .mapToObj(index -> new Identifier("minecraft", "block/cube_connection_probe/" + index)).toList();
+                .mapToObj(index -> Identifier.of("minecraft", "block/cube_connection_probe/" + index)).toList();
         int checked = 0;
         for (Direction face : Direction.values()) {
             Offset[] cardinals = classicDirections(face);
@@ -47,7 +47,7 @@ public final class SynapheiaCubeConnectionsLaunchChecks {
                         put(states, stone, diagonal, face, pattern, seamPattern, 2 * direction + 1);
                     }
                     var rule = new SynapheiaManifest.Rule(
-                            new Identifier("minecraft", "cube_connection_probe"), "probe",
+                            Identifier.of("minecraft", "cube_connection_probe"), "probe",
                             SynapheiaManifest.Method.OVERLAY_CTM, tiles, Set.of(Direction.values()),
                             Set.of(stoneId), Set.of(), SynapheiaManifest.OverlayShape.SOURCE,
                             SynapheiaManifest.OverlayConnection.RULE, innerSeams, 20);
@@ -85,7 +85,7 @@ public final class SynapheiaCubeConnectionsLaunchChecks {
 
     /** Actual registry/state/material/visibility branches, with model geometry injected before client startup. */
     private static void foldedMasks(List<Identifier> tiles, Identifier stoneId) {
-        Identifier slopeId = new Identifier("erydon", "glacium_slope");
+        Identifier slopeId = Identifier.of("erydon", "glacium_slope");
         // The focused bootstrap need not register the full architectural catalogue.
         // Reuse a real existing block, or register just this production slope fixture.
         if (!Registries.BLOCK.containsId(slopeId)) {
@@ -199,7 +199,7 @@ public final class SynapheiaCubeConnectionsLaunchChecks {
     private static SynapheiaManifest.Rule foldedRule(List<Identifier> tiles, Identifier stoneId,
             Identifier slopeId, Set<Direction> faces, SynapheiaManifest.OverlayConnection connection,
             boolean innerSeams) {
-        return new SynapheiaManifest.Rule(new Identifier("minecraft", "folded_connection_probe"), "probe",
+        return new SynapheiaManifest.Rule(Identifier.of("minecraft", "folded_connection_probe"), "probe",
                 SynapheiaManifest.Method.OVERLAY_CTM, tiles, faces, Set.of(stoneId, slopeId), Set.of(),
                 SynapheiaManifest.OverlayShape.SOURCE, connection, innerSeams, 20);
     }

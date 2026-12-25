@@ -4,9 +4,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resource.ResourcePack;
 import net.minecraft.resource.ResourcePackCompatibility;
 import net.minecraft.resource.ResourcePackProfile;
-import net.minecraft.resource.ResourcePackSource;
 import net.minecraft.resource.ResourceType;
-import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableTextContent;
 
@@ -48,15 +46,14 @@ public final class CombinedCollectionPackProfileLaunchChecks {
         AtomicReference<String> marker = new AtomicReference<>(VALID);
         List<TextureAliasTestSupport.FakePack> rawPacks = new ArrayList<>();
         String id = "file/ERYDON-Collection-64x-compat2-v1.6.1.zip";
-        var profile = ResourcePackProfile.of(id, Text.literal(id), false, ignored -> {
+        var profile = com.oliver.erydon.client.TestResourcePacks.profile(id, () -> {
             opens.incrementAndGet();
             var raw = new TextureAliasTestSupport.FakePack(id);
             raw.put(CollectionResourcePackCompatibility.COLLECTION_MARKER_ID, marker.get());
             raw.put(TextureAliasTestSupport.ALIAS, "diagnostics-must-not-read-textures");
             rawPacks.add(raw);
             return raw;
-        }, new ResourcePackProfile.Metadata(Text.literal("Combined source fixture"), 15, FeatureSet.empty()),
-                ResourceType.CLIENT_RESOURCES, ResourcePackProfile.InsertionPosition.TOP, false, ResourcePackSource.NONE);
+        }, "Combined source fixture");
         require(profile != null, "Combined profile fixture was not created");
         List<Object> first = reports(accessors, profile, "COMPATIBLE");
         require(new HashSet<>(first.stream().map(Object::getClass).toList()).size() == 3,

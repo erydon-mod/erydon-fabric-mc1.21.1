@@ -110,12 +110,12 @@ public final class CorniceAssemblyLaunchChecks {
     }
 
     private static void registerFixtures() {
-        carrier = Registry.register(Registries.BLOCK, new Identifier("erydon", "cornice_assembly"),
+        carrier = Registry.register(Registries.BLOCK, Identifier.of("erydon", "cornice_assembly"),
                 new CorniceAssemblyBlock(Block.Settings.copy(Blocks.STONE)));
         ModBlockEntities.registerCorniceAssembly(carrier);
-        cover = Registry.register(Registries.BLOCK, new Identifier("erydon", "glacium_cover"),
+        cover = Registry.register(Registries.BLOCK, Identifier.of("erydon", "glacium_cover"),
                 new CoverBlock(Block.Settings.copy(Blocks.STONE).nonOpaque().luminance(CoverBlock::luminance)));
-        Registry.register(Registries.ITEM, new Identifier("erydon", "glacium_cover"), new CoverItem(cover, new Item.Settings()));
+        Registry.register(Registries.ITEM, Identifier.of("erydon", "glacium_cover"), new CoverItem(cover, new Item.Settings()));
         carrier.getStateManager().getStates().forEach(BlockState::initShapeCache);
         cover.getStateManager().getStates().forEach(BlockState::initShapeCache);
     }
@@ -269,7 +269,7 @@ public final class CorniceAssemblyLaunchChecks {
             for (var entry : reference.world.entities.entrySet()) {
                 var original = (CorniceAssemblyBlockEntity) entry.getValue();
                 var copy = new CorniceAssemblyBlockEntity(entry.getKey(), original.getCachedState());
-                copy.readNbt(original.createNbt()); copy.setWorld(world); world.entities.put(entry.getKey(), copy);
+                copy.readNbt(original.createNbt(net.minecraft.registry.DynamicRegistryManager.EMPTY), net.minecraft.registry.DynamicRegistryManager.EMPTY); copy.setWorld(world); world.entities.put(entry.getKey(), copy);
             }
             world.states.remove(BlockPos.ORIGIN); world.entities.remove(BlockPos.ORIGIN);
             for (int index : order) add(world, BlockPos.ORIGIN, parts.get(index));
@@ -293,11 +293,11 @@ public final class CorniceAssemblyLaunchChecks {
         for (BlockPos owner : scene.owners) {
             BlockState basis = scene.world.getBlockState(owner);
             var entity = (CorniceAssemblyBlockEntity) scene.world.getBlockEntity(owner);
-            NbtCompound saved = entity.createNbt();
+            NbtCompound saved = entity.createNbt(net.minecraft.registry.DynamicRegistryManager.EMPTY);
             CorniceAssembly.Contents expected = CorniceAssembly.contents(scene.world, owner);
             for (BlockRotation rotation : BlockRotation.values()) for (BlockMirror mirror : BlockMirror.values()) {
                 BlockState transformed = basis.rotate(rotation).mirror(mirror);
-                var copy = new CorniceAssemblyBlockEntity(owner, transformed); copy.readNbt(saved.copy());
+                var copy = new CorniceAssemblyBlockEntity(owner, transformed); copy.readNbt(saved.copy(), net.minecraft.registry.DynamicRegistryManager.EMPTY);
                 CorniceAssembly.Contents actual = copy.worldContents(transformed);
                 List<BlockState> parts = expected.parts().stream().map(p -> p.rotate(rotation).mirror(mirror)).toList();
                 require(partKey(actual).equals(parts.stream().map(Object::toString).sorted().toList()), "NBT move/rotate/mirror changed component states");
@@ -306,7 +306,7 @@ public final class CorniceAssemblyLaunchChecks {
                 require(copy.getRenderAttachmentData() == copy.getRenderAttachmentData(), "Unchanged transformed attachment was rebuilt");
                 transforms++;
             }
-            var restored = new CorniceAssemblyBlockEntity(owner, basis); restored.readNbt(entity.toInitialChunkDataNbt());
+            var restored = new CorniceAssemblyBlockEntity(owner, basis); restored.readNbt(entity.toInitialChunkDataNbt(net.minecraft.registry.DynamicRegistryManager.EMPTY), net.minecraft.registry.DynamicRegistryManager.EMPTY);
             require(restored.worldContents(basis).equals(expected), "Initial client chunk NBT lost parts/cover settings");
             require(entity.toUpdatePacket() != null, "Assembly has no client entity update packet");
         }
@@ -320,7 +320,7 @@ public final class CorniceAssemblyLaunchChecks {
         NbtCompound invalid = new NbtCompound(); NbtList entries = new NbtList();
         for (int index = 0; index < 12; index++) entries.add(NbtHelper.fromBlockState(cornice("modern").getDefaultState()));
         invalid.put("Cornices", entries); invalid.put("Cover", NbtHelper.fromBlockState(Blocks.STONE.getDefaultState()));
-        var entity = new CorniceAssemblyBlockEntity(BlockPos.ORIGIN, carrier.getDefaultState()); entity.readNbt(invalid);
+        var entity = new CorniceAssemblyBlockEntity(BlockPos.ORIGIN, carrier.getDefaultState()); entity.readNbt(invalid, net.minecraft.registry.DynamicRegistryManager.EMPTY);
         require(entity.contents().cornices().size() <= 4 && entity.contents().cover() == null, "Untrusted NBT escaped the four-part/type bounds");
     }
 
@@ -401,7 +401,8 @@ public final class CorniceAssemblyLaunchChecks {
             BlockState initial = coverFirst ? ceiling() : pose(cornice("modern").getDefaultState(), CorniceBlock.CorniceShape.DIAGONAL_PRIMARY, Direction.NORTH);
             add(world, pos, initial);
             ItemStack stack = new ItemStack(coverFirst ? cornice("modern").asItem() : cover.asItem(), 3);
-            if (!coverFirst) { var tag = stack.getOrCreateSubNbt("BlockStateTag"); tag.putString("light", "bright"); tag.putString("finish", "gloss"); }
+            if (!coverFirst) stack.set(net.minecraft.component.DataComponentTypes.BLOCK_STATE,
+                    new net.minecraft.component.type.BlockStateComponent(Map.of("light", "bright", "finish", "gloss")));
             BlockPos clicked = coverFirst ? pos.west() : pos;
             Direction side = coverFirst ? Direction.EAST : Direction.DOWN;
             ItemUsageContext context = new ItemUsageContext(world, null, Hand.MAIN_HAND, stack,
@@ -543,7 +544,7 @@ public final class CorniceAssemblyLaunchChecks {
             carrier.scheduledTick(host, world, owner, net.minecraft.util.math.random.Random.create(0));
             var saved = world.blockTicks.toNbt(0, block -> Registries.BLOCK.getId(block).toString());
             world.blockTicks = net.minecraft.world.tick.ChunkTickScheduler.create(saved,
-                    id -> Registries.BLOCK.getOrEmpty(new Identifier(id)), new net.minecraft.util.math.ChunkPos(owner));
+                    id -> Registries.BLOCK.getOrEmpty(Identifier.of(id)), new net.minecraft.util.math.ChunkPos(owner));
             world.blockTicks.disable(500);
             var restored = world.blockTicks.pollNextTick();
             require(restored != null && restored.type() == carrier && restored.pos().equals(owner) && restored.triggerTick() >= 600,
@@ -751,9 +752,9 @@ public final class CorniceAssemblyLaunchChecks {
     }
     private static BlockState ceiling() { return cover.getDefaultState().with(CoverBlock.ATTACH, Direction.UP)
             .with(CoverBlock.SIZE, CoverBlock.CoverSize.SMALL).with(CoverBlock.FINISH, CoverBlock.CoverFinish.GLOSS).with(CoverBlock.LIGHT, CoverBlock.CoverLight.BRIGHT); }
-    private static CorniceBlock cornice(String style) { return (CorniceBlock) Registries.BLOCK.get(new Identifier("erydon", "glacium_cornice_" + style)); }
+    private static CorniceBlock cornice(String style) { return (CorniceBlock) Registries.BLOCK.get(Identifier.of("erydon", "glacium_cornice_" + style)); }
     private static BlockState pose(BlockState state, CorniceBlock.CorniceShape shape, Direction facing) { return state.with(CorniceBlock.SHAPE, shape).with(CorniceBlock.FACING, facing); }
-    private static BlockState slope(Direction facing) { return Registries.BLOCK.get(new Identifier("erydon", "glacium_slope_vertical")).getDefaultState().with(SlopeVerticalBlock.FACING, facing); }
+    private static BlockState slope(Direction facing) { return Registries.BLOCK.get(Identifier.of("erydon", "glacium_slope_vertical")).getDefaultState().with(SlopeVerticalBlock.FACING, facing); }
     private static List<String> partKey(CorniceAssembly.Contents contents) { return contents.parts().stream().map(Object::toString).sorted().toList(); }
     private static boolean contains(VoxelShape shape, double x, double y, double z) { return shape.getBoundingBoxes().stream().anyMatch(box -> box.expand(.00001).contains(x, y, z)); }
     private static void require(boolean condition, String message) { if (!condition) throw new AssertionError(message); }
@@ -821,7 +822,7 @@ public final class CorniceAssemblyLaunchChecks {
             writes.add(fixed); states.put(fixed, state);
             if (lifecycle && (old.getBlock() instanceof CorniceBlock || old.getBlock() instanceof CorniceAssemblyBlock)
                     && old.getBlock() != state.getBlock())
-                old.getBlock().onStateReplaced(old, this, fixed, state, false);
+                old.onStateReplaced(this, fixed, state, false);
             if (old.getBlock() != state.getBlock()) entities.remove(fixed);
             if (state.getBlock() instanceof CorniceAssemblyBlock block) {
                 BlockEntity entity = entities.get(fixed);
@@ -852,7 +853,7 @@ public final class CorniceAssemblyLaunchChecks {
             if (eventId == 2001) { breakEvents++; lastBreakRawId = data; }
         }
         @Override public void playSound(PlayerEntity player, BlockPos pos, SoundEvent sound, SoundCategory category, float volume, float pitch) { sounds++; }
-        @Override public void emitGameEvent(GameEvent event, Vec3d pos, GameEvent.Emitter emitter) { events++; }
+        @Override public void emitGameEvent(net.minecraft.registry.entry.RegistryEntry<GameEvent> event, Vec3d pos, GameEvent.Emitter emitter) { events++; }
     }
 
     /** Models the non-loading get-now path separately from forbidden chunk loads. */

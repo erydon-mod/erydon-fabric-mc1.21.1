@@ -1,5 +1,7 @@
 package com.oliver.erydon.client.model;
 
+import static com.oliver.erydon.client.TestResourcePacks.info;
+
 import com.oliver.erydon.block.CopingBlock;
 import com.oliver.erydon.block.CopingDesign;
 import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
@@ -16,7 +18,7 @@ import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
 import net.minecraft.client.texture.SpriteDimensions;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.resource.DirectoryResourcePack;
 import net.minecraft.resource.LifecycledResourceManagerImpl;
 import net.minecraft.resource.ResourceType;
@@ -44,13 +46,13 @@ public final class GrandCopingMeshLaunchChecks {
         String anchor="assets/erydon/authoring_models/block/coping/georgian_grand/coping_georgian_grand_flat.json";
         Path root=Path.of(GrandCopingMeshLaunchChecks.class.getClassLoader().getResource(anchor).toURI());
         for(int i=0;i<Path.of(anchor).getNameCount();i++) root=root.getParent();
-        try(var resources=new LifecycledResourceManagerImpl(ResourceType.CLIENT_RESOURCES,List.of(new DirectoryResourcePack("erydon",root,true)));
-            var contents=new SpriteContents(new Identifier("erydon","block/glacium_block"),new SpriteDimensions(16,16),
-                    new NativeImage(16,16,false),AnimationResourceMetadata.EMPTY)) {
+        try(var resources=new LifecycledResourceManagerImpl(ResourceType.CLIENT_RESOURCES,List.of(new DirectoryResourcePack(info("erydon"), root)));
+            var contents=new SpriteContents(Identifier.of("erydon","block/glacium_block"),new SpriteDimensions(16,16),
+                    new NativeImage(16,16,false),ResourceMetadata.NONE)) {
             var designs=CopingModelLoadingPlugin.load(resources,Runnable::run).join();
             require(designs.size()==2 && designs.get(CopingDesign.GEORGIAN_GRAND).size()==CopingBlock.Surface.values().length,
                     "The production coping loader omitted a design or support profile");
-            Sprite sprite=new Sprite(new Identifier("erydon","grand_coping_probe_atlas"),contents,64,64,16,32) {};
+            Sprite sprite=new Sprite(Identifier.of("erydon","grand_coping_probe_atlas"),contents,64,64,16,32) {};
             BakedModel particle=(BakedModel) Proxy.newProxyInstance(BakedModel.class.getClassLoader(),new Class<?>[]{BakedModel.class},
                     (proxy,method,args) -> {
                         if(method.getName().equals("getParticleSprite")) return sprite;
@@ -60,7 +62,7 @@ public final class GrandCopingMeshLaunchChecks {
             var renderer=new CopingBakedModel(particle,designs.get(CopingDesign.GEORGIAN_GRAND));
             pitchCorners(original,new CopingBakedModel(particle,designs.get(CopingDesign.GEORGIAN)),sprite);
             pitchCorners(grand,renderer,sprite);
-            Identifier id=new Identifier("erydon","glacium_coping_georgian_grand");
+            Identifier id=Identifier.of("erydon","glacium_coping_georgian_grand");
             int cases=0,triangles=0,projectionWitnesses=0;
             for(var profile:CopingBlock.Surface.values()) for(Direction facing:Direction.Type.HORIZONTAL) {
                 BlockState state=grand.getDefaultState().with(CopingBlock.SURFACE,profile).with(CopingBlock.FACING,facing);

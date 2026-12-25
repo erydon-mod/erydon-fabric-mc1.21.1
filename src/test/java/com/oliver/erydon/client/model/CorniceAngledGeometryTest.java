@@ -67,8 +67,8 @@ class CorniceAngledGeometryTest {
     @Test void corniceProjectionMarkerSurvivesMeshFaceChangesWithoutChangingOtherFamilies() {
         int tag=CopingTexturePlane.corniceTag(Direction.UP);
         assertTrue(CopingTexturePlane.isCornice(tag));
-        assertEquals(Direction.UP,SynapheiaRepeatBakedModel.repeatProjectionFace(new Identifier("erydon","glacium_cornice_georgian"),Direction.SOUTH,null,tag));
-        assertEquals(Direction.SOUTH,SynapheiaRepeatBakedModel.repeatProjectionFace(new Identifier("minecraft","stone"),Direction.SOUTH,null,tag));
+        assertEquals(Direction.UP,SynapheiaRepeatBakedModel.repeatProjectionFace(Identifier.of("erydon","glacium_cornice_georgian"),Direction.SOUTH,null,tag));
+        assertEquals(Direction.SOUTH,SynapheiaRepeatBakedModel.repeatProjectionFace(Identifier.of("minecraft","stone"),Direction.SOUTH,null,tag));
         assertFalse(CopingTexturePlane.isCornice(CopingTexturePlane.tag(Direction.UP)));
     }
 

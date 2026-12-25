@@ -39,7 +39,7 @@ public final class SharedGeometryBenchmarkWorldNameTool {
     private static void rewriteLevelName(Path levelFile, String benchmarkName) throws Exception {
         NbtCompound root;
         try (InputStream input = Files.newInputStream(levelFile)) {
-            root = NbtIo.readCompressed(input);
+            root = NbtIo.readCompressed(input, net.minecraft.nbt.NbtSizeTracker.ofUnlimitedBytes());
         }
         NbtCompound data = root.getCompound("Data");
         data.putString("LevelName", benchmarkName);
@@ -54,7 +54,7 @@ public final class SharedGeometryBenchmarkWorldNameTool {
     private static void verifyLevelName(Path levelFile, String benchmarkName) throws Exception {
         NbtCompound root;
         try (InputStream input = Files.newInputStream(levelFile)) {
-            root = NbtIo.readCompressed(input);
+            root = NbtIo.readCompressed(input, net.minecraft.nbt.NbtSizeTracker.ofUnlimitedBytes());
         }
         String actualName = root.getCompound("Data").getString("LevelName");
         if (!benchmarkName.equals(actualName)) {

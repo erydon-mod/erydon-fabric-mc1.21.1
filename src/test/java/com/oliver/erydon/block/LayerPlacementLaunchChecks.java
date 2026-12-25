@@ -66,7 +66,7 @@ public final class LayerPlacementLaunchChecks {
         int index = 0;
         for (Block block : blocks) {
             // The copied-state placement hook checks the ERYDON namespace.
-            Identifier id = new Identifier("erydon", "layer_placement_probe_piece_" + index++);
+            Identifier id = Identifier.of("erydon", "layer_placement_probe_piece_" + index++);
             Registry.register(Registries.BLOCK, id, block);
             Registry.register(Registries.ITEM, id, block instanceof LayerBlock
                     ? new ErydonLayerItem(block, new Item.Settings())
@@ -153,15 +153,15 @@ public final class LayerPlacementLaunchChecks {
             reset(world);
             player.sneaking = true;
             player.held = new ItemStack(block.asItem(), 3);
-            var copied = new net.minecraft.nbt.NbtCompound();
-            copied.putString("layers", "1");
-            copied.putString("waterlogged", "false");
-            copied.putString("facing", "south");
-            copied.putString("axis", "x");
-            copied.putString("top", "false");
-            copied.putString("north", "false");
-            copied.putString("east", "true");
-            player.held.setSubNbt("BlockStateTag", copied);
+            var copied = new java.util.HashMap<String, String>();
+            copied.put("layers", "1");
+            copied.put("waterlogged", "false");
+            copied.put("facing", "south");
+            copied.put("axis", "x");
+            copied.put("top", "false");
+            copied.put("north", "false");
+            copied.put("east", "true");
+            player.held.set(net.minecraft.component.DataComponentTypes.BLOCK_STATE, new net.minecraft.component.type.BlockStateComponent(copied));
             BlockState original = block.getDefaultState().with(Properties.LAYERS, 3)
                     .with(Properties.WATERLOGGED, true);
             if (block instanceof LayerMultifaceBlock) original = original.with(LayerMultifaceBlock.NORTH, true);
@@ -204,7 +204,7 @@ public final class LayerPlacementLaunchChecks {
                 if (block instanceof HorizontalSliceBlock) picked = picked.with(HorizontalSliceBlock.TOP, true);
             }
             ItemStack plain = PickedBlockProperties.stackFor(world, owner, picked, false);
-            require(plain.isOf(block.asItem()) && !plain.hasNbt(), "Plain pick retained layer settings");
+            require(plain.isOf(block.asItem()) && !plain.contains(net.minecraft.component.DataComponentTypes.BLOCK_STATE), "Plain pick retained layer settings");
             player.held = PickedBlockProperties.stackFor(world, owner, picked, true);
             player.sneaking = false;
             player.abilities.creativeMode = true;
@@ -306,7 +306,7 @@ public final class LayerPlacementLaunchChecks {
                                          Hand hand, BlockHitResult hit) {
         // Vanilla bypasses the target's onUse when sneaking with an item in hand.
         if (!player.sneaking) {
-            ActionResult result = world.getBlockState(hit.getBlockPos()).onUse(world, player, hand, hit);
+            ActionResult result = world.getBlockState(hit.getBlockPos()).onUseWithItem(player.getStackInHand(hand), world, player, hand, hit).toActionResult();
             if (result.isAccepted()) return result;
         }
         ItemStack held = player.getStackInHand(hand);

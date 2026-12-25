@@ -108,7 +108,7 @@ public final class ReiRegistrationLaunchChecks {
                         ItemStack stack = (ItemStack) ((EntryStack<?>) value).getValue();
                         require(seen.add(stack), "REI categories share a mutable default ItemStack");
                         values.add(List.of(stack.getItem(), stack.getCount(),
-                                stack.getNbt() == null ? "" : stack.getNbt().toString()));
+                                stack.getComponentChanges().toString()));
                     }
                     event.add(values);
                 } else if (argument instanceof Predicate<?> predicate) {

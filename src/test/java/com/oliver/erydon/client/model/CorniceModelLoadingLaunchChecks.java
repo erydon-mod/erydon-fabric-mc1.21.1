@@ -33,7 +33,7 @@ public final class CorniceModelLoadingLaunchChecks {
         BakedModel firstPath = null;
         int wrappers = 0;
         for (String path : new String[]{"glacium_cornice_modern", "glacium_cornice_georgian"}) {
-            Identifier block = new Identifier("erydon", path);
+            Identifier block = Identifier.of("erydon", path);
             require(Registries.BLOCK.containsId(block), "Live loader test needs registered cornice " + block);
             for (String suffix : CorniceBakedModel.modelSuffixes(path)) {
                 require(first.models.contains(CorniceBakedModel.modelId(path, suffix)),
@@ -57,10 +57,10 @@ public final class CorniceModelLoadingLaunchChecks {
             else require(firstPath != placed, "Two materials incorrectly shared one material-specific model");
             wrappers += 4;
         }
-        require(modify(first, source, new ModelIdentifier(new Identifier("minecraft", "stone"), "")) == source,
+        require(modify(first, source, new ModelIdentifier(Identifier.of("minecraft", "stone"), "")) == source,
                 "Cornice factory changed a foreign model");
         CapturedLoad second = load(loader);
-        BakedModel reloaded = modify(second, source, new ModelIdentifier(new Identifier("erydon", "glacium_cornice_modern"),
+        BakedModel reloaded = modify(second, source, new ModelIdentifier(Identifier.of("erydon", "glacium_cornice_modern"),
                 "facing=north,shape=diagonal_primary"));
         require(reloaded instanceof CorniceBakedModel && cache(field, reloaded) != shared,
                 "Resource reload retained the previous atlas's fitted cache");
@@ -75,12 +75,12 @@ public final class CorniceModelLoadingLaunchChecks {
                   {"from":[2,5,1],"to":[14,15,4],"faces":{"west":{"texture":"#stone"}}}]}
                 """);
         var volumeField = CorniceBakedModel.class.getDeclaredField("profileVolumes"); volumeField.setAccessible(true);
-        try (var firstContents = new net.minecraft.client.texture.SpriteContents(new Identifier("erydon","profile_reload_a"),
+        try (var firstContents = new net.minecraft.client.texture.SpriteContents(Identifier.of("erydon","profile_reload_a"),
                 new net.minecraft.client.texture.SpriteDimensions(16,16),new net.minecraft.client.texture.NativeImage(16,16,false),
-                net.minecraft.client.resource.metadata.AnimationResourceMetadata.EMPTY);
-             var secondContents = new net.minecraft.client.texture.SpriteContents(new Identifier("erydon","profile_reload_b"),
+                net.minecraft.resource.metadata.ResourceMetadata.NONE);
+             var secondContents = new net.minecraft.client.texture.SpriteContents(Identifier.of("erydon","profile_reload_b"),
                 new net.minecraft.client.texture.SpriteDimensions(16,16),new net.minecraft.client.texture.NativeImage(16,16,false),
-                net.minecraft.client.resource.metadata.AnimationResourceMetadata.EMPTY)) {
+                net.minecraft.resource.metadata.ResourceMetadata.NONE)) {
             var firstSprite = new ProfileSprite(firstContents); var secondSprite = new ProfileSprite(secondContents);
             int[] reads = {0};
             net.minecraft.client.render.model.Baker baker = (net.minecraft.client.render.model.Baker) Proxy.newProxyInstance(
@@ -92,7 +92,7 @@ public final class CorniceModelLoadingLaunchChecks {
                         }
                         throw new AssertionError("Unexpected profile Baker access " + method.getName());
                     });
-            Identifier block = new Identifier("erydon","glacium_cornice_georgian");
+            Identifier block = Identifier.of("erydon","glacium_cornice_georgian");
             CapturedLoad first = load(loader);
             BakedModel model = modify(first,wrapped,new ModelIdentifier(block,"facing=north,shape=half_edge_low"),baker,ignored -> firstSprite);
             @SuppressWarnings("unchecked") List<net.minecraft.client.render.model.BakedQuad> volumes =
@@ -126,7 +126,7 @@ public final class CorniceModelLoadingLaunchChecks {
     }
 
     private static final class ProfileSprite extends net.minecraft.client.texture.Sprite {
-        ProfileSprite(net.minecraft.client.texture.SpriteContents contents) { super(new Identifier("erydon","profile_atlas"),contents,64,64,16,32); }
+        ProfileSprite(net.minecraft.client.texture.SpriteContents contents) { super(Identifier.of("erydon","profile_atlas"),contents,64,64,16,32); }
         @Override public float getAnimationFrameDelta() { return 0; }
     }
 
@@ -156,17 +156,18 @@ public final class CorniceModelLoadingLaunchChecks {
         return new CapturedLoad(event, List.copyOf(models));
     }
 
-    private static BakedModel modify(CapturedLoad load, BakedModel model, Identifier id) {
+    private static BakedModel modify(CapturedLoad load, BakedModel model, ModelIdentifier id) {
         return modify(load, model, id, null, null);
     }
 
-    private static BakedModel modify(CapturedLoad load, BakedModel model, Identifier id,
+    private static BakedModel modify(CapturedLoad load, BakedModel model, ModelIdentifier id,
                                      net.minecraft.client.render.model.Baker baker,
                                      java.util.function.Function<net.minecraft.client.util.SpriteIdentifier, net.minecraft.client.texture.Sprite> textures) {
         ModelModifier.AfterBake.Context context = (ModelModifier.AfterBake.Context) Proxy.newProxyInstance(
                 ModelModifier.AfterBake.Context.class.getClassLoader(), new Class<?>[]{ModelModifier.AfterBake.Context.class},
                 (proxy, method, args) -> {
-                    if (method.getName().equals("id")) return id;
+                    if (method.getName().equals("topLevelId")) return id;
+                    if (method.getName().equals("resourceId")) return null;
                     if (method.getName().equals("baker")) return baker;
                     if (method.getName().equals("textureGetter")) return textures;
                     throw new AssertionError("Unexpected bake context access " + method.getName());

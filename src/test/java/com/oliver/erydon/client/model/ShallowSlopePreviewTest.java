@@ -4,7 +4,7 @@ import com.oliver.erydon.block.ShallowSlopeBlock.SlopeShape;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.minecraft.client.render.model.BakedQuad;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -52,9 +52,9 @@ class ShallowSlopePreviewTest {
                                         assertEquals(capture.sources.get(q)[v][axis], value(preview.get(q), v, axis),
                                                 0.000001, label);
                                     }
-                                    assertEquals(sprite.getFrameU(capture.sources.get(q)[v][3]),
+                                    assertEquals(sprite.getFrameU((capture.sources.get(q)[v][3]) / 16.0F),
                                             value(preview.get(q), v, 4), 0.000001, label);
-                                    assertEquals(sprite.getFrameV(capture.sources.get(q)[v][4]),
+                                    assertEquals(sprite.getFrameV((capture.sources.get(q)[v][4]) / 16.0F),
                                             value(preview.get(q), v, 5), 0.000001, label);
                                 }
                             }
@@ -113,13 +113,13 @@ class ShallowSlopePreviewTest {
     }
 
     private static SpriteContents contents() {
-        return new SpriteContents(new Identifier("erydon", "preview_fixture"), new SpriteDimensions(16, 16),
-                new NativeImage(16, 16, false), AnimationResourceMetadata.EMPTY);
+        return new SpriteContents(Identifier.of("erydon", "preview_fixture"), new SpriteDimensions(16, 16),
+                new NativeImage(16, 16, false), ResourceMetadata.NONE);
     }
 
     private static final class TestSprite extends Sprite {
         TestSprite(SpriteContents contents) {
-            super(new Identifier("erydon", "fixture_atlas"), contents, 64, 64, 16, 32);
+            super(Identifier.of("erydon", "fixture_atlas"), contents, 64, 64, 16, 32);
         }
     }
 

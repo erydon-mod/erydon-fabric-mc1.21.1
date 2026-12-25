@@ -1,5 +1,7 @@
 package com.oliver.erydon.block;
 
+import com.oliver.erydon.util.BlockStateTagHelper;
+
 import com.mojang.authlib.GameProfile;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -27,7 +29,7 @@ public final class WindowDebugControlsLaunchChecks {
     private WindowDebugControlsLaunchChecks() { }
 
     public static void run(WindowFrenchGeorgianBlock french) throws Exception {
-        var arch = Registry.register(Registries.BLOCK, new Identifier("erydon", "window_debug_probe_arch"),
+        var arch = Registry.register(Registries.BLOCK, Identifier.of("erydon", "window_debug_probe_arch"),
                 new WindowArchBlock(Block.Settings.copy(Blocks.STONE)));
         Map<BlockPos, BlockState> states = new HashMap<>();
         WorldAccess world = (WorldAccess) Proxy.newProxyInstance(WorldAccess.class.getClassLoader(),
@@ -49,9 +51,14 @@ public final class WindowDebugControlsLaunchChecks {
             for (String stale : remembered) {
                 states.put(BlockPos.ORIGIN, block.getDefaultState());
                 ItemStack stick = Items.DEBUG_STICK.getDefaultStack();
-                if (!stale.isEmpty()) stick.getOrCreateSubNbt("DebugProperty").putString(id, stale);
+                if (!stale.isEmpty()) {
+                    var property = block.getStateManager().getProperty(stale);
+                    // Retired names cannot be decoded into a typed property, so simulate a stale selection.
+                    BlockStateTagHelper.selectProperty(stick, block,
+                            property != null ? property : net.minecraft.state.property.BooleanProperty.of(stale));
+                }
                 use.invoke(Items.DEBUG_STICK, player, states.get(BlockPos.ORIGIN), world, BlockPos.ORIGIN, false, stick);
-                require(stick.getOrCreateSubNbt("DebugProperty").getString(id).equals("glass"),
+                require(BlockStateTagHelper.debugProperty(stick, block).equals("glass"),
                         "Glass was not the first visible window control");
                 use.invoke(Items.DEBUG_STICK, player, states.get(BlockPos.ORIGIN), world, BlockPos.ORIGIN, true, stick);
                 require(states.get(BlockPos.ORIGIN).get(WindowArchBlock.GLASS) == WindowArchBlock.Glass.TWO_WAY,
@@ -65,7 +72,7 @@ public final class WindowDebugControlsLaunchChecks {
                         "The third glass change must restore clear glass");
                 if (block == french) {
                     use.invoke(Items.DEBUG_STICK, player, states.get(BlockPos.ORIGIN), world, BlockPos.ORIGIN, false, stick);
-                    require(stick.getOrCreateSubNbt("DebugProperty").getString(id).equals("sill_side"),
+                    require(BlockStateTagHelper.debugProperty(stick, block).equals("sill_side"),
                             "Sill side did not follow the glass control");
                     use.invoke(Items.DEBUG_STICK, player, states.get(BlockPos.ORIGIN), world, BlockPos.ORIGIN, true, stick);
                     require(states.get(BlockPos.ORIGIN).get(WindowFrenchGeorgianBlock.SILL_SIDE)
@@ -77,7 +84,7 @@ public final class WindowDebugControlsLaunchChecks {
                             "The existing sill-side control did not reach none after inward");
                 } else {
                     use.invoke(Items.DEBUG_STICK, player, states.get(BlockPos.ORIGIN), world, BlockPos.ORIGIN, false, stick);
-                    require(stick.getOrCreateSubNbt("DebugProperty").getString(id).equals("sill_enabled"),
+                    require(BlockStateTagHelper.debugProperty(stick, block).equals("sill_enabled"),
                             "Arch sill visibility did not follow the glass control");
                     use.invoke(Items.DEBUG_STICK, player, states.get(BlockPos.ORIGIN), world, BlockPos.ORIGIN, true, stick);
                     require(!states.get(BlockPos.ORIGIN).get(WindowArchBlock.SILL_ENABLED),
@@ -89,7 +96,7 @@ public final class WindowDebugControlsLaunchChecks {
         BlockState ordinary = Blocks.OAK_STAIRS.getDefaultState();
         states.put(BlockPos.ORIGIN, ordinary);
         use.invoke(Items.DEBUG_STICK, player, ordinary, world, BlockPos.ORIGIN, false, ordinaryStick);
-        require(ordinaryStick.getOrCreateSubNbt("DebugProperty").getString("minecraft:oak_stairs")
+        require(BlockStateTagHelper.debugProperty(ordinaryStick, ordinary.getBlock())
                         .equals(ordinary.getBlock().getStateManager().getProperties().iterator().next().getName()),
                 "An unrelated block's debug controls changed");
         System.out.println("ERYDON_WINDOW_DEBUG_CONTROLS_OK glass=first sillControls=second noSill=bothWindows staleInternal=reset unrelated=preserved");
@@ -97,7 +104,7 @@ public final class WindowDebugControlsLaunchChecks {
 
     private static void require(boolean value, String message) { if (!value) throw new AssertionError(message); }
     private static final class Player extends ServerPlayerEntity {
-        private Player(MinecraftServer server, ServerWorld world, GameProfile profile) { super(server, world, profile); }
+        private Player(MinecraftServer server, ServerWorld world, GameProfile profile) { super(server, world, profile, net.minecraft.network.packet.c2s.common.SyncedClientOptions.createDefault()); }
         @Override public boolean isCreativeLevelTwoOp() { return true; }
         @Override public boolean shouldCancelInteraction() { return false; }
         @Override public void sendMessage(Text message, boolean overlay) { }

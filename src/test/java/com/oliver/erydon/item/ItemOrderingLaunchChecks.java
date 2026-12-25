@@ -54,7 +54,7 @@ public final class ItemOrderingLaunchChecks implements PreLaunchEntrypoint {
             require(found.equals(expected), "Gothic window registry mismatch: " + found);
         }
         for (String path : expected) {
-            var id = new net.minecraft.util.Identifier("erydon", path);
+            var id = net.minecraft.util.Identifier.of("erydon", path);
             Block block = Registries.BLOCK.get(id);
             Item item = Registries.ITEM.get(id);
             require(block instanceof com.oliver.erydon.block.WindowGothicBlock
@@ -84,7 +84,7 @@ public final class ItemOrderingLaunchChecks implements PreLaunchEntrypoint {
             require(found.equals(expected), "Pilaster registry mismatch: " + found);
         }
         for (var path : expected) {
-            var id = new net.minecraft.util.Identifier("erydon", path);
+            var id = net.minecraft.util.Identifier.of("erydon", path);
             var item = Registries.ITEM.get(id);
             var block = Registries.BLOCK.get(id);
             require(item instanceof net.minecraft.item.BlockItem bi && bi.getBlock() == block

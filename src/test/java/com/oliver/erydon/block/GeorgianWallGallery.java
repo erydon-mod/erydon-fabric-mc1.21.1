@@ -568,7 +568,7 @@ public final class GeorgianWallGallery implements ModInitializer {
     }
 
     private static Block block(String path) {
-        return Registries.BLOCK.getOrEmpty(new Identifier("erydon", path)).orElseThrow();
+        return Registries.BLOCK.getOrEmpty(Identifier.of("erydon", path)).orElseThrow();
     }
 
     static void place(ServerWorld world, DiagonalWallBlock wall, BlockPos pos) {

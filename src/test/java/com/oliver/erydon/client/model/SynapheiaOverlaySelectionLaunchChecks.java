@@ -7,7 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -31,8 +31,8 @@ import java.util.stream.IntStream;
 
 /** Exercises actual overlay selection and its skipped work without a window or an atlas. */
 final class SynapheiaOverlaySelectionLaunchChecks {
-    private static final Identifier TRIM = new Identifier("erydon", "glacium_trim_bronze_slope");
-    private static final Identifier MOTIF = new Identifier("erydon", "glacium_guilloche_bronze_slope");
+    private static final Identifier TRIM = Identifier.of("erydon", "glacium_trim_bronze_slope");
+    private static final Identifier MOTIF = Identifier.of("erydon", "glacium_guilloche_bronze_slope");
 
     private SynapheiaOverlaySelectionLaunchChecks() { }
 
@@ -57,8 +57,8 @@ final class SynapheiaOverlaySelectionLaunchChecks {
             var previousShape = shapes.get(shapeIndex);
             int checked = 0;
             int bypassed = 0;
-            try (var contents = new SpriteContents(new Identifier("erydon", "trim_selection_probe"),
-                    new SpriteDimensions(16, 16), new NativeImage(16, 16, false), AnimationResourceMetadata.EMPTY)) {
+            try (var contents = new SpriteContents(Identifier.of("erydon", "trim_selection_probe"),
+                    new SpriteDimensions(16, 16), new NativeImage(16, 16, false), ResourceMetadata.NONE)) {
                 Sprite sprite = new TestSprite(contents);
                 BakedModel wrapped = (BakedModel) Proxy.newProxyInstance(BakedModel.class.getClassLoader(),
                         new Class<?>[]{BakedModel.class}, (proxy, method, args) -> {
@@ -148,7 +148,7 @@ final class SynapheiaOverlaySelectionLaunchChecks {
                                  AtomicReferenceArray<List<SynapheiaSlopeConnections.Surface>> shapes,
                                  int shapeIndex, BlockState slope, Sprite sprite, BakedModel wrapped)
             throws ReflectiveOperationException {
-        Identifier id = new Identifier("erydon", "glacium_trim_bronze_block");
+        Identifier id = Identifier.of("erydon", "glacium_trim_bronze_block");
         Block block = Registries.BLOCK.get(id);
         if (block == Blocks.AIR)
             block = Registry.register(Registries.BLOCK, id, new Block(Block.Settings.copy(Blocks.STONE)));
@@ -219,9 +219,9 @@ final class SynapheiaOverlaySelectionLaunchChecks {
     }
 
     private static SynapheiaManifest.Rule rule(Identifier block, String tileFamily) {
-        var tiles = IntStream.range(0, 47).mapToObj(index -> new Identifier("minecraft",
+        var tiles = IntStream.range(0, 47).mapToObj(index -> Identifier.of("minecraft",
                 "optifine/ctm/overlay/" + tileFamily + "/bronze/" + index)).toList();
-        return new SynapheiaManifest.Rule(new Identifier("erydon", "trim_selection_probe"), "fixture",
+        return new SynapheiaManifest.Rule(Identifier.of("erydon", "trim_selection_probe"), "fixture",
                 SynapheiaManifest.Method.OVERLAY_CTM, tiles, Set.of(Direction.values()), Set.of(block), Set.of(),
                 SynapheiaManifest.OverlayShape.SOURCE, SynapheiaManifest.OverlayConnection.RULE, false, 20);
     }
@@ -244,7 +244,7 @@ final class SynapheiaOverlaySelectionLaunchChecks {
 
     private static final class TestSprite extends Sprite {
         TestSprite(SpriteContents contents) {
-            super(new Identifier("erydon", "trim_selection_probe_atlas"), contents, 32, 32, 0, 0);
+            super(Identifier.of("erydon", "trim_selection_probe_atlas"), contents, 32, 32, 0, 0);
         }
     }
 }

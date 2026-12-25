@@ -25,7 +25,7 @@ public final class WindowGothicLaunchChecks {
     private WindowGothicLaunchChecks() {}
 
     public static void run() throws Exception {
-        var block = Registry.register(Registries.BLOCK, new Identifier("erydon", "gothic_window_layout_test"),
+        var block = Registry.register(Registries.BLOCK, Identifier.of("erydon", "gothic_window_layout_test"),
                 new WindowGothicBlock(AbstractBlock.Settings.create().nonOpaque().dynamicBounds()));
         var states = block.getStateManager().getStates();
         require(states.size() == 288, "Unexpected Gothic state count");
@@ -34,13 +34,13 @@ public final class WindowGothicLaunchChecks {
             require(NbtHelper.toBlockState(Registries.BLOCK.getReadOnlyWrapper(), saved) == state,
                     "Gothic window NBT failed to round-trip");
             for (var mirror : BlockMirror.values()) {
-                var reflected = block.mirror(state, mirror);
+                var reflected = state.mirror(mirror);
                 require(block.mirror(reflected, mirror) == state, "Mirror changed the original window");
                 if (secondaryFacing(state) != null) {
                     require(secondaryFacing(reflected) == mirror.apply(secondaryFacing(state)), "Wrong mirrored corner");
                 }
             }
-            require(block.rotate(block.rotate(state, BlockRotation.CLOCKWISE_90),
+            require(block.rotate(state.rotate(BlockRotation.CLOCKWISE_90),
                     BlockRotation.COUNTERCLOCKWISE_90) == state, "Rotation changed window");
             require(layout(state, null, null).topRail() == Wing.NONE, "Detached window has a floating rail");
         }
@@ -80,16 +80,16 @@ public final class WindowGothicLaunchChecks {
                     "Head must follow the panel directly below it");
             require(!leaf.top() && !leaf.bottom() && leaf.wing() == wing && leaf.topRail() == Wing.NONE,
                     "Unexpected moving panel");
-            VoxelShape cap = block.getCollisionShape(state, world, p, ShapeContext.absent());
-            VoxelShape middle = block.getCollisionShape(state, world, p.down(), ShapeContext.absent());
-            require(cap == block.getCollisionShape(state, world, p, ShapeContext.absent()), "Rebuilt cap shape");
+            VoxelShape cap = state.getCollisionShape(world, p, ShapeContext.absent());
+            VoxelShape middle = state.getCollisionShape(world, p.down(), ShapeContext.absent());
+            require(cap == state.getCollisionShape(world, p, ShapeContext.absent()), "Rebuilt cap shape");
             require(contains(cap, face, 8, 4, 2), "Open head is missing its fixed plane");
             if (wing != Wing.NONE) {
                 double x = wing == Wing.LH ? 14.5 : 1.5;
                 require(contains(cap, face, x, 1, 12) && !contains(cap, face, x, 2, 12)
                         && contains(middle, face, x, 8, 12), "Turned leaf and top rail disagree");
             } else if (!corner) {
-                require(middle.isEmpty() && !block.getOutlineShape(state, world, p.down(), ShapeContext.absent()).isEmpty(),
+                require(middle.isEmpty() && !state.getOutlineShape(world, p.down(), ShapeContext.absent()).isEmpty(),
                         "An open centre must be passable and selectable");
                 require(block.getCullingShape(state, world, p.down()).isEmpty(), "Open centre hides its neighbour");
             } else {
@@ -98,11 +98,11 @@ public final class WindowGothicLaunchChecks {
             }
         }
         BlockPos foot = p.down(2);
-        require(contains(block.getCollisionShape(state, world, foot, ShapeContext.absent()), face, 8, .5, 2),
+        require(contains(state.getCollisionShape(world, foot, ShapeContext.absent()), face, 8, .5, 2),
                 "Missing threshold");
         require(!contains(block.getCollisionShape(state.with(SILL_SIDE, SillSide.NONE), world, foot,
                 ShapeContext.absent()), face, 8, .5, 2), "No-sill opening has an obstruction");
-        require(contains(block.getOutlineShape(state, world, foot, ShapeContext.absent()), face, 8, .2, -1),
+        require(contains(state.getOutlineShape(world, foot, ShapeContext.absent()), face, 8, .2, -1),
                 "Outward sill cannot be selected");
     }
 

@@ -29,7 +29,7 @@ public final class CopingHorizontalPlacedMeshLaunchChecks {
                 "assets/erydon/authoring_models/block/coping/georgian/coping_georgian_flat.json");
         if(stream==null) throw new AssertionError("Missing flat coping parent");
         try(var reader=new InputStreamReader(stream,StandardCharsets.UTF_8)) {
-            flatSource=CopingGeometry.parse(JsonParser.parseReader(reader).getAsJsonObject(),new Identifier("erydon","coping"),CopingBlock.Surface.FLAT);
+            flatSource=CopingGeometry.parse(JsonParser.parseReader(reader).getAsJsonObject(),Identifier.of("erydon","coping"),CopingBlock.Surface.FLAT);
         }
         return flatSource;
     }

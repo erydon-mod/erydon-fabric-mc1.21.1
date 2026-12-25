@@ -43,7 +43,7 @@ public final class GothicArchCtmGeometryAudit {
         assertEquals("rock", "aganite_rock", service.gothicArchCtmSetName("aganite_rock_arch_gothic"));
         assertEquals("unrelated", null, service.gothicArchCtmSetName("aganite_arch_modern"));
 
-        Identifier blockId = new Identifier("erydon", "aganite_arch_gothic");
+        Identifier blockId = Identifier.of("erydon", "aganite_arch_gothic");
         if (!GothicArchCtmModelLoadingPlugin.isWorldGothicArchModel(
                 new ModelIdentifier(blockId, "arr=small_top,facing=north,width=1,waterlogged=false"))) {
             throw new IllegalStateException("World Gothic arch model was not classified.");
@@ -53,11 +53,11 @@ public final class GothicArchCtmGeometryAudit {
             throw new IllegalStateException("Inventory Gothic arch must retain its authored icon model.");
         }
         if (GothicArchCtmModelLoadingPlugin.isWorldGothicArchModel(
-                new ModelIdentifier(new Identifier("erydon", "aganite_arch_modern"), "normal"))) {
+                new ModelIdentifier(Identifier.of("erydon", "aganite_arch_modern"), "normal"))) {
             throw new IllegalStateException("Modern arch was classified as Gothic.");
         }
         if (GothicArchCtmModelLoadingPlugin.isWorldGothicArchModel(
-                new ModelIdentifier(new Identifier("minecraft", "stone"), "normal"))) {
+                new ModelIdentifier(Identifier.of("minecraft", "stone"), "normal"))) {
             throw new IllegalStateException("Foreign model was classified as an ERYDON Gothic arch.");
         }
     }
@@ -217,7 +217,7 @@ public final class GothicArchCtmGeometryAudit {
                     JsonElement root = JsonParser.parseReader(
                             new InputStreamReader(input, StandardCharsets.UTF_8));
                     Object model = parse.invoke(null,
-                            new Identifier("erydon", "authoring_models/block/arch/gothic/" + modelName),
+                            Identifier.of("erydon", "authoring_models/block/arch/gothic/" + modelName),
                             root);
                     @SuppressWarnings("unchecked")
                     List<Object> elements = (List<Object>) elementsField.get(model);

@@ -91,7 +91,7 @@ final class CeilingPerimeterLaunchChecks {
     }
 
     private static CeilingBlock ceiling(String path) {
-        return Registry.register(Registries.BLOCK, new Identifier("erydon", path),
+        return Registry.register(Registries.BLOCK, Identifier.of("erydon", path),
                 new CeilingBlock(Block.Settings.copy(Blocks.WHITE_CONCRETE).nonOpaque()));
     }
 

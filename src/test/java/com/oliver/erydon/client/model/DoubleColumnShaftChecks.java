@@ -26,7 +26,7 @@ import static com.oliver.erydon.client.model.DoubleColumnMeshLaunchChecks.requir
 /** Exercise the actual cached meshes, including the exposed end after an edit. */
 final class DoubleColumnShaftChecks {
     static void run(DoubleColumnShaft shaft, DoubleCircularColumnBlock block) {
-        require(shaft != null, "Native Indium shaft did not prepare variants automatically");
+        require(shaft != null, "Native Sodium FRAPI shaft did not prepare variants automatically");
         checkTerrainFormat();
         int[] counts = new int[4];
         for (int x = 0; x < 2; x++) for (int z = 0; z < 2; z++) {
@@ -74,17 +74,17 @@ final class DoubleColumnShaftChecks {
 
     private static void checkTerrainFormat() {
         var settings = net.irisshaders.iris.shaderpack.materialmap.WorldRenderingSettings.INSTANCE;
-        boolean extended = settings.shouldUseExtendedVertexFormat();
+        var original = settings.getVertexFormat();
         boolean pendingReload = settings.isReloadRequired();
         try {
-            settings.setUseExtendedVertexFormat(false);
+            settings.setVertexFormat(net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkMeshFormats.COMPACT);
             require(standardTerrainFormat(), "Standard terrain excluded with Iris installed");
-            settings.setUseExtendedVertexFormat(true);
+            settings.setVertexFormat(net.irisshaders.iris.vertices.sodium.terrain.FormatAnalyzer.createFormat(true, true, true, true));
             require(!standardTerrainFormat(), "Shader terrain lost full geometry");
-            settings.setUseExtendedVertexFormat(false);
+            settings.setVertexFormat(net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkMeshFormats.COMPACT);
             require(standardTerrainFormat(), "Stale shader format after disabling shaders");
         } finally {
-            settings.setUseExtendedVertexFormat(extended);
+            settings.setVertexFormat(original);
             if (!pendingReload) settings.clearReloadRequired();
         }
     }

@@ -6,15 +6,15 @@ import java.util.regex.Pattern
 import java.util.zip.ZipFile
 
 def expectedModMenuEntrypoint = 'com.oliver.erydon.client.config.ErydonModMenuIntegration'
-def expectedModMenuVersion = '7.2.2'
+def expectedModMenuVersion = '11.0.3'
 def expectedLicenses = ['LicenseRef-Oliver-Restricted-1.0']
 def languageCodes = ['en_us', 'de_de', 'es_es'] + ['fr_fr', 'ja_jp'].findAll { code ->
     file("src/main/resources/assets/erydon/lang/${code}.json").isFile()
 }
 def expectedContact = [
         homepage: 'https://erydon.co.uk',
-        issues  : 'https://github.com/erydon-mod/erydon/issues',
-        sources : 'https://github.com/erydon-mod/erydon'
+        issues  : 'https://github.com/erydon-mod/erydon-fabric-mc1.21.1/issues',
+        sources : 'https://github.com/erydon-mod/erydon-fabric-mc1.21.1'
 ]
 def additionalInspirationPhotos = [
         'spiral-stair-tower', 'garden-pavilion', 'bridge-at-sunset', 'courtyard-from-above',

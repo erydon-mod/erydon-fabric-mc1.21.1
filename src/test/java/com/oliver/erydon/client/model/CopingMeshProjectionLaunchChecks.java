@@ -16,7 +16,7 @@ import java.nio.charset.StandardCharsets;
 public final class CopingMeshProjectionLaunchChecks {
     public static void run() throws Exception {
         int[] checked={0},changedNormals={0},smoothNormals={0};
-        Identifier id=new Identifier("erydon","glacium_coping_georgian");
+        Identifier id=Identifier.of("erydon","glacium_coping_georgian");
         for(var profile:CopingBlock.Surface.values()) {
             if(profile.aligned()) continue;
             var authored=profile.authoringProfile();

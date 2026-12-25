@@ -1,12 +1,12 @@
 package com.oliver.erydon.client.compat.sodium;
 
 import com.oliver.erydon.mixin.ErydonMixinPlugin;
-import me.jellysquid.mods.sodium.client.gl.attribute.GlVertexAttributeFormat;
-import me.jellysquid.mods.sodium.client.gl.attribute.GlVertexFormat;
-import me.jellysquid.mods.sodium.client.render.chunk.vertex.builder.ChunkMeshBufferBuilder;
-import me.jellysquid.mods.sodium.client.render.chunk.vertex.format.ChunkMeshAttribute;
-import me.jellysquid.mods.sodium.client.render.chunk.vertex.format.ChunkVertexEncoder;
-import me.jellysquid.mods.sodium.client.render.chunk.vertex.format.ChunkVertexType;
+import net.caffeinemc.mods.sodium.client.gl.attribute.GlVertexAttributeFormat;
+import net.caffeinemc.mods.sodium.client.gl.attribute.GlVertexFormat;
+import net.caffeinemc.mods.sodium.client.render.chunk.vertex.builder.ChunkMeshBufferBuilder;
+import net.caffeinemc.mods.sodium.client.render.vertex.VertexFormatAttribute;
+import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkVertexEncoder;
+import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkVertexType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.LogEvent;
 import org.apache.logging.log4j.core.appender.AbstractAppender;
@@ -43,7 +43,7 @@ public final class SodiumChunkBufferDiagnosticsLaunchChecks {
         var capture = new Capture(); capture.start();
         boolean additive = logger.isAdditive(); logger.setAdditive(false); logger.addAppender(capture);
         try {
-            growth(20); growth(40);
+            for (int stride : new int[]{20, 24, 28, 32, 36, 40}) growth(stride);
             require(capture.events.isEmpty(), "Successful allocations emitted diagnostics");
             failure(enabled, capture);
         } finally {
@@ -51,7 +51,7 @@ public final class SodiumChunkBufferDiagnosticsLaunchChecks {
             logger.removeAppender(capture); logger.setAdditive(additive); capture.stop();
         }
         System.out.println("ERYDON_SODIUM_CHUNK_ALLOCATION_DIAGNOSTICS_OK enabled=" + enabled
-                + " actualMixedBuilder=true strides=20/40 maximumRealBufferBytes=640"
+                + " actualMixedBuilder=true strides=20/24/28/32/36/40 maximumRealBufferBytes=640"
                 + " preservedPayload=true originalOomeIdentity=true allocationCalls=exactlyOnce logging=bounded");
     }
 
@@ -61,7 +61,7 @@ public final class SodiumChunkBufferDiagnosticsLaunchChecks {
         try {
             builder.start(7);
             var vertices = ChunkVertexEncoder.Vertex.uninitializedQuad();
-            for (int quad = 0; quad < 3; quad++) builder.push(vertices, null);
+            for (int quad = 0; quad < 3; quad++) builder.push(vertices, 0);
             require(FailureControl.calls == 3, "Original allocation must execute once for each start/growth");
             require(builder.count() == 12, "Vertex count changed");
             require(integer(builder, "vertexCapacity") == 16, "Growth capacity changed");
@@ -77,7 +77,7 @@ public final class SodiumChunkBufferDiagnosticsLaunchChecks {
         ChunkMeshBufferBuilder builder = builder(40);
         try {
             builder.start(7);
-            for (int quad = 0; quad < 3; quad++) builder.push(ChunkVertexEncoder.Vertex.uninitializedQuad(), null);
+            for (int quad = 0; quad < 3; quad++) builder.push(ChunkVertexEncoder.Vertex.uninitializedQuad(), 0);
             ByteBuffer originalBuffer = buffer(builder);
             var reallocate = ChunkMeshBufferBuilder.class.getDeclaredMethod("reallocate", int.class); reallocate.setAccessible(true);
             FailureControl.fail = true;
@@ -113,10 +113,9 @@ public final class SodiumChunkBufferDiagnosticsLaunchChecks {
     }
 
     private static ChunkMeshBufferBuilder builder(int stride) {
-        var format = GlVertexFormat.builder(ChunkMeshAttribute.class, stride);
-        // Test encoder uses raw bytes; complete but overlapping attributes never reach a graphics command.
-        for (var attribute : ChunkMeshAttribute.values())
-            format.addElement(attribute, 0, GlVertexAttributeFormat.UNSIGNED_BYTE, 1, false, false);
+        var format = GlVertexFormat.builder(stride);
+        // The test encoder writes raw bytes and never issues a draw.
+        format.addElement(new VertexFormatAttribute("probe", GlVertexAttributeFormat.UNSIGNED_BYTE, 1, false, false), 0, 0);
         var vertexFormat = format.build(); int[] quad = {0};
         ChunkVertexEncoder encoder = (pointer, material, vertices, section) -> {
             int seed = quad[0]++;
@@ -124,7 +123,7 @@ public final class SodiumChunkBufferDiagnosticsLaunchChecks {
             return pointer + 4L * stride;
         };
         return new ChunkMeshBufferBuilder(new ChunkVertexType() {
-            @Override public GlVertexFormat<ChunkMeshAttribute> getVertexFormat() { return vertexFormat; }
+            @Override public GlVertexFormat getVertexFormat() { return vertexFormat; }
             @Override public ChunkVertexEncoder getEncoder() { return encoder; }
         }, 4);
     }

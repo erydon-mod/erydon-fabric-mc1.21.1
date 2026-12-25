@@ -163,7 +163,7 @@ public final class SpiralStairMovementLaunchChecks implements PreLaunchEntrypoin
                     : new Box(1.005, -.11, 1.01, 1.012, -.09, 1.02)).offset(owner);
             Iterable<?> results;
             if (lithium) {
-                Class<?> type = Class.forName("me.jellysquid.mods.lithium.common.entity.movement.ChunkAwareBlockCollisionSweeper");
+                Class<?> type = Class.forName("net.caffeinemc.mods.lithium.common.entity.movement.ChunkAwareBlockCollisionSweeper");
                 var sweeper = type.getConstructor(net.minecraft.world.World.class, Entity.class, Box.class)
                         .newInstance(world, null, query);
                 results = (Iterable<?>) type.getMethod("collectAll").invoke(sweeper);
@@ -318,7 +318,7 @@ public final class SpiralStairMovementLaunchChecks implements PreLaunchEntrypoin
         @Override public boolean isDescending() { return false; }
         @Override public boolean isSneaking() { return false; }
         @Override public float getStepHeight() { return .6F; }
-        @Override protected void initDataTracker() { }
+        @Override protected void initDataTracker(net.minecraft.entity.data.DataTracker.Builder builder) { }
         @Override protected void readCustomDataFromNbt(NbtCompound nbt) { }
         @Override protected void writeCustomDataToNbt(NbtCompound nbt) { }
     }

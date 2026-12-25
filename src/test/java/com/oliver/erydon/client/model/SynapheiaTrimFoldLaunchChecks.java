@@ -12,7 +12,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.enums.BlockHalf;
 import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -543,9 +543,9 @@ final class SynapheiaTrimFoldLaunchChecks {
 
     private record Family(String metal, Block stair, Block lower, Block upper, Block cube) {
         SynapheiaManifest.Rule rule() {
-            return new SynapheiaManifest.Rule(new Identifier("erydon", "trim_fold_probe_" + metal),
+            return new SynapheiaManifest.Rule(Identifier.of("erydon", "trim_fold_probe_" + metal),
                     "fixture", SynapheiaManifest.Method.OVERLAY_CTM,
-                    IntStream.range(0, 47).mapToObj(i -> new Identifier("minecraft",
+                    IntStream.range(0, 47).mapToObj(i -> Identifier.of("minecraft",
                             "optifine/ctm/overlay/trim/" + metal + "/" + i)).toList(),
                     Set.of(Direction.values()), Set.of(id(stair), id(lower), id(upper), id(cube)), Set.of(),
                     SynapheiaManifest.OverlayShape.SOURCE, SynapheiaManifest.OverlayConnection.RULE, true, 20);
@@ -560,7 +560,7 @@ final class SynapheiaTrimFoldLaunchChecks {
     }
 
     private static Block fixture(String path, String form) {
-        Identifier id = new Identifier("erydon", path);
+        Identifier id = Identifier.of("erydon", path);
         Block block = Registries.BLOCK.get(id);
         if (block != Blocks.AIR) {
             return block;
@@ -605,8 +605,8 @@ final class SynapheiaTrimFoldLaunchChecks {
             emit = SynapheiaRepeatBakedModel.class.getDeclaredMethod("emitSourceOverlay", QuadEmitter.class,
                     SynapheiaNeighbourCache.class, Map.class, BlockState.class, BlockPos.class, source);
             emit.setAccessible(true);
-            contents = new SpriteContents(new Identifier("erydon", "trim_fold_probe"),
-                    new SpriteDimensions(16, 16), new NativeImage(16, 16, false), AnimationResourceMetadata.EMPTY);
+            contents = new SpriteContents(Identifier.of("erydon", "trim_fold_probe"),
+                    new SpriteDimensions(16, 16), new NativeImage(16, 16, false), ResourceMetadata.NONE);
             sprites = IntStream.range(0, 47).mapToObj(i -> (Sprite) new ProbeSprite(contents, i)).toList();
         }
 
@@ -644,7 +644,7 @@ final class SynapheiaTrimFoldLaunchChecks {
 
     private static final class ProbeSprite extends Sprite {
         ProbeSprite(SpriteContents contents, int index) {
-            super(new Identifier("erydon", "trim_fold_probe_atlas"), contents, 16 * 47, 16, index * 16, 0);
+            super(Identifier.of("erydon", "trim_fold_probe_atlas"), contents, 16 * 47, 16, index * 16, 0);
         }
     }
 

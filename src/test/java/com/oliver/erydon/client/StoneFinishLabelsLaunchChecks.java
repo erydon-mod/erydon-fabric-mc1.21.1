@@ -44,7 +44,7 @@ public final class StoneFinishLabelsLaunchChecks {
             for (var language : words.entrySet()) {
                 JsonObject labels, original;
                 try (var input = pack.open(ResourceType.CLIENT_RESOURCES,
-                        new Identifier("erydon", "lang/" + language.getKey() + ".json")).get();
+                        Identifier.of("erydon", "lang/" + language.getKey() + ".json")).get();
                      var source = StoneFinishLabelsLaunchChecks.class.getResourceAsStream(
                              "/assets/erydon/lang/" + language.getKey() + ".json")) {
                     labels = JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8)).getAsJsonObject();

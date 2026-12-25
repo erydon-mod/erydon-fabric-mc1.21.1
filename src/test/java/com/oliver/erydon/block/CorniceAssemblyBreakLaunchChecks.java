@@ -45,9 +45,9 @@ public final class CorniceAssemblyBreakLaunchChecks {
         states.put(pos.north(), Blocks.STONE.getDefaultState());
         states.put(pos.west(), Blocks.STONE.getDefaultState());
         states.put(pos.up(), Blocks.STONE.getDefaultState());
-        BlockState selected = Registries.BLOCK.get(new Identifier("erydon", "glacium_cornice_modern")).getDefaultState()
+        BlockState selected = Registries.BLOCK.get(Identifier.of("erydon", "glacium_cornice_modern")).getDefaultState()
                 .with(CorniceBlock.FACING, Direction.NORTH);
-        BlockState retained = Registries.BLOCK.get(new Identifier("erydon", "glacium_cornice_georgian")).getDefaultState()
+        BlockState retained = Registries.BLOCK.get(Identifier.of("erydon", "glacium_cornice_georgian")).getDefaultState()
                 .with(CorniceBlock.FACING, Direction.WEST);
         BlockState cover = CorniceAssemblyLaunchChecks.coverBlock().getDefaultState()
                 .with(CoverBlock.ATTACH, Direction.UP).with(CoverBlock.SIZE, CoverBlock.CoverSize.SMALL);
@@ -199,7 +199,7 @@ public final class CorniceAssemblyBreakLaunchChecks {
         BlockState fastPart, harvestable, lastSpeed, lastHarvest;
         boolean creative = true;
         float yaw = 180;
-        private TestPlayer() { super(null, null, null); }
+        private TestPlayer() { super(null, null, null, null); }
         @Override public ServerWorld getServerWorld() { return fixture; }
         @Override public World getWorld() { return fixture; }
         @Override public ItemStack getMainHandStack() { return held; }
@@ -216,7 +216,7 @@ public final class CorniceAssemblyBreakLaunchChecks {
     /** Capture the pinned router's actual packet path without opening a socket or allocating player storage. */
     private static final class TestNetwork extends ServerPlayNetworkHandler {
         int packets;
-        private TestNetwork() { super(null, null, null); }
+        private TestNetwork() { super(null, null, null, null); }
         @Override public void sendPacket(Packet<?> packet) {
             require(packet instanceof BlockUpdateS2CPacket, "Canceled shared break emitted an unexpected packet type");
             packets++;

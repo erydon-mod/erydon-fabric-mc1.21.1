@@ -66,9 +66,9 @@ final class GlazingShallowSlopeLaunchChecks {
                     for (BlockHalf half : BlockHalf.values()) for (boolean water : new boolean[]{false, true}) {
                         BlockState state = block.getDefaultState().with(FACING, facing).with(SHAPE, shape)
                                 .with(HALF, half).with(WATERLOGGED, water);
-                        require(block.getOutlineShape(state, world, BlockPos.ORIGIN, null) == fixed,
+                        require(state.getOutlineShape(world, BlockPos.ORIGIN, null) == fixed,
                                 "Saved half changed targeting: " + id + " " + state);
-                        require(block.getCollisionShape(state, world, BlockPos.ORIGIN, null) == fixed,
+                        require(state.getCollisionShape(world, BlockPos.ORIGIN, null) == fixed,
                                 "Collision and targeting diverged");
                         require((block.getFluidState(state).getFluid() == Fluids.WATER) == water, "Saved waterlogging changed");
                         String key = "half=" + half.asString() + ",shape=" + shape.asString() + ",facing=" + facing.asString()
@@ -78,7 +78,7 @@ final class GlazingShallowSlopeLaunchChecks {
                         samples += shape == SlopeShape.STRAIGHT ? checkMesh(fixed, render, id + " " + key)
                                 : checkSmoothCorner(fixed, variant, facing, shape, half, id + " " + key);
                         for (BlockRotation rotation : BlockRotation.values()) {
-                            require(block.rotate(state, rotation).get(FACING) == rotation.rotate(facing), "Rotation changed facing");
+                            require(state.rotate(rotation).get(FACING) == rotation.rotate(facing), "Rotation changed facing");
                         }
                         states++;
                     }

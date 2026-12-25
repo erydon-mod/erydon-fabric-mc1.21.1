@@ -12,19 +12,20 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SodiumArenaUploadCompatTest {
     @Test void actualPinnedSodiumHasTheUnfixedContractAndOtherVersionsAreExcluded() {
-        assertTrue(SodiumArenaUploadCompat.supported("0.5.13+mc1.20.1"));
+        assertTrue(SodiumArenaUploadCompat.supported("0.6.13+mc1.21.1"));
         for (String version : new String[]{"0.5.12+mc1.20.1", "0.5.13", "0.5.13+mc1.20.4", "0.6.0", "0.7.0", ""}) {
             assertFalse(SodiumArenaUploadCompat.supported(version), version);
         }
     }
 
     @Test void compactAndIrisStridesCountWholeVerticesWithoutByteSumOverflow() {
-        for (int stride : new int[]{20, 40}) {
+        for (int stride : new int[]{20, 24, 28, 32, 36, 40}) {
             assertEquals(0, SodiumArenaUploadCompat.elements(0, stride));
             assertEquals(4, SodiumArenaUploadCompat.elements(4 * stride, stride));
             // These stand-in lengths allocate no buffers. The original 2.4GB byte sum wraps negative.
-            assertTrue(IntStream.of(1_200_000_000, 1_200_000_000).sum() < 0);
-            assertEquals(2_400_000_000L / stride, IntStream.of(1_200_000_000, 1_200_000_000)
+            int length = (1_200_000_000 / stride) * stride;
+            assertTrue(IntStream.of(length, length).sum() < 0);
+            assertEquals(2L * length / stride, IntStream.of(length, length)
                     .map(bytes -> SodiumArenaUploadCompat.elements(bytes, stride)).sum());
         }
         assertThrows(IllegalArgumentException.class, () -> SodiumArenaUploadCompat.elements(80, 0));
@@ -75,12 +76,12 @@ class SodiumArenaUploadCompatTest {
                     }
                 }
                 if (name.startsWith("net.minecraft.") || name.startsWith("net.fabricmc.")
-                        || name.startsWith("me.jellysquid.") || name.startsWith("net.irisshaders.")) throw new ClassNotFoundException(name);
+                        || name.startsWith("net.caffeinemc.mods.sodium.") || name.startsWith("net.irisshaders.")) throw new ClassNotFoundException(name);
                 return super.loadClass(name, resolve);
             }
         };
         assertEquals(Boolean.TRUE, Class.forName(helper, true, isolated).getMethod("supported", String.class)
-                .invoke(null, "0.5.13+mc1.20.1"));
+                .invoke(null, "0.6.13+mc1.21.1"));
     }
 
     private static ClassNode read() throws Exception {

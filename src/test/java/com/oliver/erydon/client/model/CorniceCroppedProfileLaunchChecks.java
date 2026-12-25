@@ -9,7 +9,7 @@ import net.minecraft.client.render.model.BakedQuadFactory;
 import net.minecraft.client.render.model.ModelRotation;
 import net.minecraft.client.render.model.json.JsonUnbakedModel;
 import net.minecraft.client.render.model.json.ModelElement;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -31,7 +31,7 @@ public final class CorniceCroppedProfileLaunchChecks {
     public static void run() throws Exception {
         for(String style:List.of("modern","georgian","byzantine","gothic")) {
             String templateStyle=style.equals("byzantine")?"guilloche":style;
-            Identifier id=new Identifier("erydon","block/cornice/"+templateStyle+"/cornice_"+templateStyle+"_straight");
+            Identifier id=Identifier.of("erydon","block/cornice/"+templateStyle+"/cornice_"+templateStyle+"_straight");
             JsonUnbakedModel model;
             try(var reader=new InputStreamReader(CorniceCroppedProfileLaunchChecks.class.getClassLoader()
                     .getResourceAsStream("assets/erydon/models/"+id.getPath()+".json"),StandardCharsets.UTF_8)) {
@@ -39,15 +39,15 @@ public final class CorniceCroppedProfileLaunchChecks {
             var textures=new com.google.gson.JsonObject();textures.addProperty("stone","erydon:cornice_probe");json.add("textures",textures);
             model=JsonUnbakedModel.deserialize(json.toString());
             }
-            for(int resolution:new int[]{16,32,64})try(var contents=new SpriteContents(new Identifier("erydon","crop_probe"),
-                    new SpriteDimensions(resolution,resolution),new NativeImage(resolution,resolution,false),AnimationResourceMetadata.EMPTY)) {
+            for(int resolution:new int[]{16,32,64})try(var contents=new SpriteContents(Identifier.of("erydon","crop_probe"),
+                    new SpriteDimensions(resolution,resolution),new NativeImage(resolution,resolution,false),ResourceMetadata.NONE)) {
                 Sprite sprite=new ProbeSprite(contents,resolution);
                 List<BakedQuad> source=new ArrayList<>();BakedQuadFactory factory=new BakedQuadFactory();
                 for(var element:model.getElements())for(var face:element.faces.entrySet())source.add(factory.bake(element.from,element.to,
-                        face.getValue(),sprite,face.getKey(),ModelRotation.X0_Y0,element.rotation,element.shade,id));
+                        face.getValue(),sprite,face.getKey(),ModelRotation.X0_Y0,element.rotation,element.shade));
                 List<BakedQuad> volumes=CorniceProfileVolumes.bake(model,ignored->sprite,id);
                 int[][] before=source.stream().map(q->q.getVertexData().clone()).toArray(int[][]::new);
-                CorniceBlock block=(CorniceBlock)Registries.BLOCK.get(new Identifier("erydon","glacium_cornice_"+style));
+                CorniceBlock block=(CorniceBlock)Registries.BLOCK.get(Identifier.of("erydon","glacium_cornice_"+style));
                 for(var shape:CorniceBlock.CorniceShape.values())if(shape.isHalfSupport())for(Direction facing:Direction.Type.HORIZONTAL) {
                     BlockState state=block.getDefaultState().with(CorniceBlock.SHAPE,shape).with(CorniceBlock.FACING,facing);
                     var segment=CorniceConnections.nativeComponents(state).get(0);
@@ -102,7 +102,7 @@ public final class CorniceCroppedProfileLaunchChecks {
         int cell=(int)Math.floor(centre),row=(int)Math.floor(centreY);
         for(int i=0;i<4;i++){
             double local=value(quad,i,axis)-cell,u=face==Direction.NORTH||face==Direction.EAST?1-local:local,v=1-(value(quad,i,1)-row);
-            require(Math.abs(value(quad,i,4)-sprite.getFrameU(u*16))<.000001&&Math.abs(value(quad,i,5)-sprite.getFrameV(v*16))<.000001,
+            require(Math.abs(value(quad,i,4)-sprite.getFrameU((float) u))<.000001&&Math.abs(value(quad,i,5)-sprite.getFrameV((float) v))<.000001,
                     "New cap changed its physical world-plane UV scale or phase");
         }
     }
@@ -171,7 +171,7 @@ public final class CorniceCroppedProfileLaunchChecks {
     private static float value(BakedQuad q,int i,int slot){return Float.intBitsToFloat(q.getVertexData()[i*8+slot]);}
     private static void require(boolean value,String message){if(!value)throw new AssertionError(message);}
     private static final class ProbeSprite extends Sprite {
-        ProbeSprite(SpriteContents contents,int size){super(new Identifier("erydon","crop_probe_atlas"),contents,size*4,size*4,size,size*2);}
+        ProbeSprite(SpriteContents contents,int size){super(Identifier.of("erydon","crop_probe_atlas"),contents,size*4,size*4,size,size*2);}
         @Override public float getAnimationFrameDelta(){return 0;}
     }
 }

@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SodiumChunkBufferDiagnosticsTest {
     @Test void pinnedAllocationContractIsAcceptedAndOtherVersionsAreExcluded() {
-        assertTrue(SodiumChunkBufferDiagnostics.supported("0.5.13+mc1.20.1"));
+        assertTrue(SodiumChunkBufferDiagnostics.supported("0.6.13+mc1.21.1"));
         for (String version : new String[]{"0.5.12+mc1.20.1", "0.5.13", "0.5.13+mc1.20.4", "0.6.0", ""}) {
             assertFalse(SodiumChunkBufferDiagnostics.supported(version), version);
         }
@@ -32,7 +32,7 @@ class SodiumChunkBufferDiagnosticsTest {
     }
 
     @Test void actualIntegerBytesAndMathematicalBytesDistinguishOverflowWithoutAllocatingBuffers() {
-        for (int stride : new int[]{20, 40}) {
+        for (int stride : new int[]{20, 24, 28, 32, 36, 40}) {
             var small = SodiumChunkBufferDiagnostics.fields(4 * stride, 8 * stride, 8, stride, 4, 4);
             assertEquals(4, small.currentVertices());
             assertEquals(4, small.previousVertexCapacity());

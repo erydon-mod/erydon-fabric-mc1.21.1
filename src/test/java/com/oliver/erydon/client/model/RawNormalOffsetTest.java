@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class RawNormalOffsetTest {
-    private static final Identifier SOURCE = new Identifier("erydon", "authoring_models/normal_offset_test.json");
+    private static final Identifier SOURCE = Identifier.of("erydon", "authoring_models/normal_offset_test.json");
 
     @Test
     void decorationOffsetFollowsTheTransformedNormalAndKeepsDefaultTexturePhase() {

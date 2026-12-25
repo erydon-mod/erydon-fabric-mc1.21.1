@@ -179,6 +179,11 @@ dependencies {
 
 
 loom {
+    // Loom otherwise adds the optional Daedalon-only finial probe to remapJar.
+    mixin {
+        add sourceSets.main, "${base.archivesName.get()}-refmap.json"
+        add sourceSets.test, "test-${base.archivesName.get()}-refmap.json"
+    }
     runs {
         client {
             programArgs '--gameDir', file('run-dev').absolutePath
@@ -978,8 +983,4 @@ apply from: 'gradle/erydon-failure-diagnostics.gradle'
 tasks.withType(AbstractArchiveTask).configureEach {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.compilerArgs += ['-Xmaxerrs', '3000']
 }

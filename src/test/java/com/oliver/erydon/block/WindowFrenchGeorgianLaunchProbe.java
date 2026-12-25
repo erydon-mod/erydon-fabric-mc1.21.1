@@ -53,7 +53,7 @@ public final class WindowFrenchGeorgianLaunchProbe implements PreLaunchEntrypoin
     }
 
     public static void run() throws Exception {
-        var block = Registry.register(Registries.BLOCK, new Identifier("erydon", "aganite_window_french_georgian"),
+        var block = Registry.register(Registries.BLOCK, Identifier.of("erydon", "aganite_window_french_georgian"),
                 new WindowFrenchGeorgianBlock(AbstractBlock.Settings.create().nonOpaque().dynamicBounds()));
         int legacyStates = states(block);
         GeorgianWindowMigrationChecks.run();
@@ -315,7 +315,7 @@ public final class WindowFrenchGeorgianLaunchProbe implements PreLaunchEntrypoin
         boolean hadLeft = original.containsKey(pos.offset(right.getOpposite()));
         boolean hadRight = original.containsKey(pos.offset(right));
         for (BlockMirror mirror : BlockMirror.values()) {
-            BlockState mirrored = block.mirror(state, mirror);
+            BlockState mirrored = state.mirror(mirror);
             require(block.mirror(mirrored, mirror) == state, "Mirroring is not reversible");
             require(mirrored.get(FACING) == mirror.apply(state.get(FACING)), "Wrong mirrored facing");
             require(mirrored.get(SILL_SIDE) == state.get(SILL_SIDE), "Mirroring changed inward/outward sill selection");
@@ -330,7 +330,7 @@ public final class WindowFrenchGeorgianLaunchProbe implements PreLaunchEntrypoin
             require(resolved(world, pos).equals(layout(expectedMirror, bottom)), "Wrong mirrored window layout");
         }
         for (BlockRotation rotation : BlockRotation.values()) {
-            require(block.rotate(state, rotation) == state.with(FACING, rotation.rotate(state.get(FACING))),
+            require(state.rotate(rotation) == state.with(FACING, rotation.rotate(state.get(FACING))),
                     "Rotation changed an independent window setting");
         }
     }
@@ -596,7 +596,7 @@ public final class WindowFrenchGeorgianLaunchProbe implements PreLaunchEntrypoin
     }
 
     private static VoxelShape collision(WindowFrenchGeorgianBlock block, BlockState state) {
-        return block.getCollisionShape(state, null, BlockPos.ORIGIN, null);
+        return state.getCollisionShape(null, BlockPos.ORIGIN, null);
     }
     private static boolean contains(VoxelShape shape, double[] point) {
         return shape.getBoundingBoxes().stream().anyMatch(box -> box.contains(point[0], point[1], point[2]));
@@ -616,7 +616,7 @@ public final class WindowFrenchGeorgianLaunchProbe implements PreLaunchEntrypoin
     static TestWorld world() throws Exception {
         TestWorld world = DoubleColumnRepairLaunchProbe.allocate(TestWorld.class);
         world.states = new HashMap<>();
-        world.persistentStates = new PersistentStateManager(new java.io.File("in-memory-window-state"), null);
+        world.persistentStates = new PersistentStateManager(new java.io.File("in-memory-window-state"), null, net.minecraft.registry.DynamicRegistryManager.EMPTY);
         return world;
     }
     static final class TestWorld extends ServerWorld {

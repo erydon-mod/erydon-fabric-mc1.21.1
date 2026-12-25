@@ -22,7 +22,7 @@ import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
 import net.minecraft.client.texture.SpriteDimensions;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -54,9 +54,9 @@ public final class GeorgianWindowRenderingLaunchChecks {
         if (RendererAccess.INSTANCE.getRenderer() == null) RendererAccess.INSTANCE.registerRenderer(IndigoRenderer.INSTANCE);
         Field singleton = field(MinecraftClient.class, "instance");
         Object previous = singleton.get(null);
-        try (SpriteContents contents = new SpriteContents(new Identifier("erydon", "window_probe"),
-                new SpriteDimensions(16, 16), new NativeImage(16, 16, false), AnimationResourceMetadata.EMPTY)) {
-            Sprite sprite = new Sprite(new Identifier("erydon", "window_probe_atlas"), contents, 64, 64, 16, 32) {};
+        try (SpriteContents contents = new SpriteContents(Identifier.of("erydon", "window_probe"),
+                new SpriteDimensions(16, 16), new NativeImage(16, 16, false), ResourceMetadata.NONE)) {
+            Sprite sprite = new Sprite(Identifier.of("erydon", "window_probe_atlas"), contents, 64, 64, 16, 32) {};
             Lookup models = new Lookup();
             Map<BakedModel, Identifier> ids = new IdentityHashMap<>();
             for (String suffix : WindowFrenchGeorgianBakedModel.MODEL_SUFFIXES) {
@@ -242,7 +242,7 @@ public final class GeorgianWindowRenderingLaunchChecks {
             System.out.println("ERYDON_GEORGIAN_FRAME_DEPTH_OK alignedFrames=" + alignedFrames
                     + " outwardSills=" + outwardSills + " fixedDepth=4px cornerPost=4x4px Fabric+Axiom=bothPlanes");
             var arch = (com.oliver.erydon.block.WindowArchBlock) net.minecraft.registry.Registries.BLOCK.get(
-                    new Identifier("erydon", "aganite_window_arch"));
+                    Identifier.of("erydon", "aganite_window_arch"));
             for (String suffix : WindowArchBakedModel.MODEL_SUFFIXES) {
                 Identifier id = WindowArchBakedModel.modelId("aganite_window_arch", suffix);
                 BakedModel model = component("arch", suffix, sprite);
@@ -703,9 +703,9 @@ public final class GeorgianWindowRenderingLaunchChecks {
         int checked = 0;
         var material = IndigoRenderer.INSTANCE.materialFinder().find();
         for (String texture : new String[]{"block/aganite_block", "block/glazing_silver", "block/glazing_crystal"}) {
-            try (SpriteContents contents = new SpriteContents(new Identifier("erydon", texture),
-                    new SpriteDimensions(16, 16), new NativeImage(16, 16, false), AnimationResourceMetadata.EMPTY)) {
-                Sprite sprite = new Sprite(new Identifier("erydon", "sill_uv_probe_atlas"), contents, 64, 64, 16, 32) {};
+            try (SpriteContents contents = new SpriteContents(Identifier.of("erydon", texture),
+                    new SpriteDimensions(16, 16), new NativeImage(16, 16, false), ResourceMetadata.NONE)) {
+                Sprite sprite = new Sprite(Identifier.of("erydon", "sill_uv_probe_atlas"), contents, 64, 64, 16, 32) {};
                 SpriteFinder finder = (SpriteFinder) Proxy.newProxyInstance(SpriteFinder.class.getClassLoader(),
                         new Class<?>[]{SpriteFinder.class}, (proxy, method, args) -> sprite);
                 for (Direction facing : Direction.Type.HORIZONTAL) for (Direction face : new Direction[]{Direction.UP, Direction.DOWN}) {
@@ -724,8 +724,8 @@ public final class GeorgianWindowRenderingLaunchChecks {
                             data[at + 1] = Float.floatToRawIntBits(.25F);
                             data[at + 2] = Float.floatToRawIntBits((float) before[1]);
                             data[at + 3] = -1;
-                            data[at + 4] = Float.floatToRawIntBits(sprite.getFrameU(vertex < 2 ? 2 : 14));
-                            data[at + 5] = Float.floatToRawIntBits(sprite.getFrameV(vertex % 2 == 0 ? 3 : 13));
+                            data[at + 4] = Float.floatToRawIntBits(sprite.getFrameU((vertex < 2 ? 2 : 14) / 16.0F));
+                            data[at + 5] = Float.floatToRawIntBits(sprite.getFrameV((vertex % 2 == 0 ? 3 : 13) / 16.0F));
                         }
                         BakedQuad source = new BakedQuad(data, -1, face, sprite, true);
                         BakedQuad fallback = WindowSillTransform.translate(source, facing);
@@ -753,9 +753,9 @@ public final class GeorgianWindowRenderingLaunchChecks {
                                             && Math.abs(Float.intBitsToFloat(fallback.getVertexData()[at]) - expected[vertex][0]) < .000001
                                             && Math.abs(Float.intBitsToFloat(fallback.getVertexData()[at + 2]) - expected[vertex][1]) < .000001,
                                     "Native/fallback sill translation moved a quad away from its frame");
-                            float expectedU = project ? sprite.getFrameU(u[vertex] + sprite.getAnimationFrameDelta() * (centreU - u[vertex]))
+                            float expectedU = project ? sprite.getFrameU((u[vertex] + sprite.getAnimationFrameDelta() * (centreU - u[vertex])) / 16.0F)
                                     : Float.intBitsToFloat(data[at + 4]);
-                            float expectedV = project ? sprite.getFrameV(v[vertex] + sprite.getAnimationFrameDelta() * (centreV - v[vertex]))
+                            float expectedV = project ? sprite.getFrameV((v[vertex] + sprite.getAnimationFrameDelta() * (centreV - v[vertex])) / 16.0F)
                                     : Float.intBitsToFloat(data[at + 5]);
                             require(Math.abs(mutable.u(vertex) - expectedU) < .000001
                                             && Math.abs(mutable.v(vertex) - expectedV) < .000001
@@ -847,9 +847,9 @@ public final class GeorgianWindowRenderingLaunchChecks {
         var factory = new BakedQuadFactory();
         for (var element : model.getElements()) for (var entry : element.faces.entrySet()) {
             BakedQuad quad = factory.bake(element.from, element.to, entry.getValue(), sprite, entry.getKey(),
-                    ModelRotation.X0_Y0, element.rotation, element.shade, new Identifier("erydon", "window/" + suffix));
-            (entry.getValue().cullFace == null ? unculled
-                    : culled.computeIfAbsent(entry.getValue().cullFace, ignored -> new ArrayList<>())).add(quad);
+                    ModelRotation.X0_Y0, element.rotation, element.shade);
+            (entry.getValue().cullFace() == null ? unculled
+                    : culled.computeIfAbsent(entry.getValue().cullFace(), ignored -> new ArrayList<>())).add(quad);
         }
         BakedModel original = (BakedModel) Proxy.newProxyInstance(BakedModel.class.getClassLoader(), new Class<?>[]{BakedModel.class},
                 (proxy, method, args) -> {
@@ -870,7 +870,7 @@ public final class GeorgianWindowRenderingLaunchChecks {
         }
         BakedModel capped = WindowBottomCaps.wrap(original, model, ignored -> sprite, ModelRotation.X0_Y0, id, wall);
         if (!rail) return capped;
-        BlockState seed = net.minecraft.registry.Registries.BLOCK.get(new Identifier("erydon", family.equals("arch")
+        BlockState seed = net.minecraft.registry.Registries.BLOCK.get(Identifier.of("erydon", family.equals("arch")
                 ? "aganite_window_arch" : "aganite_window_french_georgian")).getDefaultState();
         return suffix.equals("sill") ? WindowBottomRail.wrapSill(capped, model, ignored -> sprite, ModelRotation.X0_Y0, id, seed)
                 : WindowBottomRail.wrapChild(capped, seed);

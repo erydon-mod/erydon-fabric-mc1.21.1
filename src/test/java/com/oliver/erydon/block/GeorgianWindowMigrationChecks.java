@@ -26,8 +26,8 @@ import static com.oliver.erydon.state.ClusterManualLockState.WINDOW_FRENCH_GEORG
 
 /** Exercise the 1.20.1 block-state section codec, including padded local and global palettes. */
 public final class GeorgianWindowMigrationChecks {
-    private static final Identifier CANONICAL = new Identifier("erydon", "glacium_aged_window_french_georgian");
-    private static final Identifier LEGACY = new Identifier("erydon", "glacium_window_french_georgian_aged");
+    private static final Identifier CANONICAL = Identifier.of("erydon", "glacium_aged_window_french_georgian");
+    private static final Identifier LEGACY = Identifier.of("erydon", "glacium_window_french_georgian_aged");
     private static final ChunkPos CHUNK = new ChunkPos(-2, 3);
 
     private GeorgianWindowMigrationChecks() {}
@@ -63,7 +63,7 @@ public final class GeorgianWindowMigrationChecks {
             locks.add(new BlockPos(-32 + x, -48 + y, 48 + z));
         }
         NbtCompound encoded = (NbtCompound) codec.encodeStart(NbtOps.INSTANCE, section)
-                .getOrThrow(false, message -> { throw new AssertionError(message); });
+                .getOrThrow(AssertionError::new);
         var palette = encoded.getList("palette", NbtElement.COMPOUND_TYPE);
         require(palette.size() == count, "Unexpected palette size " + palette.size());
         // Old saves also carry piece and sill, independent of the six remaining controls.
@@ -82,7 +82,7 @@ public final class GeorgianWindowMigrationChecks {
             properties.putString("sill", Boolean.toString((index & 1) != 0));
         }
         var loaded = codec.parse(NbtOps.INSTANCE, encoded)
-                .getOrThrow(false, message -> { throw new AssertionError(message); });
+                .getOrThrow(AssertionError::new);
         NbtCompound sectionNbt = new NbtCompound();
         sectionNbt.putByte("Y", (byte) -3);
         sectionNbt.put("block_states", encoded);
@@ -112,7 +112,7 @@ public final class GeorgianWindowMigrationChecks {
         GeorgianWindowMigration.capture(storage, CHUNK, chunk, pos ->
                 loaded.get(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15));
         require(storage.isDirty(), "Newly preserved layouts must be saved");
-        var reload = ClusterManualLockState.fromNbt(storage.writeNbt(new NbtCompound()));
+        var reload = ClusterManualLockState.fromNbt(storage.writeNbt(new NbtCompound(), net.minecraft.registry.DynamicRegistryManager.EMPTY));
         for (int i = 0; i < locks.size(); i++) {
             BlockPos at = locks.get(i);
             require(loaded.get(at.getX() & 15, at.getY() & 15, at.getZ() & 15) == states.get(count == 17 ? 0 : i),

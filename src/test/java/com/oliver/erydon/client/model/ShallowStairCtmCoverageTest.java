@@ -1,5 +1,7 @@
 package com.oliver.erydon.client.model;
 
+import static com.oliver.erydon.client.TestResourcePacks.info;
+
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.oliver.erydon.client.texturealias.TextureAliasResourcePack;
@@ -33,7 +35,7 @@ class ShallowStairCtmCoverageTest {
     @Test void allPlacedVariantsAndItemsUseTheCorrectTemplateAndWorldPhase() throws IOException {
         Set<Identifier> ids = new HashSet<>();
         try (var paths = Files.newDirectoryStream(NATIVE.resolve("assets/erydon/blockstates"), "*_stairs_shallow_*.json")) {
-            for (var path : paths) ids.add(new Identifier("erydon", path.getFileName().toString().replace(".json", "")));
+            for (var path : paths) ids.add(Identifier.of("erydon", path.getFileName().toString().replace(".json", "")));
         }
         assertEquals(810, ids.size());
         check(ids, null);
@@ -43,9 +45,9 @@ class ShallowStairCtmCoverageTest {
 
     private static void check(Set<Identifier> ids, Path pack) throws IOException {
         List<ResourcePack> stack = new ArrayList<>();
-        stack.add(new DirectoryResourcePack("native", NATIVE, true));
+        stack.add(new DirectoryResourcePack(info("native"), NATIVE));
         if (pack != null) stack.add(TextureAliasResourcePack.wrapFamilyNamespaces(
-                new ZipResourcePack(pack.getFileName().toString(), pack.toFile(), false)));
+                new ZipResourcePack.ZipBackedFactory(pack).open(info(pack.getFileName().toString()))));
         try (var resources = new LifecycledResourceManagerImpl(ResourceType.CLIENT_RESOURCES, stack)) {
             var snapshot = SynapheiaService.publish(SynapheiaManifest.load(resources));
             var tiles = new HashSet<Identifier>();
@@ -90,14 +92,14 @@ class ShallowStairCtmCoverageTest {
                 if (child == null) {
                     child = model;
                     if (shape == StairShape.STRAIGHT) assertEquals(child, itemParent);
-                    var json = read(resources, "models/" + new Identifier(child).getPath());
+                    var json = read(resources, "models/" + Identifier.of(child).getPath());
                     assertFalse(json.has("elements"));
-                    profile = ShallowStairModelBaker.profile(new Identifier(json.get("parent").getAsString()).getPath());
+                    profile = ShallowStairModelBaker.profile(Identifier.of(json.get("parent").getAsString()).getPath());
                     assertNotNull(profile, child);
                     var textures = json.getAsJsonObject("textures");
                     assertEquals("#all", textures.get("particle").getAsString());
                     if (textures.has("underside")) assertEquals(textures.get("all"), textures.get("underside"));
-                    materials.add(new Identifier(textures.get("all").getAsString()));
+                    materials.add(Identifier.of(textures.get("all").getAsString()));
                 }
                 assertEquals(child, model);
                 int y = part.has("y") ? part.get("y").getAsInt() : 0;
@@ -112,7 +114,7 @@ class ShallowStairCtmCoverageTest {
     }
 
     private static JsonObject read(ResourceManager resources, String path) throws IOException {
-        try (var reader = resources.getResourceOrThrow(new Identifier("erydon", path + ".json")).getReader()) {
+        try (var reader = resources.getResourceOrThrow(Identifier.of("erydon", path + ".json")).getReader()) {
             return JsonParser.parseReader(reader).getAsJsonObject();
         }
     }

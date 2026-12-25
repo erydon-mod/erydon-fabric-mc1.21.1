@@ -7,7 +7,7 @@ import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.BakedQuadFactory;
 import net.minecraft.client.render.model.ModelRotation;
 import net.minecraft.client.render.model.json.JsonUnbakedModel;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -29,8 +29,8 @@ public final class CorniceGeometryPerformanceLaunchChecks {
     public static void run() throws Exception {
         var cases = CornicePerformanceLaunchChecks.geometryCases();
         CorniceFittedCache cache = new CorniceFittedCache();
-        try (var contents = new SpriteContents(new Identifier("erydon", "cornice_perf"), new SpriteDimensions(16,16),
-                new NativeImage(16,16,false), AnimationResourceMetadata.EMPTY)) {
+        try (var contents = new SpriteContents(Identifier.of("erydon", "cornice_perf"), new SpriteDimensions(16,16),
+                new NativeImage(16,16,false), ResourceMetadata.NONE)) {
             Sprite sprite = new TestSprite(contents);
             for (String style : List.of("modern", "georgian", "guilloche", "gothic")) {
                 Profile profile = source(style, sprite);
@@ -90,8 +90,8 @@ public final class CorniceGeometryPerformanceLaunchChecks {
         List<BakedQuad> result = new ArrayList<>();
         for (var element : model.getElements()) for (var face : element.faces.entrySet())
             result.add(factory.bake(element.from, element.to, face.getValue(), sprite, face.getKey(), ModelRotation.X0_Y0,
-                    element.rotation, element.shade, new Identifier("erydon", path)));
-        return new Profile(List.copyOf(result), CorniceProfileVolumes.bake(model, ignored -> sprite, new Identifier("erydon", path)));
+                    element.rotation, element.shade));
+        return new Profile(List.copyOf(result), CorniceProfileVolumes.bake(model, ignored -> sprite, Identifier.of("erydon", path)));
     }
 
     private static List<BakedQuad> fit(List<BakedQuad> source, List<BakedQuad> volumes, List<CorniceConnections.Segment> segments) {
@@ -116,7 +116,7 @@ public final class CorniceGeometryPerformanceLaunchChecks {
 
     private static void require(boolean condition, String message) { if (!condition) throw new AssertionError(message); }
     private static final class TestSprite extends Sprite {
-        TestSprite(SpriteContents contents) { super(new Identifier("erydon", "cornice_perf_atlas"), contents,64,64,16,32); }
+        TestSprite(SpriteContents contents) { super(Identifier.of("erydon", "cornice_perf_atlas"), contents,64,64,16,32); }
         @Override public float getAnimationFrameDelta() { return 0; }
     }
 }

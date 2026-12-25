@@ -429,7 +429,7 @@ tasks.register('auditErydonModelPerformance') {
                         yarnMappings: project.findProperty('yarn_mappings'),
                         fabricLoader: project.findProperty('loader_version'),
                         fabricApi: project.findProperty('fabric_api_version'),
-                        loom: '1.6.12',
+                        loom: '1.8.9',
                         configuredClientJvmArgs: configuredJvmArgs(),
                         enabledResourcePacks: enabledResourcePacks()
                 ],

@@ -75,9 +75,9 @@ public final class ShallowStairShapeLaunchProbe implements PreLaunchEntrypoint {
                                         .with(StairsBlock.SHAPE, shape)
                                         .with(StairsBlock.HALF, half)
                                         .with(ShallowStairsBlockBase.WATERLOGGED, waterlogged);
-                                VoxelShape actual = block.getOutlineShape(state, null, BlockPos.ORIGIN, null);
+                                VoxelShape actual = state.getOutlineShape(null, BlockPos.ORIGIN, null);
                                 if (VoxelShapes.matchesAnywhere(expected, actual, BooleanBiFunction.NOT_SAME)
-                                        || actual != block.getCollisionShape(state, null, BlockPos.ORIGIN, null)) {
+                                        || actual != state.getCollisionShape(null, BlockPos.ORIGIN, null)) {
                                     throw new AssertionError("Changed voxels: " + block.getClass() + " " + state);
                                 }
                                 if ((block.getFluidState(state).getFluid() == Fluids.WATER) != waterlogged) {
@@ -141,17 +141,17 @@ public final class ShallowStairShapeLaunchProbe implements PreLaunchEntrypoint {
                     if (part == StairsSpiralLargeBlock.Part.B && cap) {
                         expected = VoxelShapes.union(expected, spiralShape("OFFSTEP_SECTION_" + suffix));
                     }
-                    VoxelShape actual = block.getCollisionShape(state, null, BlockPos.ORIGIN, null);
+                    VoxelShape actual = state.getCollisionShape(null, BlockPos.ORIGIN, null);
                     if (VoxelShapes.matchesAnywhere(expected, actual, BooleanBiFunction.NOT_SAME)) {
                         throw new AssertionError("Spiral collision changed: " + state);
                     }
                     BlockState other = otherMaterial.getDefaultState().with(StairsSpiralLargeBlock.FACING, facing)
                             .with(StairsSpiralLargeBlock.PART, part).with(StairsSpiralLargeBlock.CAP, cap);
-                    VoxelShape selection = block.getOutlineShape(state, null, BlockPos.ORIGIN, null);
+                    VoxelShape selection = state.getOutlineShape(null, BlockPos.ORIGIN, null);
                     for (int repeated = 0; repeated < 10; repeated++) {
-                        if (actual != block.getCollisionShape(state, null, BlockPos.ORIGIN, null)
-                                || selection != block.getOutlineShape(state, null, BlockPos.ORIGIN, null)
-                                || selection != block.getRaycastShape(state, null, BlockPos.ORIGIN)
+                        if (actual != state.getCollisionShape(null, BlockPos.ORIGIN, null)
+                                || selection != state.getOutlineShape(null, BlockPos.ORIGIN, null)
+                                || selection != state.getRaycastShape(null, BlockPos.ORIGIN)
                                 || selection != otherMaterial.getOutlineShape(other, null, BlockPos.ORIGIN, null)
                                 || actual != block.getCullingShape(state, null, BlockPos.ORIGIN)
                                 || actual != otherMaterial.getCollisionShape(other, null, BlockPos.ORIGIN, null)) {

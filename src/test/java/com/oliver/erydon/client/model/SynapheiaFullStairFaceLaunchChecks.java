@@ -11,7 +11,7 @@ import net.minecraft.block.StairsBlock;
 import net.minecraft.block.enums.BlockHalf;
 import net.minecraft.block.enums.StairShape;
 import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -48,8 +48,8 @@ final class SynapheiaFullStairFaceLaunchChecks {
             RendererAccess.INSTANCE.registerRenderer(IndigoRenderer.INSTANCE);
         Field current = SynapheiaService.class.getDeclaredField("current"); current.setAccessible(true);
         Object previous = current.get(null);
-        SpriteContents contents = new SpriteContents(new Identifier("erydon", "full_stair_probe"),
-                new SpriteDimensions(16, 16), new NativeImage(16, 16, false), AnimationResourceMetadata.EMPTY);
+        SpriteContents contents = new SpriteContents(Identifier.of("erydon", "full_stair_probe"),
+                new SpriteDimensions(16, 16), new NativeImage(16, 16, false), ResourceMetadata.NONE);
         int states = 0, fullPlanes = 0, partialControls = 0, selections = 0, emissions = 0;
         try {
             List<Sprite> sprites = IntStream.range(0, 47).mapToObj(i -> (Sprite)new ProbeSprite(contents, i)).toList();
@@ -60,8 +60,8 @@ final class SynapheiaFullStairFaceLaunchChecks {
                     Block stairs = fixture(prefix + "stairs", true), cube = fixture(prefix + "block", false);
                     Identifier stairId = Registries.BLOCK.getId(stairs), cubeId = Registries.BLOCK.getId(cube);
                     String family = motif.equals("rosette") ? "rose" : motif;
-                    var rule = new SynapheiaManifest.Rule(new Identifier("erydon", "full_stair_probe"), "fixture",
-                            SynapheiaManifest.Method.OVERLAY_CTM, IntStream.range(0, 47).mapToObj(i -> new Identifier("minecraft",
+                    var rule = new SynapheiaManifest.Rule(Identifier.of("erydon", "full_stair_probe"), "fixture",
+                            SynapheiaManifest.Method.OVERLAY_CTM, IntStream.range(0, 47).mapToObj(i -> Identifier.of("minecraft",
                             "optifine/ctm/overlay/" + family + "/" + metal + "/" + i)).toList(), Set.of(Direction.values()),
                             Set.of(stairId, cubeId), Set.of(), SynapheiaManifest.OverlayShape.SOURCE,
                             SynapheiaManifest.OverlayConnection.RULE, true, 20);
@@ -162,7 +162,7 @@ final class SynapheiaFullStairFaceLaunchChecks {
         return points.stream().map(p -> new Vertex(p.x(), p.y(), p.z(), -1, 0x00F000F0, false, 0, 0, 0)).toList();
     }
     private static Block fixture(String path, boolean stairs) {
-        Identifier id = new Identifier("erydon", path); Block block = Registries.BLOCK.get(id);
+        Identifier id = Identifier.of("erydon", path); Block block = Registries.BLOCK.get(id);
         if (block == Blocks.AIR) {
             var settings = Block.Settings.copy(Blocks.STONE);
             block = Registry.register(Registries.BLOCK, id, stairs ? new StairsBlock(Blocks.STONE.getDefaultState(), settings) : new Block(settings));
@@ -174,7 +174,7 @@ final class SynapheiaFullStairFaceLaunchChecks {
         Method method = record.getClass().getDeclaredMethod(name); method.setAccessible(true); return method.invoke(record);
     }
     private static final class ProbeSprite extends Sprite {
-        ProbeSprite(SpriteContents contents, int slot) { super(new Identifier("erydon", "full_stair_atlas"), contents, 47 * 16, 16, slot * 16, 0); }
+        ProbeSprite(SpriteContents contents, int slot) { super(Identifier.of("erydon", "full_stair_atlas"), contents, 47 * 16, 16, slot * 16, 0); }
     }
     private static final class Reflection {
         final Constructor<?> capture, source;

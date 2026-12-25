@@ -1,4 +1,4 @@
-"""Run both mods' editor regression matrix with a locally installed Axiom 1.20.1 jar."""
+"""Run both mods' editor regression matrix with a locally installed Axiom 1.21.1 jar."""
 import argparse
 import gzip
 import hashlib
@@ -22,8 +22,8 @@ WORLD = "Axiom Catalogue Audit"
 
 def options():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--axiom", required=True, type=Path, help="Installed Axiom jar, e.g. Axiom-6.1.5-for-MC1.20.1.jar")
-    parser.add_argument("--daedalon", type=Path, default=ROOT.parent / "daedalon-fabric-mc1.20.1")
+    parser.add_argument("--axiom", required=True, type=Path, help="Installed Axiom jar, e.g. Axiom-6.1.5-for-MC1.21.1.jar")
+    parser.add_argument("--daedalon", type=Path, default=ROOT.parent / "daedalon-fabric-mc1.21.1")
     parser.add_argument("--heap", default="21G", help="Client maximum heap (both full block catalogues are loaded)")
     parser.add_argument("--pass", choices=["both","audit","reload","undo"], default="both", dest="passes",
                         help="Use undo for the authored-settings fill/undo fixture alone")
@@ -61,8 +61,8 @@ def make_world(path):
             source["preset"] = S("minecraft:nether")
         dims["minecraft:"+key] = C(type=S("minecraft:"+key), generator=C(type=S("minecraft:noise"),
                                     settings=S("minecraft:"+preset),biome_source=source))
-    data = C(DataVersion=I(3465),version=I(19133),initialized=B(1),LevelName=S(WORLD),
-             Version=C(Id=I(3465),Name=S("1.20.1"),Series=S("main"),Snapshot=B(0)),
+    data = C(DataVersion=I(3955),version=I(19133),initialized=B(1),LevelName=S(WORLD),
+             Version=C(Id=I(3955),Name=S("1.21.1"),Series=S("main"),Snapshot=B(0)),
              DataPacks=C(Enabled=L[S]([S("vanilla"),S("fabric")]),Disabled=L[S]([S("bundle")])),
              WorldGenSettings=C(seed=n.Long(17),bonus_chest=B(0),generate_features=B(0),dimensions=dims),
              DragonFight=C(NeedsStateScanning=B(1),DragonKilled=B(0),PreviouslyKilled=B(0)),
@@ -196,7 +196,7 @@ def main():
     config = json.loads(axiom_config.read_text(encoding="utf-8")) if axiom_config.exists() else {}
     config.setdefault("internal", {})["shownIntroduction"] = True
     axiom_config.write_text(json.dumps(config,indent=2),encoding="utf-8")
-    (game / "options.txt").write_text("version:3465\nlang:en_us\nonboardAccessibility:false\n"
+    (game / "options.txt").write_text("version:3955\nlang:en_us\nonboardAccessibility:false\n"
         "skipMultiplayerWarning:true\nrenderDistance:4\nsimulationDistance:5\nmaxFps:30\nenableVsync:false\n"
         'mipmapLevels:0\npauseOnLostFocus:false\ngraphicsMode:0\nresourcePacks:["vanilla","fabric"]\n',encoding="utf-8")
     assets = Path(er["gradleHome"]) / "caches/fabric-loom/assets"
@@ -206,7 +206,7 @@ def main():
               "-Dfabric.classPathGroups="+(os.pathsep*2).join(groups)]
     javac = shutil.which("javac")
     if not javac:
-        raise RuntimeError("Put a Java 17 JDK on PATH")
+        raise RuntimeError("Put a Java 21 JDK on PATH")
     java = Path(javac).resolve().with_name("java.exe" if os.name == "nt" else "java")
     if not java.is_file():
         raise RuntimeError(f"Could not find java beside {javac}")
@@ -215,7 +215,7 @@ def main():
         classes = work / ("probe-"+mode)
         classes.mkdir(exist_ok=True)
         javac_args = work / (mode+"-javac.args")
-        argsfile(javac_args,["--release","17","-proc:none","-classpath",os.pathsep.join([*cp,*map(str,named)]),
+        argsfile(javac_args,["--release","21","-proc:none","-classpath",os.pathsep.join([*cp,*map(str,named)]),
                              "-d",classes,*files])
         subprocess.run([javac,"@"+str(javac_args)],check=True)
         (classes/"fabric.mod.json").write_text(json.dumps(dict(schemaVersion=1,id="erydon_axiom_registry_audit",
@@ -226,7 +226,7 @@ def main():
             "-Derydon.axiomAudit.reload="+str(mode=="reload").lower(),
             "-Derydon.axiomAudit.undoOnly="+str(mode=="undo").lower(),"-classpath",
             os.pathsep.join([*cp,str(classes)]),"net.fabricmc.loader.impl.launch.knot.KnotClient",
-            "--gameDir",game,"--assetsDir",assets,"--assetIndex","1.20.1-5","--version","1.20.1",
+            "--gameDir",game,"--assetsDir",assets,"--assetIndex","1.21.1-17","--version","1.21.1",
             "--username","AxiomAudit","--uuid","00000000-0000-0000-0000-000000000012","--accessToken","0",
             "--width","960","--height","600","--quickPlaySingleplayer",WORLD])
         logfile = work / (mode+".log")

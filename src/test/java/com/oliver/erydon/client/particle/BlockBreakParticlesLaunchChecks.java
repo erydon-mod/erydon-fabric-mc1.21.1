@@ -61,7 +61,7 @@ public final class BlockBreakParticlesLaunchChecks {
             require(fragmented.getBoundingBoxes().size() > 16, "Fragmented regression fixture is trivial");
             require(count(manager, fixture("erydon", "fragmented", fragmented)) <= 16,
                     "Separate outline boxes multiplied the event budget");
-            var arch = Registry.register(Registries.BLOCK, new Identifier("erydon", "break_budget_probe_romanesque"),
+            var arch = Registry.register(Registries.BLOCK, Identifier.of("erydon", "break_budget_probe_romanesque"),
                     new com.oliver.erydon.block.ArchRomanesqueBlock(Block.Settings.copy(Blocks.STONE).dynamicBounds()));
             int states = 0, maximumOldBoxes = 0;
             for (var arrangement : com.oliver.erydon.block.ArchRomanesqueBlock.Arrangement.values())
@@ -85,7 +85,7 @@ public final class BlockBreakParticlesLaunchChecks {
     }
 
     private static BlockState fixture(String namespace, String name, VoxelShape shape) {
-        return Registry.register(Registries.BLOCK, new Identifier(namespace, "break_budget_probe_erydon_" + name),
+        return Registry.register(Registries.BLOCK, Identifier.of(namespace, "break_budget_probe_erydon_" + name),
                 new Block(Block.Settings.copy(Blocks.STONE).dynamicBounds()) {
                     @Override public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
                         return shape;

@@ -109,14 +109,14 @@ public final class HorizontalUvLockAudit {
     }
 
     private static void assertTarget(String label, String namespace, String path, boolean expected) {
-        boolean actual = HorizontalUvLock.shouldProjectAtBake(new Identifier(namespace, path));
+        boolean actual = HorizontalUvLock.shouldProjectAtBake(Identifier.of(namespace, path));
         if (actual != expected) {
             throw new AssertionError(label + " expected=" + expected + " actual=" + actual);
         }
     }
 
     private static void assertTextureTarget(String label, String namespace, String path, boolean expected) {
-        boolean actual = HorizontalUvLock.shouldLockTexture(new Identifier(namespace, path));
+        boolean actual = HorizontalUvLock.shouldLockTexture(Identifier.of(namespace, path));
         if (actual != expected) {
             throw new AssertionError(label + " expected=" + expected + " actual=" + actual);
         }

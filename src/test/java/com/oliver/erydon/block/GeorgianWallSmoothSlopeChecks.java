@@ -27,7 +27,7 @@ final class GeorgianWallSmoothSlopeChecks {
 
     static BlockState ramp(boolean shallow, int section, Direction uphill) {
         String id = !shallow ? "aganite_slope" : (section & 1) == 0 ? "aganite_slope_shallow_upper" : "aganite_slope_shallow_lower";
-        return Registries.BLOCK.getOrEmpty(new Identifier("erydon", id)).orElseThrow()
+        return Registries.BLOCK.getOrEmpty(Identifier.of("erydon", id)).orElseThrow()
                 .getDefaultState().with(Properties.HORIZONTAL_FACING, uphill.getOpposite());
     }
 

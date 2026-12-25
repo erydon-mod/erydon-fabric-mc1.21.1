@@ -1,5 +1,7 @@
 package com.oliver.erydon.client.model;
 
+import static com.oliver.erydon.client.TestResourcePacks.info;
+
 import com.google.gson.JsonParser;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelResolver;
@@ -15,7 +17,6 @@ import net.fabricmc.fabric.impl.client.indigo.renderer.IndigoRenderer;
 import net.fabricmc.fabric.impl.client.indigo.renderer.mesh.EncodingFormat;
 import net.fabricmc.fabric.impl.client.indigo.renderer.mesh.MutableQuadViewImpl;
 import net.fabricmc.fabric.api.resource.ModResourcePack;
-import net.fabricmc.fabric.impl.resource.loader.FabricModResourcePack;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.metadata.ModMetadata;
 import net.minecraft.block.BlockState;
@@ -75,13 +76,13 @@ final class RawArchModelLoadingLaunchChecks {
         Path root = Path.of(RawArchModelLoadingLaunchChecks.class.getClassLoader().getResource(anchor).toURI());
         for (int i = 0; i < Path.of(anchor).getNameCount(); i++) root = root.getParent();
         try (var resources = new LifecycledResourceManagerImpl(ResourceType.CLIENT_RESOURCES, packStack(root))) {
-            Identifier nativeParent = new Identifier("erydon", "models/block/arch/romanesque/arch_romanesque_side_small.json");
-            String grouped = resources.getResource(nativeParent).orElseThrow().getResourcePackName();
-            String underlying = resources.getAllResources(nativeParent).get(0).getResourcePackName();
-            require(grouped.equals("fabric") && underlying.equals("erydon"),
-                    "Native fixture did not reproduce Fabric's grouped resource provenance: " + grouped + "/" + underlying);
-            System.out.println("ERYDON_RAW_ARCH_FABRIC_PROVENANCE_OK getResource=" + grouped + " getAllResources=" + underlying
-                    + " legacyOverrideMisclassification=confirmed");
+            Identifier nativeParent = Identifier.of("erydon", "models/block/arch/romanesque/arch_romanesque_side_small.json");
+            String highest = resources.getResource(nativeParent).orElseThrow().getPackId();
+            String underlying = resources.getAllResources(nativeParent).get(0).getPackId();
+            require(highest.equals("erydon") && underlying.equals("erydon"),
+                    "Native fixture did not reproduce Fabric's mod resource provenance: " + highest + "/" + underlying);
+            System.out.println("ERYDON_RAW_ARCH_FABRIC_PROVENANCE_OK getResource=" + highest + " getAllResources=" + underlying
+                    + " directModPack=true");
             ModelResolver baseline = load(resources, "baseline");
             // This reproduces the old omission without changing production code: the strict
             // index sees neither new arch family and silently returns their empty JSON anchors.
@@ -109,7 +110,7 @@ final class RawArchModelLoadingLaunchChecks {
                                 ? List.of(ArchRomanesqueBakedModel.modelSuffixes(block)) : ArchGeorgianBakedModel.modelSuffixes(block);
                         for (String suffix : suffixes) {
                             Identifier id = modelId(block, suffix, style);
-                            Identifier source = new Identifier("erydon", "authoring_models/block/arch/" + style
+                            Identifier source = Identifier.of("erydon", "authoring_models/block/arch/" + style
                                     + "/arch_" + style + "_" + suffix + ".json");
                             try (var reader = resources.getResource(source).orElseThrow().getReader()) {
                                 if (JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("elements").isEmpty()) {
@@ -147,13 +148,14 @@ final class RawArchModelLoadingLaunchChecks {
 
     private static List<ResourcePack> packStack(Path nativeRoot) throws Exception {
         class NativePack extends DirectoryResourcePack implements ModResourcePack {
-            NativePack() { super("erydon", nativeRoot, true); }
+            NativePack() { super(info("erydon"), nativeRoot); }
+            @Override public ModResourcePack createOverlay(String overlay) { return null; }
             @Override public ModMetadata getFabricModMetadata() {
                 return FabricLoader.getInstance().getModContainer("erydon").orElseThrow().getMetadata();
             }
         }
         List<ResourcePack> packs = new ArrayList<>();
-        packs.add(new FabricModResourcePack(ResourceType.CLIENT_RESOURCES, List.of(new NativePack())));
+        packs.add(new NativePack());
         String configured = System.getProperty("erydon.raw_arch.devPackRoot");
         if (configured != null && !configured.isBlank()) {
             Path dev = Path.of(configured).toAbsolutePath().normalize();
@@ -167,8 +169,8 @@ final class RawArchModelLoadingLaunchChecks {
                     Path packRoot = dev.resolve("resourcepacks").normalize();
                     Path pack = packRoot.resolve(name.substring("file/".length())).normalize();
                     require(pack.startsWith(packRoot) && Files.exists(pack), "Missing or invalid active test pack " + name);
-                    packs.add(Files.isDirectory(pack) ? new DirectoryResourcePack(name, pack, false)
-                            : new ZipResourcePack(name, pack.toFile(), false));
+                    packs.add(Files.isDirectory(pack) ? new DirectoryResourcePack(info(name), pack)
+                            : new ZipResourcePack.ZipBackedFactory(pack).open(info(name)));
                 } else if (name.equals("erydon:high_polish_glazing")) {
                     // Retired profile may remain in saved options. Production no longer registers it;
                     // supported shaders now supply glazing smoothness without a global resource pack.
@@ -176,22 +178,22 @@ final class RawArchModelLoadingLaunchChecks {
                 } else throw new AssertionError("Unsupported active pack in the raw arch regression: " + name);
             }
         }
-        System.out.println("ERYDON_RAW_ARCH_PACK_STACK " + packs.stream().map(ResourcePack::getName).toList()
+        System.out.println("ERYDON_RAW_ARCH_PACK_STACK " + packs.stream().map(ResourcePack::getId).toList()
                 + " vanillaScope=erydon-resource-queries-only");
         return packs;
     }
 
     private static void externalOverrideProof(ResourceManager resources, ModelResolver nativeShared, Sprite sprite) throws Exception {
-        Identifier model = new Identifier("erydon", "block/arch/romanesque/aganite_arch_romanesque_side_small");
-        Identifier child = new Identifier("erydon", "models/" + model.getPath() + ".json");
-        Identifier parent = new Identifier("erydon", "models/block/arch/romanesque/arch_romanesque_side_small.json");
+        Identifier model = Identifier.of("erydon", "block/arch/romanesque/aganite_arch_romanesque_side_small");
+        Identifier child = Identifier.of("erydon", "models/" + model.getPath() + ".json");
+        Identifier parent = Identifier.of("erydon", "models/block/arch/romanesque/arch_romanesque_side_small.json");
         String texture = """
                 {"parent":"erydon:block/arch/romanesque/arch_romanesque_side_small",
                  "textures":{"stone":"external:block/stone","particle":"external:block/particle"}}
                 """;
-        Sprite surfaceSprite = new Sprite(new Identifier("erydon", "raw_arch_override_atlas"),
+        Sprite surfaceSprite = new Sprite(Identifier.of("erydon", "raw_arch_override_atlas"),
                 sprite.getContents(), 64, 64, 32, 16) {};
-        Sprite particleSprite = new Sprite(new Identifier("erydon", "raw_arch_override_particle_atlas"),
+        Sprite particleSprite = new Sprite(Identifier.of("erydon", "raw_arch_override_particle_atlas"),
                 sprite.getContents(), 64, 64, 48, 48) {};
         int textureCases = 0;
         for (boolean retainLower : new boolean[]{false, true}) {
@@ -202,7 +204,7 @@ final class RawArchModelLoadingLaunchChecks {
                 case "external:block/stone" -> surfaceSprite;
                 case "external:block/particle" -> particleSprite;
                 default -> sprite;
-            }, ModelRotation.X0_Y0, model);
+            }, ModelRotation.X0_Y0);
             require(baked instanceof SharedGeometryChildModel && baked.getParticleSprite() == particleSprite,
                     "External single-provider/stacked override lost sharing or its exact particle binding");
             List<float[]> emitted = emit(baked, surfaceSprite);
@@ -290,7 +292,7 @@ final class RawArchModelLoadingLaunchChecks {
     private static BakedModel bake(ModelResolver resolver, Identifier id, Sprite sprite) {
         UnbakedModel model = resolve(resolver, id);
         require(model != null, "Raw family silently fell through to its empty vanilla anchor: " + id);
-        return model.bake(null, ignored -> sprite, ModelRotation.X0_Y0, id);
+        return model.bake(null, ignored -> sprite, ModelRotation.X0_Y0);
     }
 
     private static List<float[]> emit(BakedModel model, Sprite sprite) throws Exception {

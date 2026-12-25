@@ -162,8 +162,8 @@ final class ArchRepeatSourceLaunchChecks {
             int start = vertex * 8;
             for (int axis = 0; axis < 3; axis++) data[start + axis] = Float.floatToRawIntBits(positions[vertex][axis]);
             data[start + 3] = 0xFF708090 + tint + vertex;
-            data[start + 4] = Float.floatToRawIntBits(sprite.getFrameU(vertex % 2 * 16));
-            data[start + 5] = Float.floatToRawIntBits(sprite.getFrameV(vertex / 2 * 16));
+            data[start + 4] = Float.floatToRawIntBits(sprite.getFrameU(vertex % 2));
+            data[start + 5] = Float.floatToRawIntBits(sprite.getFrameV(vertex / 2));
             data[start + 6] = 0x00D000B0 + tint + vertex;
             data[start + 7] = (face.getOffsetX() * 127 & 255) | ((face.getOffsetY() * 127 & 255) << 8)
                     | ((face.getOffsetZ() * 127 & 255) << 16);

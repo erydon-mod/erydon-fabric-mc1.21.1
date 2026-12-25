@@ -24,7 +24,7 @@ public final class WindowNoSillLaunchChecks {
     private WindowNoSillLaunchChecks() { }
 
     public static void run() throws Exception {
-        var block = Registry.register(Registries.BLOCK, new Identifier("erydon", "aganite_window_arch"),
+        var block = Registry.register(Registries.BLOCK, Identifier.of("erydon", "aganite_window_arch"),
                 new WindowArchBlock(AbstractBlock.Settings.create()));
         require(block.getDefaultState().get(SILL_ENABLED), "Old arch windows must retain the sill by default");
         require(block.getStateManager().getStates().size() == 768, "Unexpected arch state expansion");
@@ -40,27 +40,27 @@ public final class WindowNoSillLaunchChecks {
             } else {
                 BlockState frameOnly = state.with(SILL, false).with(SILL_ENABLED, true);
                 VoxelShape expected = block.getCollisionShape(frameOnly, null, BlockPos.ORIGIN, null);
-                same(block.getCollisionShape(state, null, BlockPos.ORIGIN, null), expected,
+                same(state.getCollisionShape(null, BlockPos.ORIGIN, null), expected,
                         "No-sill Arch collision differs from its native jamb feet/opening");
-                same(block.getOutlineShape(state, null, BlockPos.ORIGIN, null), expected,
+                same(state.getOutlineShape(null, BlockPos.ORIGIN, null), expected,
                         "No-sill Arch outline differs from its native jamb feet/opening");
                 VoxelShape particles = expected.isEmpty() ? expected : VoxelShapes.cuboid(expected.getBoundingBox());
                 same(block.getBreakParticleShape(state), particles,
                         "No-sill Arch particles differ from its authored frame bounds");
             }
-            require(block.getCollisionShape(state, null, BlockPos.ORIGIN, null)
-                            == block.getCollisionShape(state, null, BlockPos.ORIGIN, null),
+            require(state.getCollisionShape(null, BlockPos.ORIGIN, null)
+                            == state.getCollisionShape(null, BlockPos.ORIGIN, null),
                     "Arch sill option stopped reusing cached shapes");
-            require(block.getRaycastShape(state, null, BlockPos.ORIGIN).isEmpty(),
+            require(state.getRaycastShape(null, BlockPos.ORIGIN).isEmpty(),
                     "Arched window replaced the face of its frame, sill or open passage");
             for (BlockMirror mirror : BlockMirror.values()) {
-                BlockState mirrored = block.mirror(state, mirror);
+                BlockState mirrored = state.mirror(mirror);
                 require(mirrored.get(SILL_ENABLED) == state.get(SILL_ENABLED)
                                 && block.mirror(mirrored, mirror) == state,
                         "Arch mirroring changed the sill option or its reversible piece mapping");
             }
             for (BlockRotation rotation : BlockRotation.values())
-                require(block.rotate(state, rotation).get(SILL_ENABLED) == state.get(SILL_ENABLED),
+                require(state.rotate(rotation).get(SILL_ENABLED) == state.get(SILL_ENABLED),
                         "Arch rotation changed the sill option");
             states++;
         }

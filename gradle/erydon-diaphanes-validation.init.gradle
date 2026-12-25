@@ -20,7 +20,7 @@ gradle.beforeProject { project ->
             destinationDirectory.set(mainClasses)
             javaCompiler.set(compiler)
             options.encoding = 'UTF-8'
-            options.release.set(17)
+            options.release.set(21)
             options.compilerArgs.add('-proc:none')
         }
         def compileProbe = project.tasks.register('compileDiaphanesJoinProbe', org.gradle.api.tasks.compile.JavaCompile) {
@@ -30,7 +30,7 @@ gradle.beforeProject { project ->
             destinationDirectory.set(probeClasses)
             javaCompiler.set(compiler)
             options.encoding = 'UTF-8'
-            options.release.set(17)
+            options.release.set(21)
             options.compilerArgs.add('-proc:none')
         }
         project.tasks.register('verifyDiaphanesJoins', JavaExec) {

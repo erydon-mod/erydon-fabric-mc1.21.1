@@ -83,7 +83,7 @@ public final class CopingFinialMeshContact {
             if(stream==null) throw new AssertionError("Missing approved coping geometry "+path);
             try(var reader=new InputStreamReader(stream,StandardCharsets.UTF_8)) {
                 return CopingGeometry.parse(JsonParser.parseReader(reader).getAsJsonObject(),
-                        new Identifier("erydon","glacium_"+design.idSuffix()),authored).fitted(profile.fit)
+                        Identifier.of("erydon","glacium_"+design.idSuffix()),authored).fitted(profile.fit)
                         .translatedY((float)(profile.high-authored.high));
             }
         } catch(java.io.IOException exception) { throw new IllegalStateException("Cannot read raw coping geometry",exception); }

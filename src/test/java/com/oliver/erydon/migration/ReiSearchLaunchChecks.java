@@ -23,7 +23,8 @@ public final class ReiSearchLaunchChecks {
         Class<?> contextType=Class.forName("me.shedaniel.rei.api.client.gui.widgets.TooltipContext");
         Object context=Proxy.newProxyInstance(contextType.getClassLoader(),new Class[]{contextType},
                 (proxy,method,args) -> method.getName().equals("isSearch") ? true : null);
-        Class<?> functionType=Class.forName("org.apache.commons.lang3.function.TriFunction");
+        Class<?> functionType=Class.forName("me.shedaniel.rei.impl.ClientInternals")
+                .getDeclaredField("tooltipContextProvider").getType();
         Object provider=Proxy.newProxyInstance(functionType.getClassLoader(),new Class[]{functionType},
                 (proxy,method,args) -> context);
         Class.forName("me.shedaniel.rei.impl.ClientInternals").getMethod("attachInstance",Object.class,String.class)
@@ -42,7 +43,7 @@ public final class ReiSearchLaunchChecks {
         for(var name:language.entrySet()) {
             if(!name.getKey().startsWith("block.erydon.")) continue;
             String path=name.getKey().substring("block.erydon.".length());
-            Identifier id=new Identifier("erydon",path);
+            Identifier id=Identifier.of("erydon",path);
             if(!Registries.ITEM.containsId(id)) Registry.register(Registries.ITEM,id,new Item(new Item.Settings()));
             ItemStack stack=Registries.ITEM.get(id).getDefaultStack();
             Object entry=Proxy.newProxyInstance(entryType.getClassLoader(),new Class[]{entryType},(proxy,method,args) -> switch(method.getName()) {

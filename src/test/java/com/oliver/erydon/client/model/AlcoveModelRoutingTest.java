@@ -51,7 +51,7 @@ class AlcoveModelRoutingTest {
                 Object component = from.invoke(null, id);
                 assertNotNull(component, id.toString());
                 assertEquals("alcove_georgian/" + suffix, modelKey.get(component));
-                assertEquals(new Identifier("erydon", "block/" + materialFinish + "_block" + (aged ? "_aged" : "")),
+                assertEquals(Identifier.of("erydon", "block/" + materialFinish + "_block" + (aged ? "_aged" : "")),
                         textureId.get(component), id.toString());
             }
         }
@@ -168,7 +168,7 @@ class AlcoveModelRoutingTest {
                 Object component = from.invoke(null, id);
                 assertNotNull(component, id.toString());
                 assertEquals("alcove_modern/" + suffix, modelKey.get(component));
-                assertEquals(new Identifier("erydon", "block/" + materialFinish + "_block" + (aged ? "_aged" : "")),
+                assertEquals(Identifier.of("erydon", "block/" + materialFinish + "_block" + (aged ? "_aged" : "")),
                         textureId.get(component), id.toString());
             }
         }

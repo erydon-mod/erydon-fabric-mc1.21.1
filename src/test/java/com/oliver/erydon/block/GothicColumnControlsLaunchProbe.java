@@ -1,5 +1,7 @@
 package com.oliver.erydon.block;
 
+import com.oliver.erydon.util.BlockStateTagHelper;
+
 import com.oliver.erydon.HighPolishSettings;
 import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
@@ -53,7 +55,7 @@ public final class GothicColumnControlsLaunchProbe implements PreLaunchEntrypoin
                         : List.of("control_probe");
                 for (String prefix : prefixes) {
                     ColumnBlock block = Registry.register(Registries.BLOCK,
-                            new Identifier("erydon", prefix + "_column_" + family),
+                            Identifier.of("erydon", prefix + "_column_" + family),
                             new ColumnBlock(Block.Settings.copy(Blocks.STONE)));
                     for (Direction side : Direction.Type.HORIZONTAL) for (Orientation orientation : Orientation.values()) {
                         TestWorld world = allocate(TestWorld.class);
@@ -66,8 +68,7 @@ public final class GothicColumnControlsLaunchProbe implements PreLaunchEntrypoin
                                 : new CapitalStyle[]{CapitalStyle.GUILLOCHE, CapitalStyle.NONE, CapitalStyle.GEORGIAN};
                         BlockPos top = new BlockPos(0, 2, 0);
                         for (CapitalStyle expected : cycle) {
-                            require(block.onUse(world.getBlockState(top), world, top, player, Hand.MAIN_HAND,
-                                    hit(top, side, .7)) == ActionResult.SUCCESS, "Capital side-click was not handled: " + family);
+                            require(world.getBlockState(top).onUseWithItem(player.getStackInHand(Hand.MAIN_HAND), world, player, Hand.MAIN_HAND, hit(top, side, .7)).toActionResult() == ActionResult.SUCCESS, "Capital side-click was not handled: " + family);
                             for (BlockState state : world.states.values()) {
                                 require(state.get(CAPITAL) == expected, "Side-click lost the selected capital in the stack");
                                 require(state.get(BASE) == BaseStyle.FULL && state.get(CAPITAL_ORIENTATION) == orientation,
@@ -95,15 +96,14 @@ public final class GothicColumnControlsLaunchProbe implements PreLaunchEntrypoin
                             cases++;
                         }
                         BlockState before = world.getBlockState(top);
-                        require(block.onUse(before, world, top, player, Hand.MAIN_HAND, hit(top, Direction.UP, 1)) == ActionResult.PASS,
+                        require(before.onUseWithItem(player.getStackInHand(Hand.MAIN_HAND), world, player, Hand.MAIN_HAND, hit(top, Direction.UP, 1)).toActionResult() == ActionResult.PASS,
                                 "Top click intercepted ordinary block placement");
                         player.held = Items.DEBUG_STICK.getDefaultStack();
-                        require(block.onUse(before, world, top, player, Hand.MAIN_HAND, hit(top, side, .7)) == ActionResult.PASS,
+                        require(before.onUseWithItem(player.getStackInHand(Hand.MAIN_HAND), world, player, Hand.MAIN_HAND, hit(top, side, .7)).toActionResult() == ActionResult.PASS,
                                 "Vanilla debug-stick cycling was intercepted");
                         player.held = ItemStack.EMPTY;
                         if (family.equals("gothic")) {
-                            require(block.onUse(world.getBlockState(BlockPos.ORIGIN), world, BlockPos.ORIGIN, player,
-                                    Hand.MAIN_HAND, hit(BlockPos.ORIGIN, side, .2)) == ActionResult.PASS,
+                            require(world.getBlockState(BlockPos.ORIGIN).onUseWithItem(player.getStackInHand(Hand.MAIN_HAND), world, player, Hand.MAIN_HAND, hit(BlockPos.ORIGIN, side, .2)).toActionResult() == ActionResult.PASS,
                                     "Fixed Gothic base acquired a nonfunctional narrow option");
                         }
                         if (!family.equals("circular")) checkTurn(block, world, player, side, orientation);
@@ -127,8 +127,7 @@ public final class GothicColumnControlsLaunchProbe implements PreLaunchEntrypoin
         for (var click : List.of(base, base.up(), top)) {
             player.sneak = true;
             for (var expected : List.of(original.next(), original)) {
-                require(block.onUse(world.getBlockState(click), world, click, player, Hand.MAIN_HAND,
-                        hit(click, side, .2)) == ActionResult.CONSUME, "Server did not consume the turn");
+                require(world.getBlockState(click).onUseWithItem(player.getStackInHand(Hand.MAIN_HAND), world, player, Hand.MAIN_HAND, hit(click, side, .2)).toActionResult() == ActionResult.CONSUME, "Server did not consume the turn");
                 for (var cell : List.of(base, base.up(), top)) {
                     var s = world.getBlockState(cell);
                     require(s.get(BASE_ORIENTATION) == expected && s.get(CAPITAL_ORIENTATION) == expected
@@ -153,7 +152,7 @@ public final class GothicColumnControlsLaunchProbe implements PreLaunchEntrypoin
                 BlockPos.class, boolean.class, ItemStack.class);
         use.setAccessible(true);
         for (var prop : List.of(BASE_ORIENTATION, CAPITAL_ORIENTATION)) {
-            player.held.getOrCreateSubNbt("DebugProperty").putString(Registries.BLOCK.getId(block).toString(), prop.getName());
+            BlockStateTagHelper.selectProperty(player.held, block, prop);
             use.invoke(Items.DEBUG_STICK, player, world.getBlockState(base.up()), world, base.up(), true, player.held);
             for (var s : world.states.values()) {
                 var expected = prop == BASE_ORIENTATION ? original.next() : original;
@@ -178,7 +177,7 @@ public final class GothicColumnControlsLaunchProbe implements PreLaunchEntrypoin
             player.holdingHand = buildingHand;
             // Minecraft can try both hands, including after an obstructed placement.
             for (Hand hand : Hand.values()) {
-                require(block.onUse(before, world, pos, player, hand, hit(pos, side, .7)) == ActionResult.PASS,
+                require(before.onUseWithItem(player.getStackInHand(hand), world, player, hand, hit(pos, side, .7)).toActionResult() == ActionResult.PASS,
                         "Column intercepted side placement with " + buildingHand + " on " + side
                                 + ", capital changed from " + before.get(CAPITAL) + " to " + world.getBlockState(pos).get(CAPITAL));
                 require(world.getBlockState(pos) == before, "Placement changed the column style");
@@ -195,8 +194,7 @@ public final class GothicColumnControlsLaunchProbe implements PreLaunchEntrypoin
         world.states.put(top, block.getDefaultState().with(CAPITAL, CapitalStyle.NONE)
                 .with(DoubleCircularColumnBlock.SECTION, DoubleCircularColumnBlock.Section.CAPITAL_UPPER));
         for (Direction side : Direction.Type.HORIZONTAL) checkSidePlacement(block, world, top, player, side);
-        require(block.onUse(world.getBlockState(top), world, top, player, Hand.MAIN_HAND,
-                hit(top, Direction.NORTH, .7)) == ActionResult.SUCCESS
+        require(world.getBlockState(top).onUseWithItem(player.getStackInHand(Hand.MAIN_HAND), world, player, Hand.MAIN_HAND, hit(top, Direction.NORTH, .7)).toActionResult() == ActionResult.SUCCESS
                 && world.getBlockState(top).get(CAPITAL) == CapitalStyle.GEORGIAN,
                 "Empty-hand style control stopped working on large columns");
     }
@@ -212,9 +210,9 @@ public final class GothicColumnControlsLaunchProbe implements PreLaunchEntrypoin
                 .equals("aganite_aged_column_circular"), "Unexpected aged source alias");
         for (String mat : HighPolishSettings.MATERIALS) for (String finish : List.of("", "_aged")) {
             String src = mat + finish + "_column_circular";
-            Registry.register(Registries.BLOCK, new Identifier("erydon", src),
+            Registry.register(Registries.BLOCK, Identifier.of("erydon", src),
                     new ColumnBlock(Block.Settings.copy(Blocks.STONE).nonOpaque()));
-            ids.add(new Identifier("erydon", src + "_pilaster"));
+            ids.add(Identifier.of("erydon", src + "_pilaster"));
         }
         var register = com.oliver.erydon.ModBlocks.class.getDeclaredMethod("registerCircularPilasters");
         register.setAccessible(true);
@@ -230,7 +228,7 @@ public final class GothicColumnControlsLaunchProbe implements PreLaunchEntrypoin
         var s = b.getDefaultState();
         var w = allocate(TestWorld.class);
         w.states = new HashMap<>();
-        w.locks = new net.minecraft.world.PersistentStateManager(new java.io.File("pilaster-memory-only"), null);
+        w.locks = new net.minecraft.world.PersistentStateManager(new java.io.File("pilaster-memory-only"), null, net.minecraft.registry.DynamicRegistryManager.EMPTY);
         var p = BlockPos.ORIGIN;
         require(s.get(f) == Direction.NORTH && place(b,w,Direction.UP).get(f) == Direction.WEST
                 && place(b,w,Direction.DOWN).get(f) == Direction.WEST, "Independent facing");
@@ -273,9 +271,9 @@ public final class GothicColumnControlsLaunchProbe implements PreLaunchEntrypoin
         w.states.put(p, bare);
         checkSidePlacement(b, w, p, player, Direction.NORTH);
         var sideHit = hit(p,Direction.NORTH,.75);
-        for (int i = 0; i < 3; i++) b.onUse(w.getBlockState(p),w,p,player,Hand.MAIN_HAND,sideHit);
+        for (int i = 0; i < 3; i++) w.getBlockState(p).onUseWithItem(player.getStackInHand(Hand.MAIN_HAND), w, player, Hand.MAIN_HAND, sideHit).toActionResult();
         player.sneak = true;
-        b.onUse(w.getBlockState(p),w,p,player,Hand.MAIN_HAND,sideHit);
+        w.getBlockState(p).onUseWithItem(player.getStackInHand(Hand.MAIN_HAND), w, player, Hand.MAIN_HAND, sideHit).toActionResult();
         for (var cell : List.of(p,p.down())) {
             var state = w.getBlockState(cell);
             require(state.get(CAPITAL) == CapitalStyle.NARROW && state.get(CAPITAL_ORIENTATION) == Orientation.STRAIGHT
@@ -284,12 +282,12 @@ public final class GothicColumnControlsLaunchProbe implements PreLaunchEntrypoin
         require(w.getBlockState(p.up()) == s.with(f,Direction.SOUTH)
                 && w.getBlockState(p.down(2)).get(CAPITAL) == CapitalStyle.GEORGIAN, "Control leaked");
         player.held = Items.DEBUG_STICK.getDefaultStack();
-        b.onUse(w.getBlockState(p),w,p,player,Hand.MAIN_HAND,sideHit);
+        w.getBlockState(p).onUseWithItem(player.getStackInHand(Hand.MAIN_HAND), w, player, Hand.MAIN_HAND, sideHit).toActionResult();
         w.states.put(p,w.getBlockState(p).with(PART, ColumnPart.PLINTH));
         require(!b.recalcCluster(w,p).recalculated() && w.getBlockState(p).get(PART) == ColumnPart.PLINTH,
                 "Manual debug part was rebuilt");
         player.sneak = false;
-        player.held.getOrCreateSubNbt("DebugProperty").putString(ids.get(0).toString(), "facing");
+        BlockStateTagHelper.selectProperty(player.held, b, f);
         var use = net.minecraft.item.DebugStickItem.class.getDeclaredMethod("use",
                 net.minecraft.entity.player.PlayerEntity.class, BlockState.class, net.minecraft.world.WorldAccess.class,
                 BlockPos.class, boolean.class, ItemStack.class);
@@ -364,7 +362,7 @@ public final class GothicColumnControlsLaunchProbe implements PreLaunchEntrypoin
     private static final class Player extends ServerPlayerEntity {
         ItemStack held;
         Hand holdingHand;
-        private Player() { super(null, null, null); }
+        private Player() { super(null, null, null, null); }
         @Override public ItemStack getStackInHand(Hand hand) {
             return hand == holdingHand ? held : ItemStack.EMPTY;
         }

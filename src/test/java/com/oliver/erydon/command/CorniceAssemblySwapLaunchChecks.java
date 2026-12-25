@@ -26,7 +26,7 @@ import java.util.Optional;
 
 /** Exercises the command's real batch/undo guards while cover refreshes mutate a neighbouring entity. */
 public final class CorniceAssemblySwapLaunchChecks {
-    private static final Identifier TARGET = new Identifier("erydon", "cornice_swap_test_cover");
+    private static final Identifier TARGET = Identifier.of("erydon", "cornice_swap_test_cover");
     private CorniceAssemblySwapLaunchChecks() { }
 
     public static void run() throws Exception {
@@ -39,7 +39,7 @@ public final class CorniceAssemblySwapLaunchChecks {
         Field statesField = world.getClass().getDeclaredField("states");
         statesField.setAccessible(true);
         @SuppressWarnings("unchecked") Map<BlockPos, BlockState> states = (Map<BlockPos, BlockState>) statesField.get(world);
-        BlockState cornice = Registries.BLOCK.get(new Identifier("erydon", "glacium_cornice_modern")).getDefaultState();
+        BlockState cornice = Registries.BLOCK.get(Identifier.of("erydon", "glacium_cornice_modern")).getDefaultState();
         BlockState originalCover = CorniceAssemblyLaunchChecks.coverBlock().getDefaultState()
                 .with(CoverBlock.ATTACH, Direction.UP).with(CoverBlock.SIZE, CoverBlock.CoverSize.LARGE);
         List<BlockPos> cells = List.of(BlockPos.ORIGIN, BlockPos.ORIGIN.east());
@@ -49,7 +49,7 @@ public final class CorniceAssemblySwapLaunchChecks {
             require(CorniceAssembly.add(world, pos, cornice), "Swap fixture could not add its paid cornice");
             require(CorniceAssembly.add(world, pos, originalCover), "Swap fixture could not share its cover cell");
         }
-        List<NbtCompound> original = cells.stream().map(pos -> entity(world, pos).createNbtWithId()).toList();
+        List<NbtCompound> original = cells.stream().map(pos -> entity(world, pos).createNbtWithId(net.minecraft.registry.DynamicRegistryManager.EMPTY)).toList();
         Identifier source = Registries.BLOCK.getId(originalCover.getBlock());
         ErydonSwapCommand.SwapPlan plan = new ErydonSwapCommand.SwapPlan(Text.literal("fixture source"),
                 Text.literal("fixture target"), id -> id.equals(source) ? Optional.of(TARGET) : Optional.empty());
@@ -68,18 +68,18 @@ public final class CorniceAssemblySwapLaunchChecks {
         require(entries.size() == 2, "Swap omitted a shared cell from undo");
         for (Object entry : entries) {
             BlockPos pos = (BlockPos) accessor(entry, "pos");
-            require(entity(world, pos).createNbtWithId().equals(accessor(entry, "swappedBlockEntityNbt")),
+            require(entity(world, pos).createNbtWithId(net.minecraft.registry.DynamicRegistryManager.EMPTY).equals(accessor(entry, "swappedBlockEntityNbt")),
                     "Undo guard captured a temporary cover boundary before the other material changed");
             require(CorniceAssembly.contents(world, pos).cover().isOf(target), "Shared cover material was not swapped");
         }
         require(undo(world, undo) == 2, "Undo rechecked a neighbour after an earlier restore changed its cover EXT");
-        for (int index = 0; index < cells.size(); index++) require(original.get(index).equals(entity(world, cells.get(index)).createNbtWithId()),
+        for (int index = 0; index < cells.size(); index++) require(original.get(index).equals(entity(world, cells.get(index)).createNbtWithId(net.minecraft.registry.DynamicRegistryManager.EMPTY)),
                 "Actual swap/undo failed to restore an original paid part or settled cover extension");
 
         swap.invoke(null, world, box, plan);
         BlockPos edited = cells.get(0);
         CorniceAssembly.Contents current = CorniceAssembly.contents(world, edited);
-        BlockState changedCornice = Registries.BLOCK.get(new Identifier("erydon", "glacium_cornice_georgian"))
+        BlockState changedCornice = Registries.BLOCK.get(Identifier.of("erydon", "glacium_cornice_georgian"))
                 .getDefaultState().with(CorniceBlock.FACING, cornice.get(CorniceBlock.FACING));
         entity(world, edited).setContents(new CorniceAssembly.Contents(List.of(changedCornice), current.cover()));
         require(undo(world, lastUndo(world)) == 1, "Undo overwrote an independently edited shared cell");

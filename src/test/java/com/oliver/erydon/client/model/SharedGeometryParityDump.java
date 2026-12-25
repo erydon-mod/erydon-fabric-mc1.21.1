@@ -82,7 +82,7 @@ public final class SharedGeometryParityDump {
                     part,
                     ErydonRawModelLoadingPlugin.surfaceSnapshots(
                             "column_gothic/" + part,
-                            new Identifier(
+                            Identifier.of(
                                     "erydon",
                                     "authoring_models/block/column/gothic/" + fileName
                             ),

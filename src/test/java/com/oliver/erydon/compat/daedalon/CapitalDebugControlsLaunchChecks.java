@@ -1,5 +1,7 @@
 package com.oliver.erydon.compat.daedalon;
 
+import com.oliver.erydon.util.BlockStateTagHelper;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -60,7 +62,7 @@ public final class CapitalDebugControlsLaunchChecks {
         private boolean sneaking;
         private boolean spectator;
         private ItemStack held;
-        private Player(MinecraftServer server,ServerWorld world,GameProfile profile) { super(server,world,profile); }
+        private Player(MinecraftServer server,ServerWorld world,GameProfile profile) { super(server,world,profile,net.minecraft.network.packet.c2s.common.SyncedClientOptions.createDefault()); }
         @Override public boolean isCreativeLevelTwoOp() { return true; }
         @Override public boolean shouldCancelInteraction() { return false; }
         @Override public boolean isSneaking() { return sneaking; }
@@ -72,10 +74,10 @@ public final class CapitalDebugControlsLaunchChecks {
     public static void run() throws Exception {
         if(Boolean.getBoolean("erydon.capitalCompat.legacyProof")) verifyLegacyHandlerOrdering();
         // With a real companion mod loaded, its registration owns these IDs.
-        if(Registries.BLOCK.containsId(new Identifier("daedalon","capital_part"))) return;
-        var part=Registry.register(Registries.BLOCK,new Identifier("daedalon","capital_part"),new Part());
-        var capital=Registry.register(Registries.BLOCK,new Identifier("daedalon","compat_probe_capital"),new Capital());
-        var unrelated=Registry.register(Registries.BLOCK,new Identifier("daedalon","compat_probe_plinth"),new Capital());
+        if(Registries.BLOCK.containsId(Identifier.of("daedalon","capital_part"))) return;
+        var part=Registry.register(Registries.BLOCK,Identifier.of("daedalon","capital_part"),new Part());
+        var capital=Registry.register(Registries.BLOCK,Identifier.of("daedalon","compat_probe_capital"),new Capital());
+        var unrelated=Registry.register(Registries.BLOCK,Identifier.of("daedalon","compat_probe_plinth"),new Capital());
         require(!CapitalDebugControls.handles(unrelated.getDefaultState()),"Non-capitals must retain companion controls");
         Map<BlockPos,BlockState> states=new HashMap<>();
         WorldBorder border=new WorldBorder();
@@ -106,14 +108,15 @@ public final class CapitalDebugControlsLaunchChecks {
             require(target!=null && target.pos().equals(anchor),"Corrupt offsets selected a different capital");
             String remembered=offset.getName();
             var stick=Items.DEBUG_STICK.getDefaultStack();
-            stick.getOrCreateNbt().putString(CapitalDebugControls.REMEMBERED_PROPERTY,remembered);
-            stick.getOrCreateSubNbt("DebugProperty").putString("daedalon:capital_part",remembered);
+            net.minecraft.component.type.NbtComponent.set(net.minecraft.component.DataComponentTypes.CUSTOM_DATA, stick,
+                    nbt -> nbt.putString(CapitalDebugControls.REMEMBERED_PROPERTY, offset.getName()));
+            BlockStateTagHelper.selectProperty(stick, part, offset);
             for(String expected:List.of("capital_orientation","size","capital_orientation","size")) {
                 var selected=CapitalDebugControls.select(target.state(),remembered,false,false);
                 require(selected.getName().equals(expected),"Selection exposed internal offsets");
                 remembered=selected.getName();
                 require((Boolean)use.invoke(Items.DEBUG_STICK,player,world.getBlockState(clicked),world,clicked,false,stick),"Mixed-in property selection failed");
-                require(expected.equals(stick.getOrCreateNbt().getString(CapitalDebugControls.REMEMBERED_PROPERTY)),"A companion handler ran before ERYDON and exposed offsets");
+                require(expected.equals(BlockStateTagHelper.customData(stick).getString(CapitalDebugControls.REMEMBERED_PROPERTY)),"A companion handler ran before ERYDON and exposed offsets");
             }
             var size=CapitalDebugControls.select(target.state(),"size",true,false);
             var small=CapitalDebugControls.cycle(target.state(),size,false);
@@ -128,7 +131,8 @@ public final class CapitalDebugControlsLaunchChecks {
         }
         int blocked=0;
         var stick=Items.DEBUG_STICK.getDefaultStack();
-        stick.getOrCreateNbt().putString(CapitalDebugControls.REMEMBERED_PROPERTY,"size");
+        net.minecraft.component.type.NbtComponent.set(net.minecraft.component.DataComponentTypes.CUSTOM_DATA, stick,
+                nbt -> nbt.putString(CapitalDebugControls.REMEMBERED_PROPERTY, "size"));
         var hit=new BlockHitResult(Vec3d.ofCenter(anchor),Direction.UP,anchor,false);
         for(int y=0;y<2;y++) for(int x=0;x<2;x++) for(int z=0;z<2;z++) {
             if(x+y+z==0) continue;

@@ -90,7 +90,7 @@ final class InstalledShaderTestSupport {
         if (!options.pom()) expanded = expanded.replaceAll("(?m)^[ \\t]*#define POM[ \\t]*$", "");
         if (!options.temporalAntialiasing()) expanded = expanded.replaceAll("(?m)^[ \\t]*#define TAA[ \\t]*$", "");
         var defines = new ArrayList<>(List.of(
-                new StringPair("MC_VERSION", "12001"), new StringPair("IS_IRIS", "1"),
+                new StringPair("MC_VERSION", "12101"), new StringPair("IS_IRIS", "1"),
                 new StringPair("MC_GL_VERSION", "430"), new StringPair("MC_GL_VENDOR_NVIDIA", "1"),
                 new StringPair("IRIS_FEATURE_SSBO", "1"), new StringPair("IRIS_FEATURE_CUSTOM_IMAGES", "1")));
         defines.addAll(extraDefines);
@@ -119,7 +119,7 @@ final class InstalledShaderTestSupport {
                     new Object2ObjectOpenHashMap<>())
                 : vertex.contains("mc_Entity")
                 ? TransformPatcher.patchSodium(label, vertex, null, null, null, fragment, AlphaTest.ALWAYS,
-                    new ShaderAttributeInputs(true, true, false, true, true), new Object2ObjectOpenHashMap<>())
+                    new Object2ObjectOpenHashMap<>())
                 : TransformPatcher.patchComposite(label, vertex, null, fragment,
                     label.contains("deferred") ? TextureStage.DEFERRED : TextureStage.COMPOSITE_AND_FINAL,
                     new Object2ObjectOpenHashMap<>());
@@ -172,7 +172,7 @@ final class InstalledShaderTestSupport {
             irisConfigField = Iris.class.getDeclaredField("irisConfig");
             irisConfigField.setAccessible(true);
             previousIrisConfig = irisConfigField.get(null);
-            irisConfigField.set(null, new IrisConfig(Path.of("unused-test-iris.properties")));
+            irisConfigField.set(null, new IrisConfig(Path.of("unused-test-iris.properties"), Path.of("unused-excluded-dimensions.json")));
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Cannot provide Iris's in-memory compiler configuration", exception);
         }

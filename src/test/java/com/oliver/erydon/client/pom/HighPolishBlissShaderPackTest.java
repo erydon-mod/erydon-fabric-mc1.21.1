@@ -25,7 +25,7 @@ class HighPolishBlissShaderPackTest {
                 String expanded = HighPolishShaderPackTest.expand(zip, "shaders/" + dimension + "/gbuffers_terrain.fsh", 0)
                         .replace("// #define Specular_Reflections", "#define Specular_Reflections");
                 String source = JcppProcessor.glslPreprocessSource(expanded,
-                        List.of(new StringPair("MC_VERSION", "12001"), new StringPair("IS_IRIS", "1")));
+                        List.of(new StringPair("MC_VERSION", "12101"), new StringPair("IS_IRIS", "1")));
                 var adapted = HighPolishShaderAdapter.adaptFragment("gbuffers_terrain", source);
                 assertFalse(adapted.changed(), dimension + ": " + adapted.status());
                 assertFalse(HighPolishShaderAdapter.ready());

@@ -345,7 +345,7 @@ public final class CorniceCollisionLaunchChecks {
         String name = cornice.get(CorniceBlock.SHAPE).name();
         boolean broad = name.startsWith("BROAD"), narrow = name.startsWith("NARROW");
         String path = broad ? "glacium_slope_vertical_shallow_broad" : narrow ? "glacium_slope_vertical_shallow_narrow" : "glacium_slope_vertical";
-        BlockState state = Registries.BLOCK.get(new Identifier("erydon", path)).getDefaultState()
+        BlockState state = Registries.BLOCK.get(Identifier.of("erydon", path)).getDefaultState()
                 .with(CorniceBlock.FACING, cornice.get(CorniceBlock.FACING));
         if (broad) state = state.with(SlopeVerticalShallowBroadBlock.HAND, name.contains("LEFT")
                 ? SlopeVerticalShallowBroadBlock.Handedness.LEFT : SlopeVerticalShallowBroadBlock.Handedness.RIGHT);
@@ -353,7 +353,7 @@ public final class CorniceCollisionLaunchChecks {
                 ? SlopeVerticalShallowNarrowBlock.Handedness.LEFT : SlopeVerticalShallowNarrowBlock.Handedness.RIGHT);
         return state;
     }
-    private static CorniceBlock cornice(String style) { return (CorniceBlock) Registries.BLOCK.get(new Identifier("erydon", "glacium_cornice_" + style)); }
+    private static CorniceBlock cornice(String style) { return (CorniceBlock) Registries.BLOCK.get(Identifier.of("erydon", "glacium_cornice_" + style)); }
     private static Fixture rotated(Map<BlockPos, BlockState> states, BlockRotation rotation) {
         Map<BlockPos, BlockState> result = new HashMap<>();
         states.forEach((pos, state) -> result.put(rotate(pos, rotation), state.rotate(rotation)));

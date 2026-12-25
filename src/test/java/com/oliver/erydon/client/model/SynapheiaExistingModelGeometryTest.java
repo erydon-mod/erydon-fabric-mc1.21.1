@@ -41,7 +41,7 @@ final class SynapheiaExistingModelGeometryTest {
                     "com.oliver.erydon.client.model.ErydonRawModelLoadingPlugin$RawModelData");
             Method parse = modelDataClass.getDeclaredMethod("parse", Identifier.class, JsonElement.class);
             parse.setAccessible(true);
-            Object model = parse.invoke(null, new Identifier("erydon", modelPath), root);
+            Object model = parse.invoke(null, Identifier.of("erydon", modelPath), root);
             Field elementsField = modelDataClass.getDeclaredField("elements");
             elementsField.setAccessible(true);
             @SuppressWarnings("unchecked")

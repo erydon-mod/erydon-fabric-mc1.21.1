@@ -60,7 +60,7 @@ class GeorgianWallSlopeGeometryTest {
 
         GeorgianWallSlopeGeometry geometry = GeorgianWallSlopeGeometry.parse(
                 model,
-                new Identifier("erydon", "canonical_faces")
+                Identifier.of("erydon", "canonical_faces")
         );
 
         assertEquals(1, geometry.surfaceCount());
@@ -72,7 +72,7 @@ class GeorgianWallSlopeGeometryTest {
         for (ModelExpectation expectation : EXPECTATIONS) {
             GeorgianWallSlopeGeometry geometry = GeorgianWallSlopeGeometry.parse(
                     read(expectation.name()),
-                    new Identifier("erydon", "wall_georgian_" + expectation.name())
+                    Identifier.of("erydon", "wall_georgian_" + expectation.name())
             );
             assertEquals(expectation.faces(), geometry.surfaceCount(), expectation.name());
             assertEquals(
@@ -97,7 +97,7 @@ class GeorgianWallSlopeGeometryTest {
         );
         GeorgianWallSlopeGeometry fullSide = GeorgianWallSlopeGeometry.parse(
                 model,
-                new Identifier("erydon", "flat_side")
+                Identifier.of("erydon", "flat_side")
         );
         GeorgianWallSlopeGeometry arm = fullSide.levelArm(false, 0);
 
@@ -114,7 +114,7 @@ class GeorgianWallSlopeGeometryTest {
     void junctionArmsKeepTheInclineSeamAndTerminateInsideTheLevelPost() throws Exception {
         for (String name : List.of("27_lower_onramp", "27_upper_offramp", "45_onramp", "45_offramp")) {
             boolean rises = name.endsWith("_onramp");
-            var source = GeorgianWallSlopeGeometry.parse(read(name), new Identifier("erydon", name));
+            var source = GeorgianWallSlopeGeometry.parse(read(name), Identifier.of("erydon", name));
             var arm = source.inclineArm(rises, name.startsWith("27"));
             for (Direction facing : Direction.Type.HORIZONTAL) {
                 var full = capture(source, facing).quads();
@@ -147,7 +147,7 @@ class GeorgianWallSlopeGeometryTest {
             String name = diagonal ? "wall_georgian_side_diagonal" : "wall_georgian_side";
             var source = GeorgianWallSlopeGeometry.parse(readResource(
                     "assets/erydon/models/block/wall/georgian/" + name + ".json"),
-                    new Identifier("erydon", name));
+                    Identifier.of("erydon", name));
             for (int centreRise : new int[]{-4, 0, 4}) {
                 var arm = source.levelArm(diagonal, centreRise);
                 for (Direction facing : Direction.Type.HORIZONTAL) {
@@ -226,7 +226,7 @@ class GeorgianWallSlopeGeometryTest {
 
     private static GeorgianWallSlopeGeometry flatModel(String suffix) throws Exception {
         return GeorgianWallSlopeGeometry.parse(readResource("assets/erydon/models/block/wall/georgian/wall_georgian_"
-                + suffix + ".json"), new Identifier("erydon", suffix));
+                + suffix + ".json"), Identifier.of("erydon", suffix));
     }
 
     @Test
@@ -408,7 +408,7 @@ class GeorgianWallSlopeGeometryTest {
     }
 
     private static GeorgianWallSlopeGeometry parsed(String name) throws Exception {
-        return GeorgianWallSlopeGeometry.parse(read(name), new Identifier("erydon", name));
+        return GeorgianWallSlopeGeometry.parse(read(name), Identifier.of("erydon", name));
     }
 
     @Test
@@ -483,7 +483,7 @@ class GeorgianWallSlopeGeometryTest {
     private static void assertSourceEmission(ModelExpectation expectation) throws Exception {
         GeorgianWallSlopeGeometry geometry = GeorgianWallSlopeGeometry.parse(
                 read(expectation.name()),
-                new Identifier("erydon", "wall_georgian_" + expectation.name())
+                Identifier.of("erydon", "wall_georgian_" + expectation.name())
         );
         for (Direction uphill : new Direction[]{
                 Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST

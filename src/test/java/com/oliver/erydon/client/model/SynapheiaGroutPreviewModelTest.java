@@ -1,7 +1,7 @@
 package com.oliver.erydon.client.model;
 
 import net.minecraft.client.render.model.BakedQuad;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -22,7 +22,7 @@ class SynapheiaGroutPreviewModelTest {
         for (int width : new int[]{16, 32, 64}) {
             try (var stoneContents = contents("preview_stone", width);
                  var groutContents = contents("preview_grout", width)) {
-                Identifier atlas = new Identifier("erydon", "preview_atlas");
+                Identifier atlas = Identifier.of("erydon", "preview_atlas");
                 Sprite stone = new Sprite(atlas, stoneContents, 512, 512, 64, 128) { };
                 Sprite grout = new Sprite(atlas, groutContents, 512, 512, 256, 320) { };
                 List<BakedQuad> quads = new ArrayList<>();
@@ -37,8 +37,8 @@ class SynapheiaGroutPreviewModelTest {
                     for (int vertex = 0; vertex < 4; vertex++) {
                         float x = value(quad, vertex, 0), z = value(quad, vertex, 2);
                         assertEquals(x / 2, value(quad, vertex, 1), 0.000001);
-                        assertEquals(quad.getSprite().getFrameU(16 * z), value(quad, vertex, 4), 0.000001);
-                        assertEquals(quad.getSprite().getFrameV(16 * (1 - x)), value(quad, vertex, 5), 0.000001);
+                        assertEquals(quad.getSprite().getFrameU(z), value(quad, vertex, 4), 0.000001);
+                        assertEquals(quad.getSprite().getFrameV((1 - x)), value(quad, vertex, 5), 0.000001);
                         assertEquals(0x00F000F0, quad.getVertexData()[vertex * 8 + 6]);
                     }
                     double area = areaOnHorizontalPlane(quad);
@@ -53,8 +53,8 @@ class SynapheiaGroutPreviewModelTest {
     }
 
     private static SpriteContents contents(String path, int width) {
-        return new SpriteContents(new Identifier("erydon", path), new SpriteDimensions(width, width),
-                new NativeImage(width, width, false), AnimationResourceMetadata.EMPTY);
+        return new SpriteContents(Identifier.of("erydon", path), new SpriteDimensions(width, width),
+                new NativeImage(width, width, false), ResourceMetadata.NONE);
     }
 
     private static BakedQuad slope(Sprite sprite) {
@@ -67,8 +67,8 @@ class SynapheiaGroutPreviewModelTest {
             data[offset + 1] = Float.floatToIntBits(x / 2);
             data[offset + 2] = Float.floatToIntBits(z);
             data[offset + 3] = -1;
-            data[offset + 4] = Float.floatToIntBits(sprite.getFrameU(16 * z));
-            data[offset + 5] = Float.floatToIntBits(sprite.getFrameV(16 * (1 - x)));
+            data[offset + 4] = Float.floatToIntBits(sprite.getFrameU(z));
+            data[offset + 5] = Float.floatToIntBits(sprite.getFrameV((1 - x)));
             data[offset + 6] = 0x00F000F0;
         }
         return new BakedQuad(data, 2, Direction.UP, sprite, false);

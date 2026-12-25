@@ -21,10 +21,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class CorniceCtmCoverageTest {
     @Test void everyMaterialFinishAndSavedCornerPoseRetainsRepeatCoverageAndChildModels() throws Exception {
         Path root = Path.of("src/main/resources");
-        var values = JsonParser.parseString(Files.readString(root.resolve("data/erydon/tags/blocks/cornice.json")))
+        var values = JsonParser.parseString(Files.readString(root.resolve("data/erydon/tags/block/cornice.json")))
                 .getAsJsonObject().getAsJsonArray("values");
         Set<Identifier> cornices = new LinkedHashSet<>();
-        for (var value : values) cornices.add(new Identifier(value.getAsString()));
+        for (var value : values) cornices.add(Identifier.of(value.getAsString()));
         assertEquals(216, cornices.size());
         List<SynapheiaManifest.Rule> rules = new ArrayList<>();
         try (var paths = Files.walk(root.resolve("assets"))) {
@@ -34,7 +34,7 @@ class CorniceCtmCoverageTest {
                 Properties properties = new Properties();
                 try (var input = Files.newInputStream(path)) { properties.load(input); }
                 Set<Identifier> blocks = SynapheiaManifest.parseBlocks(properties.getProperty("matchBlocks"));
-                boolean matchesCornice = blocks.stream().map(id -> new Identifier(id.getNamespace(),
+                boolean matchesCornice = blocks.stream().map(id -> Identifier.of(id.getNamespace(),
                         ErydonIdMigration.canonicalPath(id.getPath()))).anyMatch(cornices::contains);
                 if (!matchesCornice) continue;
                 assertFalse(bytes.length >= 3 && (bytes[0] & 255) == 239 && (bytes[1] & 255) == 187 && (bytes[2] & 255) == 191,
@@ -42,7 +42,7 @@ class CorniceCtmCoverageTest {
                 Path relative = root.resolve("assets").relativize(path);
                 String resource = relative.toString().replace('\\', '/');
                 int slash = resource.indexOf('/');
-                Identifier ruleId = new Identifier(resource.substring(0, slash), resource.substring(slash + 1));
+                Identifier ruleId = Identifier.of(resource.substring(0, slash), resource.substring(slash + 1));
                 var rule = SynapheiaManifest.parseRule(ruleId, "native", properties, blocks);
                 assertEquals(SynapheiaManifest.Method.REPEAT, rule.method());
                 assertEquals(36, rule.tiles().size());

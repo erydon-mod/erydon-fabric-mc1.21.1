@@ -4,7 +4,7 @@ import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.BakedQuadFactory;
 import net.minecraft.client.render.model.ModelRotation;
 import net.minecraft.client.render.model.json.JsonUnbakedModel;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -43,23 +43,23 @@ public final class PendantUvLaunchChecks {
                 require(wrapper.getElements().equals(master.getElements()),
                         wrapperId + " no longer inherits the shared pendant geometry");
                 Map<String, Identifier> textures = Map.of(
-                        "stone", new Identifier("erydon", "block/" + material + "_diaphanes_block"),
-                        "metal", new Identifier("erydon", "block/cover_" + frame + "_gloss"),
-                        "bulb", new Identifier("erydon", "block/glazing_silver"));
+                        "stone", Identifier.of("erydon", "block/" + material + "_diaphanes_block"),
+                        "metal", Identifier.of("erydon", "block/cover_" + frame + "_gloss"),
+                        "bulb", Identifier.of("erydon", "block/glazing_silver"));
                 for (var element : wrapper.getElements()) for (var face : element.faces.values()) {
-                    require(face.textureId.startsWith("#"), wrapperId + " lost a material reference");
-                    Identifier expected = textures.get(face.textureId.substring(1));
-                    require(expected != null && expected.equals(wrapper.resolveSprite(face.textureId).getTextureId()),
-                            wrapperId + " resolves the wrong material for " + face.textureId);
+                    require(face.textureId().startsWith("#"), wrapperId + " lost a material reference");
+                    Identifier expected = textures.get(face.textureId().substring(1));
+                    require(expected != null && expected.equals(wrapper.resolveSprite(face.textureId()).getTextureId()),
+                            wrapperId + " resolves the wrong material for " + face.textureId());
                 }
                 require(textures.get("stone").equals(wrapper.resolveSprite("particle").getTextureId()),
                         wrapperId + " resolves the wrong particle material");
                 wrappers++;
             }
             for (int resolution : new int[]{16, 32, 64}) {
-                try (var contents = new SpriteContents(new Identifier("erydon", "pendant_uv_" + resolution),
+                try (var contents = new SpriteContents(Identifier.of("erydon", "pendant_uv_" + resolution),
                         new SpriteDimensions(resolution, resolution), new NativeImage(resolution, resolution, false),
-                        AnimationResourceMetadata.EMPTY)) {
+                        ResourceMetadata.NONE)) {
                     Sprite sprite = new AtlasSprite(contents, resolution);
                     require(sprite.getMinU() > 0 && sprite.getMaxU() < 1
                                     && sprite.getMinV() > 0 && sprite.getMaxV() < 1,
@@ -73,7 +73,7 @@ public final class PendantUvLaunchChecks {
                         for (var element : master.getElements()) {
                             for (var entry : element.faces.entrySet()) {
                                 BakedQuad quad = factory.bake(element.from, element.to, entry.getValue(), sprite,
-                                        entry.getKey(), rotation, element.rotation, element.shade, masterId);
+                                        entry.getKey(), rotation, element.rotation, element.shade);
                                 require(insideSprite(quad, sprite), masterId + " element " + elementIndex
                                         + " face " + entry.getKey() + " escapes its " + resolution
                                         + "px atlas sprite after Y=" + yaw);
@@ -98,8 +98,8 @@ public final class PendantUvLaunchChecks {
         Map<String, Integer> materials = new HashMap<>();
         Map<String, Integer> cullFaces = new HashMap<>();
         for (var element : model.getElements()) for (var face : element.faces.values()) {
-            materials.merge(face.textureId, 1, Integer::sum);
-            cullFaces.merge(face.cullFace == null ? "none" : face.cullFace.asString(), 1, Integer::sum);
+            materials.merge(face.textureId(), 1, Integer::sum);
+            cullFaces.merge(face.cullFace() == null ? "none" : face.cullFace().asString(), 1, Integer::sum);
         }
         require(materials.equals(large ? Map.of("#metal", 2833, "#stone", 1536, "#bulb", 160)
                         : Map.of("#metal", 735, "#stone", 384, "#bulb", 40)),
@@ -121,7 +121,7 @@ public final class PendantUvLaunchChecks {
                 """);
         for (var element : negative.getElements()) for (var entry : element.faces.entrySet()) {
             BakedQuad quad = factory.bake(element.from, element.to, entry.getValue(), sprite, entry.getKey(),
-                    rotation, element.rotation, element.shade, new Identifier("erydon", "pendant_uv_negative"));
+                    rotation, element.rotation, element.shade);
             require(!insideSprite(quad, sprite), "Pendant UV negative control was missed for " + entry.getKey()
                     + ", " + resolution + "px, Y=" + yaw);
         }
@@ -140,7 +140,7 @@ public final class PendantUvLaunchChecks {
         return true;
     }
 
-    private static Identifier id(String name) { return new Identifier("erydon", PREFIX + name); }
+    private static Identifier id(String name) { return Identifier.of("erydon", PREFIX + name); }
 
     private static void require(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
@@ -168,7 +168,7 @@ public final class PendantUvLaunchChecks {
 
     private static final class AtlasSprite extends Sprite {
         AtlasSprite(SpriteContents contents, int resolution) {
-            super(new Identifier("erydon", "pendant_uv_atlas"), contents,
+            super(Identifier.of("erydon", "pendant_uv_atlas"), contents,
                     resolution * 8, resolution * 8, resolution * 2, resolution * 3);
         }
     }

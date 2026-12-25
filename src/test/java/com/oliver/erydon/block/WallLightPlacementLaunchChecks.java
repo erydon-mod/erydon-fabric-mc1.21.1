@@ -34,14 +34,14 @@ public final class WallLightPlacementLaunchChecks {
 
     public static void run() {
         WallLightBlock light = new WallLightBlock(Block.Settings.copy(Blocks.STONE).nonOpaque());
-        Identifier id = new Identifier("erydon_wall_light_probe", "light_wall");
+        Identifier id = Identifier.of("erydon_wall_light_probe", "light_wall");
         Registry.register(Registries.BLOCK, id, light);
         BlockItem item = Registry.register(Registries.ITEM, id, new BlockItem(light, new Item.Settings()));
         Block[] layers = {new LayerVerticalBlock(Block.Settings.copy(Blocks.STONE)),
                 new LayerVerticalTranslucentBlock(Block.Settings.copy(Blocks.GLASS)),
                 new LayerMultifaceBlock(Block.Settings.copy(Blocks.STONE))};
         for (int i = 0; i < layers.length; i++) Registry.register(Registries.BLOCK,
-                new Identifier("erydon_wall_light_probe", "layer_" + i), layers[i]);
+                Identifier.of("erydon_wall_light_probe", "layer_" + i), layers[i]);
         light.getStateManager().getStates().forEach(BlockState::initShapeCache);
         for (Block layer : layers) layer.getStateManager().getStates().forEach(BlockState::initShapeCache);
         require(light.getStateManager().getStates().size() == 32, "Published compact wall-light state schema changed");
@@ -110,7 +110,7 @@ public final class WallLightPlacementLaunchChecks {
                 + " collisions=" + collisions + " depth=1..8 types=solid+translucent+multiface savedStates=32 unchanged=true");
         WallLightShapeSafetyLaunchChecks.run(light, layers);
 
-        Identifier modernId = new Identifier("erydon_wall_light_probe", "light_modern");
+        Identifier modernId = Identifier.of("erydon_wall_light_probe", "light_modern");
         LightBlock modern = Registry.register(Registries.BLOCK, modernId,
                 new LightBlock(Block.Settings.copy(Blocks.STONE).nonOpaque()));
         BlockItem modernItem = Registry.register(Registries.ITEM, modernId, new BlockItem(modern, new Item.Settings()));

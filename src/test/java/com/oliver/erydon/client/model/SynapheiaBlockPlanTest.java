@@ -178,6 +178,6 @@ class SynapheiaBlockPlanTest {
     }
 
     private static Identifier id(String namespace, String path) {
-        return new Identifier(namespace, path);
+        return Identifier.of(namespace, path);
     }
 }

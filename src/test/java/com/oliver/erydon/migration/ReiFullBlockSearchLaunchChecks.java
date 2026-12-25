@@ -95,7 +95,7 @@ public final class ReiFullBlockSearchLaunchChecks {
             for (var name : names.entrySet()) {
                 if (!name.getKey().startsWith("block.erydon.")) continue;
                 String path = name.getKey().substring("block.erydon.".length());
-                Identifier id = new Identifier("erydon", path);
+                Identifier id = Identifier.of("erydon", path);
                 if (!Registries.ITEM.containsId(id)) Registry.register(Registries.ITEM, id, new Item(new Item.Settings()));
                 // A representative third-party tooltip contains an incidental shape word.
                 // Its native REI branch must still match, while a plain block query stays strict.
@@ -118,8 +118,8 @@ public final class ReiFullBlockSearchLaunchChecks {
             }
             require(checked > 9000 && full == 440 + 54 && inlays > 0 && nativeFalsePositives == checked - full,
                     "Incomplete actual REI category catalogue coverage");
-            EntryStack<?> slab = entry(new Identifier("erydon", "glacium_slab"), "Glacium Slab", "A full block supports this slab; blockade.");
-            EntryStack<?> stairs = entry(new Identifier("erydon", "glacium_stairs"), "Glacium Stairs", "A full block supports these stairs; blockade.");
+            EntryStack<?> slab = entry(Identifier.of("erydon", "glacium_slab"), "Glacium Slab", "A full block supports this slab; blockade.");
+            EntryStack<?> stairs = entry(Identifier.of("erydon", "glacium_stairs"), "Glacium Stairs", "A full block supports these stairs; blockade.");
             long slabHash = hash++, stairsHash = hash++;
             require(!matches(slab, slabHash, queries.get("block")) && matches(slab, slabHash, queries.get("#block")),
                     "Native tooltip false-positive control did not demonstrate the repaired distinction");
@@ -131,7 +131,7 @@ public final class ReiFullBlockSearchLaunchChecks {
             require(matches(slab, slabHash, queries.get("$block")), "Explicit tag query was filtered");
             require(matches(slab, slabHash, queries.get("@erydon")), "Explicit namespace query was filtered");
             require(matches(slab, slabHash, queries.get("r/.*Slab.*/")), "Explicit regex query was filtered");
-            Identifier foreignId = new Identifier("rei_search_fixture", "decorative_block_stairs");
+            Identifier foreignId = Identifier.of("rei_search_fixture", "decorative_block_stairs");
             if (!Registries.ITEM.containsId(foreignId)) Registry.register(Registries.ITEM, foreignId, new Item(new Item.Settings()));
             EntryStack<?> foreign = entry(foreignId, "Foreign Block Stairs", "Foreign full block instructions");
             require(matches(foreign, hash++, queries.get("block")), "Another namespace's native block search changed");
@@ -170,7 +170,7 @@ public final class ReiFullBlockSearchLaunchChecks {
             case "getIdentifier" -> id;
             case "getContainingNamespace" -> id.getNamespace();
             case "getTooltip" -> tooltip;
-            case "getTagsFor" -> Stream.of(TagKey.of(RegistryKeys.ITEM, new Identifier("rei_search_fixture", "block_shapes")));
+            case "getTagsFor" -> Stream.of(TagKey.of(RegistryKeys.ITEM, Identifier.of("rei_search_fixture", "block_shapes")));
             default -> throw new AssertionError("Unexpected entry call " + method);
         });
     }

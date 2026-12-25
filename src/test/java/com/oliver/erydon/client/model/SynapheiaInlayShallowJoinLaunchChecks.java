@@ -16,7 +16,7 @@ import net.minecraft.block.StairsBlock;
 import net.minecraft.block.enums.BlockHalf;
 import net.minecraft.block.enums.StairShape;
 import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -721,7 +721,7 @@ final class SynapheiaInlayShallowJoinLaunchChecks {
     }
 
     private static SynapheiaManifest.Rule withBlocks(SynapheiaManifest.Rule base,Set<Identifier> blocks,String suffix) {
-        return new SynapheiaManifest.Rule(new Identifier("erydon",base.resourceId().getPath()+"_"+suffix),base.sourcePack(),base.method(),
+        return new SynapheiaManifest.Rule(Identifier.of("erydon",base.resourceId().getPath()+"_"+suffix),base.sourcePack(),base.method(),
                 base.tiles(),base.faces(),blocks,base.matchTiles(),base.overlayShape(),base.overlayConnection(),base.innerSeams(),base.priority());
     }
     private static void assertFoldEmission(Harness harness,SynapheiaRepeatBakedModel renderer,SynapheiaNeighbourCache cache,
@@ -915,11 +915,11 @@ final class SynapheiaInlayShallowJoinLaunchChecks {
     private record Family(String motif,String metal,Map<String,Block> blocks,Block slope,Block cube) {
         Block block(String form){return blocks.get(form);}
         Set<Identifier> ids(){var ids=new java.util.HashSet<Identifier>();for(Block block:blocks.values())ids.add(Registries.BLOCK.getId(block));ids.add(Registries.BLOCK.getId(slope));ids.add(Registries.BLOCK.getId(cube));return Set.copyOf(ids);}
-        SynapheiaManifest.Rule rule(){String tile=motif.equals("rosette")?"rose":motif;return new SynapheiaManifest.Rule(new Identifier("erydon","inlay_shallow_probe_"+motif+"_"+metal),"fixture",SynapheiaManifest.Method.OVERLAY_CTM,
-                IntStream.range(0,47).mapToObj(i->new Identifier("minecraft","optifine/ctm/overlay/"+tile+"/"+metal+"/"+i)).toList(),Set.of(Direction.values()),ids(),Set.of(),SynapheiaManifest.OverlayShape.SOURCE,SynapheiaManifest.OverlayConnection.RULE,true,20);}
+        SynapheiaManifest.Rule rule(){String tile=motif.equals("rosette")?"rose":motif;return new SynapheiaManifest.Rule(Identifier.of("erydon","inlay_shallow_probe_"+motif+"_"+metal),"fixture",SynapheiaManifest.Method.OVERLAY_CTM,
+                IntStream.range(0,47).mapToObj(i->Identifier.of("minecraft","optifine/ctm/overlay/"+tile+"/"+metal+"/"+i)).toList(),Set.of(Direction.values()),ids(),Set.of(),SynapheiaManifest.OverlayShape.SOURCE,SynapheiaManifest.OverlayConnection.RULE,true,20);}
     }
     private static Family family(String motif,String metal){String prefix="glacium_"+motif+"_"+metal+"_";Map<String,Block> blocks=new LinkedHashMap<>();for(String form:List.of("stairs","stairs_shallow_bottom","stairs_shallow_top"))blocks.put(form,fixture(prefix+form,form));return new Family(motif,metal,blocks,fixture(prefix+"slope","slope"),fixture(prefix+"block","block"));}
-    private static Block fixture(String path,String form){Identifier id=new Identifier("erydon",path);Block block=Registries.BLOCK.get(id);if(block!=Blocks.AIR)return block;block=switch(form){case"stairs"->new StairsBlock(Blocks.STONE.getDefaultState(),Block.Settings.copy(Blocks.STONE));case"stairs_shallow_bottom"->new ShallowStairsBottomBlock(Blocks.STONE.getDefaultState(),Block.Settings.copy(Blocks.STONE));case"stairs_shallow_top"->new ShallowStairsTopBlock(Blocks.STONE.getDefaultState(),Block.Settings.copy(Blocks.STONE));case"slope"->new SlopeBlock(Block.Settings.copy(Blocks.STONE));default->new Block(Block.Settings.copy(Blocks.STONE));};Registry.register(Registries.BLOCK,id,block);block.getStateManager().getStates().forEach(BlockState::initShapeCache);return block;}
+    private static Block fixture(String path,String form){Identifier id=Identifier.of("erydon",path);Block block=Registries.BLOCK.get(id);if(block!=Blocks.AIR)return block;block=switch(form){case"stairs"->new StairsBlock(Blocks.STONE.getDefaultState(),Block.Settings.copy(Blocks.STONE));case"stairs_shallow_bottom"->new ShallowStairsBottomBlock(Blocks.STONE.getDefaultState(),Block.Settings.copy(Blocks.STONE));case"stairs_shallow_top"->new ShallowStairsTopBlock(Blocks.STONE.getDefaultState(),Block.Settings.copy(Blocks.STONE));case"slope"->new SlopeBlock(Block.Settings.copy(Blocks.STONE));default->new Block(Block.Settings.copy(Blocks.STONE));};Registry.register(Registries.BLOCK,id,block);block.getStateManager().getStates().forEach(BlockState::initShapeCache);return block;}
     private static BlockState state(Block block,Direction facing,BlockHalf half){return block.getDefaultState().with(StairsBlock.FACING,facing).with(StairsBlock.HALF,half);}
     private static Identifier id(BlockState state){return Registries.BLOCK.getId(state.getBlock());}
     private static int[] tileCardinals(){int[] result=new int[47];Arrays.fill(result,-1);for(int mask=0;mask<256;mask++)try{int tile=SynapheiaRepeatBakedModel.connectedTileIndex(mask),cardinal=mask&85;require(result[tile]==-1||result[tile]==cardinal,"Ambiguous tile/cardinal mapping");result[tile]=cardinal;}catch(IllegalArgumentException ignored){}for(int mask:result)require(mask>=0,"Missing tile/cardinal mapping");return result;}
@@ -938,7 +938,7 @@ final class SynapheiaInlayShallowJoinLaunchChecks {
             overlay=source.getDeclaredConstructor(captured,SynapheiaCellGeometry.Cell.class,SynapheiaManifest.Rule.class,int.class);overlay.setAccessible(true);
             emit=SynapheiaRepeatBakedModel.class.getDeclaredMethod("emitSourceOverlay",QuadEmitter.class,SynapheiaNeighbourCache.class,Map.class,BlockState.class,BlockPos.class,source);emit.setAccessible(true);
             select=SynapheiaRepeatBakedModel.class.getDeclaredMethod("selectOverlay",SynapheiaNeighbourCache.class,Map.class,BlockState.class,Direction.class,SynapheiaManifest.Rule.class,List.class);select.setAccessible(true);
-            contents=new SpriteContents(new Identifier("erydon","inlay_shallow_regression"),new SpriteDimensions(16,16),new NativeImage(16,16,false),AnimationResourceMetadata.EMPTY);
+            contents=new SpriteContents(Identifier.of("erydon","inlay_shallow_regression"),new SpriteDimensions(16,16),new NativeImage(16,16,false),ResourceMetadata.NONE);
             sprites=IntStream.range(0,47).mapToObj(i->(Sprite)new ProbeSprite(contents,i)).toList();
         }
         SynapheiaRepeatBakedModel renderer(BlockState state,SynapheiaManifest.Rule rule)throws Exception {
@@ -951,6 +951,6 @@ final class SynapheiaInlayShallowJoinLaunchChecks {
         Object source(Direction face,List<SpiralStairCtmGeometry.Vertex> vertices,SynapheiaCellGeometry.Cell cell,SynapheiaManifest.Rule rule,int tag)throws Exception {Object captured=capture.newInstance(face,face,null,null,-1,tag,vertices,null);return overlay.newInstance(captured,cell,rule,-1);}
         @Override public void close()throws Exception{current.set(null,previous);contents.close();}
     }
-    private static final class ProbeSprite extends Sprite{ProbeSprite(SpriteContents contents,int index){super(new Identifier("erydon","inlay_shallow_regression_atlas"),contents,16*47,16,index*16,0);}}
+    private static final class ProbeSprite extends Sprite{ProbeSprite(SpriteContents contents,int index){super(Identifier.of("erydon","inlay_shallow_regression_atlas"),contents,16*47,16,index*16,0);}}
     private static void require(boolean condition,String message){if(!condition)throw new AssertionError(message);}
 }

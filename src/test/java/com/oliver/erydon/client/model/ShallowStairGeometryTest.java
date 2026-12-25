@@ -3,7 +3,7 @@ package com.oliver.erydon.client.model;
 import com.oliver.erydon.client.model.SynapheiaSlopeConnections.Point;
 import com.oliver.erydon.client.model.SynapheiaSlopeConnections.Surface;
 import net.minecraft.block.enums.StairShape;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -21,9 +21,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class ShallowStairGeometryTest {
     @Test void bakedFacesUseWorldUvsAndShareOnlyWithinTheCurrentAtlas() {
         var baker = new ShallowStairModelBaker();
-        try (var contents = new SpriteContents(new Identifier("erydon", "stairs"),
-                new SpriteDimensions(16, 16), new NativeImage(16, 16, false), AnimationResourceMetadata.EMPTY)) {
-            Sprite sprite = new Sprite(new Identifier("erydon", "test_atlas"), contents, 64, 64, 16, 32) {};
+        try (var contents = new SpriteContents(Identifier.of("erydon", "stairs"),
+                new SpriteDimensions(16, 16), new NativeImage(16, 16, false), ResourceMetadata.NONE)) {
+            Sprite sprite = new Sprite(Identifier.of("erydon", "test_atlas"), contents, 64, 64, 16, 32) {};
             for (boolean upper : new boolean[]{false, true}) {
                 for (Direction facing : Direction.Type.HORIZONTAL) {
                     for (StairShape shape : StairShape.values()) {
@@ -80,8 +80,8 @@ class ShallowStairGeometryTest {
                                     default -> lip ? -y : 1 - y;
                                 };
                                 assertTrue(u >= 0 && u <= 1 && v >= 0 && v <= 1);
-                                assertEquals(sprite.getFrameU(u * 16), Float.intBitsToFloat(data[i+4]));
-                                assertEquals(sprite.getFrameV(v * 16), Float.intBitsToFloat(data[i+5]));
+                                assertEquals(sprite.getFrameU(u), Float.intBitsToFloat(data[i+4]));
+                                assertEquals(sprite.getFrameV(v), Float.intBitsToFloat(data[i+5]));
                                 if (face == Direction.DOWN) assertTrue((byte) (data[i+7] >> 8) < 0);
                             }
                         }

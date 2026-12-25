@@ -90,7 +90,7 @@ public final class ShowcaseGallery implements ModInitializer {
         });
         var template = new StructureTemplate();
         template.saveFromWorld(world, origin, size, false, Blocks.AIR);
-        NbtIo.writeCompressed(template.writeNbt(new NbtCompound()), Path.of(style.key + ".nbt").toFile());
+        NbtIo.writeCompressed(template.writeNbt(new NbtCompound()), Path.of(style.key + ".nbt"));
         verify(world, origin, design);
         BlockPos copy = origin.add(0, 0, 48);
         clear(world, copy, end.add(0, 0, 48));
@@ -105,11 +105,11 @@ public final class ShowcaseGallery implements ModInitializer {
         // Load the exported file back through Minecraft. Only the disposable server's in-memory
         // copy is replaced, so a new design can be tested before it is added to the source tree.
         var manager = world.getStructureTemplateManager();
-        var template = manager.getTemplateOrBlank(new Identifier("erydon", "showcase/blocktypes/" + style.key));
-        template.readNbt(Registries.BLOCK.getReadOnlyWrapper(), NbtIo.readCompressed(Path.of(style.key + ".nbt").toFile()));
+        var template = manager.getTemplateOrBlank(Identifier.of("erydon", "showcase/blocktypes/" + style.key));
+        template.readNbt(Registries.BLOCK.getReadOnlyWrapper(), NbtIo.readCompressed(Path.of(style.key + ".nbt"), net.minecraft.nbt.NbtSizeTracker.ofUnlimitedBytes()));
         var server = world.getServer();
         var dispatcher = server.getCommandManager().getDispatcher();
-        var player = new ServerPlayerEntity(server, world, new GameProfile(UUID.randomUUID(), "Visitor"));
+        var player = new ServerPlayerEntity(server, world, new GameProfile(UUID.randomUUID(), "Visitor"), net.minecraft.network.packet.c2s.common.SyncedClientOptions.createDefault());
         var source = new ServerCommandSource(CommandOutput.DUMMY, Vec3d.of(origin.add(-1, 0, -1)), Vec2f.ZERO,
                 world, 2, "Visitor", Text.literal("Visitor"), server, player) {
             String suggestion;

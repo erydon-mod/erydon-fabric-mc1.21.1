@@ -10,14 +10,14 @@ import com.oliver.erydon.block.ShallowSlopeBlock;
 import com.oliver.erydon.block.SlopeBlock;
 import com.oliver.erydon.block.SlopeSteepBlock;
 import com.oliver.erydon.block.StoneLightOcclusion;
-import link.infra.indium.renderer.IndiumRenderer;
-import link.infra.indium.renderer.aocalc.AoCalculator;
-import link.infra.indium.renderer.mesh.EncodingFormat;
-import link.infra.indium.renderer.mesh.MutableQuadViewImpl;
-import link.infra.indium.renderer.render.AbstractBlockRenderContext;
-import link.infra.indium.renderer.render.BlockRenderInfo;
-import me.jellysquid.mods.sodium.client.model.light.data.LightDataAccess;
-import me.jellysquid.mods.sodium.client.render.chunk.terrain.material.Material;
+import net.caffeinemc.mods.sodium.client.render.frapi.SodiumRenderer;
+import net.caffeinemc.mods.sodium.client.model.light.LightPipelineProvider;
+import net.caffeinemc.mods.sodium.client.render.frapi.mesh.EncodingFormat;
+import net.caffeinemc.mods.sodium.client.render.frapi.mesh.MutableQuadViewImpl;
+import net.caffeinemc.mods.sodium.client.render.frapi.render.AbstractBlockRenderContext;
+import net.caffeinemc.mods.sodium.client.model.light.LightMode;
+import net.caffeinemc.mods.sodium.client.model.light.data.LightDataAccess;
+import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.Material;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadView;
 import net.fabricmc.fabric.api.util.TriState;
 import net.fabricmc.fabric.impl.client.indigo.renderer.IndigoRenderer;
@@ -40,7 +40,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Actual Indium light/color output at shared native mesh vertices; no Minecraft window. */
+/** Actual Sodium light/color output at shared native mesh vertices; no Minecraft window. */
 public final class ColumnMeshLightingLaunchChecks {
     private ColumnMeshLightingLaunchChecks() { }
     private record Sample(int light,int color,BlockPos owner) { }
@@ -123,7 +123,7 @@ public final class ColumnMeshLightingLaunchChecks {
         pitchedRoofJoins();
         System.out.println("ERYDON_COLUMN_LIGHTING_OK shared="+shared+" variableFieldFlatStepsObserved="+flatSteps+" rejectedForcedAoVariableSteps="+smoothSteps
                 +" chosenFlatUniformSteps="+uniformProblems[1]+" rejectedForcedAoUniformSteps="+uniformProblems[3]
-                +" actualIndiumShadeQuad=true lightCache=actualBlockStates voxelOwnership=cell meshArchitecture=unchanged");
+                +" actualSodiumShadeQuad=true lightCache=actualBlockStates voxelOwnership=cell meshArchitecture=unchanged");
     }
 
     private static int difference(int a,int b) {return Math.max(Math.abs((a&255)-(b&255)),Math.abs(((a>>>16)&255)-((b>>>16)&255)));}
@@ -569,18 +569,16 @@ public final class ColumnMeshLightingLaunchChecks {
 
     private static final class Cache extends LightDataAccess {
         private final Map<Long,Integer> values=new HashMap<>();
-        Cache(BlockRenderView world){this.world=world;}
+        Cache(BlockRenderView world){this.level=world;}
         @Override public int get(int x,int y,int z){return values.computeIfAbsent(BlockPos.asLong(x,y,z),ignored->compute(x,y,z));}
     }
 
     private static final class LightContext extends AbstractBlockRenderContext {
         private final LightDataAccess cache;
-        LightContext(BlockRenderView world,LightDataAccess cache) throws Exception {
-            this.cache=cache;
-            var unsafeField=sun.misc.Unsafe.class.getDeclaredField("theUnsafe");unsafeField.setAccessible(true);
-            blockInfo=(BlockRenderInfo)((sun.misc.Unsafe)unsafeField.get(null)).allocateInstance(BlockRenderInfo.class);
-            blockInfo.blockView=world;blockInfo.blockPos=BlockPos.ORIGIN;blockInfo.blockState=world.getBlockState(BlockPos.ORIGIN);
-            aoCalc=new AoCalculator(blockInfo,cache);
+        LightContext(BlockRenderView world, LightDataAccess cache) {
+            this.cache = cache;
+            level = world;
+            lighters = new LightPipelineProvider(cache);
         }
         RealQuad shade(QuadView source,BlockPos pos,boolean smooth) {return shade(source,pos,smooth,false);}
         RealQuad shade(QuadView source,BlockPos pos,boolean smooth,boolean disableDiffuse) {
@@ -590,18 +588,22 @@ public final class ColumnMeshLightingLaunchChecks {
         RealQuad chosen(QuadView source,BlockPos pos,int authored,boolean emissive){return shade(source,pos,false,false,source.tag(),authored,emissive);}
         RealQuad foreign(QuadView source,BlockPos pos){return shade(source,pos,false,false,0x0DAE0000,0,false);}
         private RealQuad shade(QuadView source,BlockPos pos,boolean smooth,boolean disableDiffuse,int tag,int authored,boolean emissive) {
-            blockInfo.blockPos=pos;blockInfo.blockState=blockInfo.blockView.getBlockState(pos);aoCalc.clear();
+            this.pos=pos;this.state=level.getBlockState(pos);
             RealQuad quad=new RealQuad();
-            quad.material(IndiumRenderer.INSTANCE.materialFinder().ambientOcclusion(smooth?TriState.TRUE:TriState.FALSE).disableDiffuse(disableDiffuse).emissive(emissive).find());
+            quad.material(SodiumRenderer.INSTANCE.materialFinder().ambientOcclusion(smooth?TriState.TRUE:TriState.FALSE).disableDiffuse(disableDiffuse).emissive(emissive).find());
             quad.cullFace(source.cullFace()).nominalFace(source.nominalFace()).tag(tag);
             for(int vertex=0;vertex<4;vertex++) {
                 quad.pos(vertex,source.x(vertex),source.y(vertex),source.z(vertex)).uv(vertex,source.u(vertex),source.v(vertex))
                         .normal(vertex,source.normalX(vertex),source.normalY(vertex),source.normalZ(vertex)).color(vertex,-1).lightmap(vertex,authored);
             }
-            shadeQuad(quad,false,smooth,emissive);return quad;
+            shadeQuad(quad, smooth ? LightMode.SMOOTH : LightMode.FLAT, emissive, quad.material().shadeMode());
+            // Sodium applies the light pipeline brightness at vertex encoding.
+            for (int vertex = 0; vertex < 4; vertex++) {
+                quad.color(vertex, net.caffeinemc.mods.sodium.api.util.ColorARGB.mulRGB(quad.color(vertex), quadLightData.br[vertex]));
+            }
+            return quad;
         }
-        @Override protected LightDataAccess getLightCache(){return cache;}
-        @Override protected void bufferQuad(MutableQuadViewImpl quad,Material material){throw new AssertionError("Lighting fixture must stop before buffer output");}
+        @Override protected void processQuad(MutableQuadViewImpl quad){throw new AssertionError("Lighting fixture must stop before buffer output");}
     }
 
     private static final class RealQuad extends MutableQuadViewImpl {

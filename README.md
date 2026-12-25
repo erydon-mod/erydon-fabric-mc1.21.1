@@ -2,7 +2,7 @@
 
 ![Animated ERYDON logo](docs/branding/erydon-logo.gif)
 
-ERYDON is a Fabric mod for Minecraft 1.20.1 focused on detailed architectural
+ERYDON is a Fabric mod for Minecraft 1.21.1 focused on detailed architectural
 building. It provides decorative stone and marble families, connected textures,
 custom slopes and structural pieces, lighting, and classical through modern
 design details.
@@ -14,18 +14,28 @@ worlds, local runtime state, or the separately distributed ERYDON Collection
 
 ## Supported platform
 
-- Minecraft `1.20.1`
-- Fabric Loader `0.16.10` or newer compatible 1.20.1 release
-- Fabric API `0.92.11+1.20.1` or newer compatible 1.20.1 release
-- Java 17
+- Minecraft `1.21.1`
+- Fabric Loader `0.19.3` or newer compatible 1.21.1 release
+- Fabric API `0.116.12+1.21.1` or newer compatible 1.21.1 release
+- Java 21
 - Family compatibility generation `2` (`compat2`)
 
 ERYDON uses its built-in Synapheia engine for repeat and connected-overlay
 textures. Continuity is neither required nor bundled.
 
+## Upgrading a world
+
+Back up the original world and the mods folder before upgrading. Test a copy with
+the 1.21.1 versions of every mod that supplied blocks or items. Keep the original
+save for 1.20.1. Minecraft upgrades its save format when it writes the copy.
+
+Use Sodium 0.6.13 for the optional Sodium rendering path. Fabric's renderer API
+is integrated into this Sodium version. Remove Indium when switching to this
+combination. The reference versions for Iris and Continuity are 1.8.8 and 3.0.0.
+
 ## Installation
 
-1. Install Minecraft 1.20.1 and Fabric Loader.
+1. Install Minecraft 1.21.1 and Fabric Loader.
 2. Install Fabric API.
 3. Copy the ERYDON JAR into the instance's `mods` folder.
 4. Optional rendering, recipe-viewer, Mod Menu, EMI, and Axiom integrations are
@@ -79,7 +89,7 @@ supported cluster. Use `/recalc cancel` to stop a queued or running scan.
 
 ## Build prerequisites
 
-- A 64-bit JDK 17
+- A 64-bit JDK 21
 - Python 3.13 or newer
 - Internet access for Gradle's declared build dependencies
 
@@ -108,7 +118,7 @@ match. Use `clean build` for a from-scratch build, as CI does.
 
 The release-shaped output is written to:
 
-`build/libs/erydon-fabric-mc1.20.1-compat2-2.1.4.jar`
+`build/libs/erydon-fabric-mc1.21.1-compat2-2.1.5.jar`
 
 The standard `build` task runs compilation, tests, source audits, texture-alias
 validation, restored-family fixture checks, and the final JAR audit. For the
@@ -122,8 +132,8 @@ See `docs/VALIDATION.md` for the public and internal validation boundary.
 
 ## Project status and support
 
-ERYDON remains on Fabric/Minecraft 1.20.1. Bugs and public source questions
-belong in <https://github.com/erydon-mod/erydon/issues>. Security reports should
+This branch targets Fabric/Minecraft 1.21.1. Bugs and public source questions
+belong in <https://github.com/erydon-mod/erydon-fabric-mc1.21.1/issues>. Security reports should
 follow `SECURITY.md`.
 
 ## Licences

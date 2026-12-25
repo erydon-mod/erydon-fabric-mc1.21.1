@@ -98,8 +98,8 @@ public final class DiaphanesJoinLaunchProbe implements PreLaunchEntrypoint {
                                 baseline.getDefaultState().getCameraCollisionShape(view, pos, ShapeContext.absent()).getBoundingBoxes()),
                         "Diaphanes collision/camera behaviour changed");
                 require(state.isTransparent(view, pos) == baseline.getDefaultState().isTransparent(view, pos)
-                                && cube.getAmbientOcclusionLightLevel(state, view, pos)
-                                == baseline.getAmbientOcclusionLightLevel(baseline.getDefaultState(), view, pos),
+                                && state.getAmbientOcclusionLightLevel(view, pos)
+                                == baseline.getDefaultState().getAmbientOcclusionLightLevel(view, pos),
                         "Diaphanes light propagation/AO policy changed");
             }
             panel(view, state, 30);
@@ -111,7 +111,7 @@ public final class DiaphanesJoinLaunchProbe implements PreLaunchEntrypoint {
     }
 
     private static Block register(String path, Block block) {
-        Registry.register(Registries.BLOCK, new Identifier("erydon_diaphanes_probe", path), block);
+        Registry.register(Registries.BLOCK, Identifier.of("erydon_diaphanes_probe", path), block);
         block.getStateManager().getStates().forEach(BlockState::initShapeCache);
         return block;
     }

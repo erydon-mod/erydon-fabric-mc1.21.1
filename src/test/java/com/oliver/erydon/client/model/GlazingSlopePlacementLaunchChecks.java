@@ -48,7 +48,7 @@ final class GlazingSlopePlacementLaunchChecks {
                                     && placed.get(Properties.WATERLOGGED) == water && isShape(placed, "straight"),
                             "Held glazing section/half/facing changed during placement: " + form + " " + side + " " + hitY);
                     // These fixtures register after vanilla bootstrap, before the normal state-cache pass.
-                    require((block.getFluidState(placed).getFluid() == Fluids.WATER) == water, "Waterlogged fluid differs");
+                    require((placed.getFluidState().getFluid() == Fluids.WATER) == water, "Waterlogged fluid differs");
                     clicks++;
                 }
             }
@@ -100,20 +100,20 @@ final class GlazingSlopePlacementLaunchChecks {
 
                             // Rotate/reflect the actual neighbourhood and resolve again, including cross-finish neighbours.
                             for (BlockRotation rotation : BlockRotation.values()) {
-                                BlockState moved = self.getBlock().rotate(self, rotation);
-                                BlockState movedNeighbour = neighbour.getBlock().rotate(neighbour, rotation);
+                                BlockState moved = self.rotate(rotation);
+                                BlockState movedNeighbour = neighbour.rotate(rotation);
                                 Direction movedSide = rotation.rotate(side);
                                 world.states.clear(); world.states.put(BlockPos.ORIGIN.offset(movedSide), movedNeighbour);
                                 BlockState result = update(moved, movedSide, world);
-                                require(result == placed.getBlock().rotate(placed, rotation), "Rotated glazing neighbourhood changed corner");
+                                require(result == placed.rotate(rotation), "Rotated glazing neighbourhood changed corner");
                                 transforms++;
                             }
                             for (BlockMirror mirror : BlockMirror.values()) {
-                                BlockState moved = self.getBlock().mirror(self, mirror);
-                                BlockState movedNeighbour = neighbour.getBlock().mirror(neighbour, mirror);
+                                BlockState moved = self.mirror(mirror);
+                                BlockState movedNeighbour = neighbour.mirror(mirror);
                                 Direction movedSide = mirror.getRotation(side).rotate(side);
                                 world.states.clear(); world.states.put(BlockPos.ORIGIN.offset(movedSide), movedNeighbour);
-                                require(update(moved, movedSide, world) == placed.getBlock().mirror(placed, mirror),
+                                require(update(moved, movedSide, world) == placed.mirror(mirror),
                                         "Mirrored glazing neighbourhood changed corner: " + mirror);
                                 transforms++;
                             }
@@ -131,7 +131,7 @@ final class GlazingSlopePlacementLaunchChecks {
     }
 
     static Block block(String finish, String form) {
-        Identifier id = new Identifier("erydon", "glazing_framed_" + finish + "_" + form);
+        Identifier id = Identifier.of("erydon", "glazing_framed_" + finish + "_" + form);
         require(Registries.BLOCK.containsId(id), "Missing canonical glazing fixture: " + id);
         return Registries.BLOCK.get(id);
     }
@@ -147,7 +147,7 @@ final class GlazingSlopePlacementLaunchChecks {
     }
     private static BlockState update(BlockState state, Direction direction, TestWorld world) {
         BlockPos neighbour = BlockPos.ORIGIN.offset(direction);
-        return state.getBlock().getStateForNeighborUpdate(state, direction, world.getBlockState(neighbour), world,
+        return state.getStateForNeighborUpdate(direction, world.getBlockState(neighbour), world,
                 BlockPos.ORIGIN, neighbour);
     }
     private static AutomaticItemPlacementContext context(TestWorld world, Direction facing, Direction side, double hitY) {

@@ -4,7 +4,7 @@ import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.BakedQuadFactory;
 import net.minecraft.client.render.model.ModelRotation;
 import net.minecraft.client.render.model.json.JsonUnbakedModel;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -26,9 +26,9 @@ public final class CorniceOuterCornerLaunchChecks {
     public static void run() throws Exception {
         int cases = 0, samples = 0, oldMissing = 0;
         for (int resolution : new int[]{16, 32, 64}) {
-            try (var contents = new SpriteContents(new Identifier("erydon", "block/glacium_block"),
+            try (var contents = new SpriteContents(Identifier.of("erydon", "block/glacium_block"),
                     new SpriteDimensions(resolution, resolution), new NativeImage(resolution, resolution, false),
-                    AnimationResourceMetadata.EMPTY)) {
+                    ResourceMetadata.NONE)) {
                 Sprite sprite = new TestSprite(contents, resolution);
                 for (String style : List.of("modern", "georgian", "guilloche", "gothic")) {
                     List<BakedQuad> straight = bake(style, "straight", sprite);
@@ -65,8 +65,8 @@ public final class CorniceOuterCornerLaunchChecks {
                                         && value(quad, i, 2) >= 0 && value(quad, i, 2) <= 1;
                                 if (inCell) for (int i = 0; i < 4; i++) {
                                     double x = value(quad, i, 0), z = value(quad, i, 2);
-                                    require(Math.abs(value(quad, i, 4) - sprite.getFrameU((float) x * 16)) < 1e-6
-                                                    && Math.abs(value(quad, i, 5) - sprite.getFrameV((float) (quad.getFace() == Direction.UP ? z : 1 - z) * 16)) < 1e-6,
+                                    require(Math.abs(value(quad, i, 4) - sprite.getFrameU((float) x)) < 1e-6
+                                                    && Math.abs(value(quad, i, 5) - sprite.getFrameV((float) (quad.getFace() == Direction.UP ? z : 1 - z))) < 1e-6,
                                             "Flat corner changed world texture phase: " + style + "/" + facing);
                                 }
                             }
@@ -126,7 +126,7 @@ public final class CorniceOuterCornerLaunchChecks {
             var factory = new BakedQuadFactory(); List<BakedQuad> result = new ArrayList<>();
             for (var element : model.getElements()) for (var face : element.faces.entrySet())
                 result.add(factory.bake(element.from, element.to, face.getValue(), sprite, face.getKey(),
-                        ModelRotation.X0_Y0, element.rotation, element.shade, new Identifier("erydon", path)));
+                        ModelRotation.X0_Y0, element.rotation, element.shade));
             return List.copyOf(result);
         }
     }
@@ -168,7 +168,7 @@ public final class CorniceOuterCornerLaunchChecks {
     private static double dot(double[] a, double[] b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
     private static void require(boolean condition, String message) { if (!condition) throw new AssertionError(message); }
     private static final class TestSprite extends Sprite {
-        TestSprite(SpriteContents contents, int resolution) { super(new Identifier("erydon", "cornice_miter_atlas"), contents, resolution * 4, resolution * 4, resolution, resolution * 2); }
+        TestSprite(SpriteContents contents, int resolution) { super(Identifier.of("erydon", "cornice_miter_atlas"), contents, resolution * 4, resolution * 4, resolution, resolution * 2); }
         @Override public float getAnimationFrameDelta() { return 0; }
     }
 }

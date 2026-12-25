@@ -16,7 +16,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.enums.BlockHalf;
 import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -262,8 +262,8 @@ final class SynapheiaMixedTrimLaunchChecks {
         overlay.setAccessible(true);
         Method emit = SynapheiaRepeatBakedModel.class.getDeclaredMethod("emitSourceOverlay",QuadEmitter.class,
                 SynapheiaNeighbourCache.class,Map.class,BlockState.class,BlockPos.class,sourceType); emit.setAccessible(true);
-        try(var contents = new SpriteContents(new Identifier("erydon","mixed_trim_emission_probe"),new SpriteDimensions(16,16),
-                new NativeImage(16,16,false),AnimationResourceMetadata.EMPTY)) {
+        try(var contents = new SpriteContents(Identifier.of("erydon","mixed_trim_emission_probe"),new SpriteDimensions(16,16),
+                new NativeImage(16,16,false),ResourceMetadata.NONE)) {
             List<Sprite> sprites=IntStream.range(0,47).mapToObj(i -> (Sprite)new ProbeSprite(contents,i)).toList();
             var handles=new ReloadSpriteHandles.Builder<SynapheiaManifest.Rule,List<Sprite>>()
                     .bind(rule,rule.tiles(),()->sprites).build();
@@ -375,7 +375,7 @@ final class SynapheiaMixedTrimLaunchChecks {
     private static P project(Direction face,SpiralStairCtmGeometry.Vertex p){return new P(face.getAxis()==Direction.Axis.X?p.z():p.x(),face.getAxis()==Direction.Axis.Y?p.z():p.y());}
     private static Object value(Object record,String name)throws Exception{Method method=record.getClass().getDeclaredMethod(name);method.setAccessible(true);return method.invoke(record);}
     private static int shapeIndex(BlockState state){return ((((ErydonSlopeModelClassifier.Family.STANDARD.ordinal()*4+state.get(SlopeBlock.FACING).getHorizontal())*5+state.get(SlopeBlock.SHAPE).ordinal())*2+state.get(SlopeBlock.HALF).ordinal())*2);}
-    private static final class ProbeSprite extends Sprite{ProbeSprite(SpriteContents contents,int index){super(new Identifier("erydon","mixed_trim_emission_atlas"),contents,16*47,16,index*16,0);}}
+    private static final class ProbeSprite extends Sprite{ProbeSprite(SpriteContents contents,int index){super(Identifier.of("erydon","mixed_trim_emission_atlas"),contents,16*47,16,index*16,0);}}
 
     private static void composition(Direction face, Surface target,
                                     List<SynapheiaDiagonalTrim.PlacedSurface> placed,
@@ -650,7 +650,7 @@ final class SynapheiaMixedTrimLaunchChecks {
     private record Segment(P a,P b) { }
 
     private static Block stair(String form) {
-        Identifier id=new Identifier("erydon","glacium_trim_bronze_"+form);Block block=Registries.BLOCK.get(id);
+        Identifier id=Identifier.of("erydon","glacium_trim_bronze_"+form);Block block=Registries.BLOCK.get(id);
         if(block!=Blocks.AIR)return block;
         block=form.equals("stairs")?new StairsBlock(Blocks.STONE.getDefaultState(),Block.Settings.copy(Blocks.STONE))
                 :form.endsWith("bottom")?new ShallowStairsBottomBlock(Blocks.STONE.getDefaultState(),Block.Settings.copy(Blocks.STONE))
@@ -658,8 +658,8 @@ final class SynapheiaMixedTrimLaunchChecks {
         Registry.register(Registries.BLOCK,id,block);block.getStateManager().getStates().forEach(BlockState::initShapeCache);return block;
     }
     private static Block ramp() { return ramp(0); }
-    private static Block ramp(int profile) { Identifier id=new Identifier("erydon","glacium_trim_bronze_"+(profile==0?"slope":profile==1?"slope_shallow_lower":"slope_shallow_upper"));Block block=Registries.BLOCK.get(id);if(block!=Blocks.AIR)return block;block=Registry.register(Registries.BLOCK,id,profile==0?new SlopeBlock(Block.Settings.copy(Blocks.STONE)):new ShallowSlopeBlock(Block.Settings.copy(Blocks.STONE),profile==1?ShallowSlopeBlock.Variant.LOWER:ShallowSlopeBlock.Variant.UPPER));block.getStateManager().getStates().forEach(BlockState::initShapeCache);return block; }
+    private static Block ramp(int profile) { Identifier id=Identifier.of("erydon","glacium_trim_bronze_"+(profile==0?"slope":profile==1?"slope_shallow_lower":"slope_shallow_upper"));Block block=Registries.BLOCK.get(id);if(block!=Blocks.AIR)return block;block=Registry.register(Registries.BLOCK,id,profile==0?new SlopeBlock(Block.Settings.copy(Blocks.STONE)):new ShallowSlopeBlock(Block.Settings.copy(Blocks.STONE),profile==1?ShallowSlopeBlock.Variant.LOWER:ShallowSlopeBlock.Variant.UPPER));block.getStateManager().getStates().forEach(BlockState::initShapeCache);return block; }
     @SuppressWarnings({"rawtypes","unchecked"}) private static BlockState with(BlockState state,String name,String value) {Property property=state.getBlock().getStateManager().getProperty(name);return state.with(property,(Comparable)property.parse(value).orElseThrow());}
-    private static SynapheiaManifest.Rule rule(Identifier... blocks) {return new SynapheiaManifest.Rule(new Identifier("erydon","mixed_trim_probe"),"fixture",SynapheiaManifest.Method.OVERLAY_CTM,IntStream.range(0,47).mapToObj(i->new Identifier("minecraft","optifine/ctm/overlay/trim/bronze/"+i)).toList(),Set.of(Direction.values()),Set.of(blocks),Set.of(),SynapheiaManifest.OverlayShape.SOURCE,SynapheiaManifest.OverlayConnection.RULE,false,20);}
+    private static SynapheiaManifest.Rule rule(Identifier... blocks) {return new SynapheiaManifest.Rule(Identifier.of("erydon","mixed_trim_probe"),"fixture",SynapheiaManifest.Method.OVERLAY_CTM,IntStream.range(0,47).mapToObj(i->Identifier.of("minecraft","optifine/ctm/overlay/trim/bronze/"+i)).toList(),Set.of(Direction.values()),Set.of(blocks),Set.of(),SynapheiaManifest.OverlayShape.SOURCE,SynapheiaManifest.OverlayConnection.RULE,false,20);}
     private static void require(boolean condition,String message) {if(!condition)throw new AssertionError(message);}
 }

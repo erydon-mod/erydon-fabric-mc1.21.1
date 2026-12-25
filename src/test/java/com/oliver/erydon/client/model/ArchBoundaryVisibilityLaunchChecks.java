@@ -251,14 +251,14 @@ final class ArchBoundaryVisibilityLaunchChecks {
             var root = JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8));
             if (style.equals("gothic")) {
                 for (var surface : ErydonRawModelLoadingPlugin.surfaceSnapshots("arch/gothic/" + suffix,
-                        new Identifier("erydon", "arch/gothic/" + suffix), root)) {
+                        Identifier.of("erydon", "arch/gothic/" + suffix), root)) {
                     Direction face = Direction.byName(surface.faceDirection());
                     int[] data = new int[32];
                     for (int i = 0; i < 4; i++) {
                         for (int a = 0; a < 3; a++) data[i * 8 + a] = Float.floatToRawIntBits(surface.vertexPositions()[i][a]);
                         data[i * 8 + 3] = -1;
-                        data[i * 8 + 4] = Float.floatToRawIntBits(sprite.getFrameU(surface.normalizedUvs()[i][0] * 16));
-                        data[i * 8 + 5] = Float.floatToRawIntBits(sprite.getFrameV(surface.normalizedUvs()[i][1] * 16));
+                        data[i * 8 + 4] = Float.floatToRawIntBits(sprite.getFrameU(surface.normalizedUvs()[i][0]));
+                        data[i * 8 + 5] = Float.floatToRawIntBits(sprite.getFrameV(surface.normalizedUvs()[i][1]));
                     }
                     addBucket(culled, unculled, surface.cullFace() == null ? null : Direction.byName(surface.cullFace()),
                             new BakedQuad(data, -1, face, sprite, true));
@@ -267,9 +267,9 @@ final class ArchBoundaryVisibilityLaunchChecks {
                 JsonUnbakedModel model = JsonUnbakedModel.deserialize(root.toString());
                 BakedQuadFactory factory = new BakedQuadFactory();
                 for (var element : model.getElements()) for (var entry : element.faces.entrySet()) {
-                    addBucket(culled, unculled, entry.getValue().cullFace,
+                    addBucket(culled, unculled, entry.getValue().cullFace(),
                             factory.bake(element.from, element.to, entry.getValue(), sprite, entry.getKey(),
-                                    ModelRotation.X0_Y0, element.rotation, element.shade, new Identifier("erydon", "arch/" + suffix)));
+                                    ModelRotation.X0_Y0, element.rotation, element.shade));
                 }
             }
         }
@@ -281,7 +281,7 @@ final class ArchBoundaryVisibilityLaunchChecks {
                 + face.getName() + "\":{\"texture\":\"#stone\"}}}]}";
         var element = JsonUnbakedModel.deserialize(json).getElements().get(0);
         return new BakedQuadFactory().bake(element.from, element.to, element.faces.get(face), sprite, face,
-                ModelRotation.X0_Y0, element.rotation, element.shade, new Identifier("erydon", "arch_boundary_fixture"));
+                ModelRotation.X0_Y0, element.rotation, element.shade);
     }
 
     private static void addBucket(Map<Direction, List<BakedQuad>> culled, List<BakedQuad> unculled,

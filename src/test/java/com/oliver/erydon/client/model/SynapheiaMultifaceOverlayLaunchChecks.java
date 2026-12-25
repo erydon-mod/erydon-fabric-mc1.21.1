@@ -9,7 +9,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -68,8 +68,8 @@ final class SynapheiaMultifaceOverlayLaunchChecks {
         scene.put(BlockPos.ORIGIN, state);
         scene.put(BlockPos.ORIGIN.up(), state);
         scene.put(BlockPos.ORIGIN.up().east(), state);
-        try (var contents = new SpriteContents(new Identifier("erydon", "multiface_emission_probe"),
-                new SpriteDimensions(16, 16), new NativeImage(16, 16, false), AnimationResourceMetadata.EMPTY)) {
+        try (var contents = new SpriteContents(Identifier.of("erydon", "multiface_emission_probe"),
+                new SpriteDimensions(16, 16), new NativeImage(16, 16, false), ResourceMetadata.NONE)) {
             if (RendererAccess.INSTANCE.getRenderer() == null)
                 RendererAccess.INSTANCE.registerRenderer(IndigoRenderer.INSTANCE);
             List<Sprite> sprites = IntStream.range(0, 47).mapToObj(i -> (Sprite) new ProbeSprite(contents, i)).toList();
@@ -155,7 +155,7 @@ final class SynapheiaMultifaceOverlayLaunchChecks {
 
     private static final class ProbeSprite extends Sprite {
         ProbeSprite(SpriteContents contents, int index) {
-            super(new Identifier("erydon", "multiface_emission_probe_atlas"), contents, 16 * 47, 16, index * 16, 0);
+            super(Identifier.of("erydon", "multiface_emission_probe_atlas"), contents, 16 * 47, 16, index * 16, 0);
         }
     }
 
@@ -394,15 +394,15 @@ final class SynapheiaMultifaceOverlayLaunchChecks {
     }
 
     private static SynapheiaManifest.Rule rule(Set<Identifier> blocks, boolean seams, String motif, String metal) {
-        return new SynapheiaManifest.Rule(new Identifier("erydon", "multiface_probe_" + motif + "_" + metal), "fixture",
+        return new SynapheiaManifest.Rule(Identifier.of("erydon", "multiface_probe_" + motif + "_" + metal), "fixture",
                 SynapheiaManifest.Method.OVERLAY_CTM, IntStream.range(0, 47).mapToObj(i ->
-                new Identifier("minecraft", "optifine/ctm/overlay/" + motif + "/" + metal + "/" + i)).toList(),
+                Identifier.of("minecraft", "optifine/ctm/overlay/" + motif + "/" + metal + "/" + i)).toList(),
                 Set.of(Direction.values()), blocks, Set.of(), SynapheiaManifest.OverlayShape.SOURCE,
                 SynapheiaManifest.OverlayConnection.RULE, seams, 20);
     }
 
     private static Block fixture(String path, boolean multiface) {
-        Identifier id = new Identifier("erydon", path); Block block = Registries.BLOCK.get(id);
+        Identifier id = Identifier.of("erydon", path); Block block = Registries.BLOCK.get(id);
         if (block == Blocks.AIR) block = Registry.register(Registries.BLOCK, id, multiface
                 ? new LayerMultifaceBlock(Block.Settings.copy(Blocks.STONE)) : new Block(Block.Settings.copy(Blocks.STONE)));
         require(multiface == (block instanceof LayerMultifaceBlock), "Wrong fixture class: " + id);

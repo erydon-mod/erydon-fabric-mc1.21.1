@@ -232,6 +232,6 @@ final class CopingHorizontalPlacementLaunchChecks {
                 : block("glacium_slope_vertical_shallow_narrow").getDefaultState().with(SlopeVerticalShallowNarrowBlock.FACING,facing)
                 .with(SlopeVerticalShallowNarrowBlock.HAND,left ? SlopeVerticalShallowNarrowBlock.Handedness.LEFT : SlopeVerticalShallowNarrowBlock.Handedness.RIGHT);
     }
-    private static Block block(String path) { return Registries.BLOCK.get(new Identifier("erydon",path)); }
+    private static Block block(String path) { return Registries.BLOCK.get(Identifier.of("erydon",path)); }
     private static void require(boolean condition,String message) { if(!condition) throw new AssertionError(message); }
 }

@@ -57,7 +57,7 @@ def main():
         sources.append(ROOT / relative)
     compile_args = output / (mode + "-compile.args")
     compile_args.write_text("\n".join(json.dumps(str(arg)) for arg in [
-        "--release", "17", "-classpath", classpath, "-d", str(classes), "-proc:none", "-implicit:none", *map(str, sources)
+        "--release", "21", "-classpath", classpath, "-d", str(classes), "-proc:none", "-implicit:none", *map(str, sources)
     ]) + "\n", encoding="utf-8")
     try:
         subprocess.run([str(javac), "@" + str(compile_args)], check=True, cwd=ROOT)
@@ -72,7 +72,7 @@ def main():
                 baseline_sources.append(baseline_source)
             baseline_args = output / "baseline-render-compile.args"
             baseline_args.write_text("\n".join(json.dumps(str(arg)) for arg in [
-                "--release", "17", "-classpath", str(classes) + os.pathsep + classpath,
+                "--release", "21", "-classpath", str(classes) + os.pathsep + classpath,
                 "-d", str(classes), "-proc:none", "-implicit:none", *map(str, baseline_sources)
             ]) + "\n", encoding="utf-8")
             subprocess.run([str(javac), "@" + str(baseline_args)], check=True, cwd=ROOT)
@@ -99,7 +99,7 @@ def main():
         "-Derydon.trim.baseline=" + str(args.baseline).lower(), "-classpath",
         os.pathsep.join([str(classes), *paths, str(probe)]),
         "net.fabricmc.loader.impl.launch.knot.KnotClient", "--gameDir", str(output),
-        "--version", "1.20.1", "--accessToken", "0"
+        "--version", "1.21.1", "--accessToken", "0"
     ]) + "\n", encoding="utf-8")
     result = subprocess.run([str(java), "@" + str(launch_args)], cwd=output,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")

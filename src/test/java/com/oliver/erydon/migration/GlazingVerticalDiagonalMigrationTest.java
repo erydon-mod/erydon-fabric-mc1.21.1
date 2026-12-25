@@ -18,7 +18,7 @@ class GlazingVerticalDiagonalMigrationTest {
     @Test void preservesPublishedIdsAndSearchTermsForOnlyTheUprightFamily() {
         for (String finish : List.of("tinted", "silver", "crystal", "bronze")) {
             String old = "glazing_framed_" + finish + "_slope_vertical", canonical = "glazing_framed_" + finish + "_vertical_diagonal";
-            var entry = ErydonIdMigration.findByCanonicalId(new Identifier("erydon", canonical));
+            var entry = ErydonIdMigration.findByCanonicalId(Identifier.of("erydon", canonical));
             assertNotNull(entry);
             assertTrue(entry.permanentAlias());
             assertEquals(0, entry.sourceRow());

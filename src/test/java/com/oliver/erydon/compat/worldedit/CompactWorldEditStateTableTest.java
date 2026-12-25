@@ -158,7 +158,7 @@ final class CompactWorldEditStateTableTest {
             if (first == null) first = layout.get(table);
             assertSame(first, layout.get(table));
         }
-        var replacement = WorldEditStateFixtures.create(fixture.type().getId(), fixture.properties());
+        var replacement = WorldEditStateFixtures.create(fixture.type().id(), fixture.properties());
         var state = replacement.states().values().iterator().next();
         var table = factory.create(fixture.type(), replacement.states(), state.getStates());
         assertNotSame(first, layout.get(table));
@@ -180,7 +180,7 @@ final class CompactWorldEditStateTableTest {
             long original = allocated(bean, fixture, false);
             long compact = allocated(bean, fixture, true);
             System.out.printf("ERYDON_WORLDEDIT_TABLE_ALLOCATION: %s, states=%d, original=%d bytes, compact=%d bytes%n",
-                    fixture.type().getId(), fixture.states().size(), original, compact);
+                    fixture.type().id(), fixture.states().size(), original, compact);
             assertTrue(compact < original, "Compact full-layout construction must allocate less than original populate");
         }
     }

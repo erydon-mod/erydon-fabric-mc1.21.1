@@ -9,7 +9,7 @@ import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
 import net.minecraft.client.texture.SpriteDimensions;
 import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.render.model.ModelRotation;
 import net.minecraft.client.render.model.json.JsonUnbakedModel;
 import net.minecraft.util.Identifier;
@@ -134,7 +134,7 @@ final class WindowBottomRailLaunchChecks {
         outsideDiamondControl();
         for (String family : new String[]{"arch", "french_georgian"}) {
             String block = family.equals("arch") ? "aganite_window_arch" : "aganite_window_french_georgian";
-            BlockState seed = net.minecraft.registry.Registries.BLOCK.get(new Identifier("erydon", block)).getDefaultState();
+            BlockState seed = net.minecraft.registry.Registries.BLOCK.get(Identifier.of("erydon", block)).getDefaultState();
             BlockState noSill = family.equals("arch") ? seed.with(WindowArchBlock.SILL, true).with(WindowArchBlock.SILL_ENABLED, false)
                     : seed.with(WindowFrenchGeorgianBlock.SILL_SIDE, WindowFrenchGeorgianBlock.SillSide.NONE);
             BakedModel sill = GeorgianWindowRenderingLaunchChecks.component(family, "sill", sprite);
@@ -147,7 +147,7 @@ final class WindowBottomRailLaunchChecks {
             }
             require(sill.getQuads(seed, null, Random.create(0)) == sill.getQuads(null, null, Random.create(0)), "Default/item sill changed");
         }
-        BlockState seed = net.minecraft.registry.Registries.BLOCK.get(new Identifier("erydon", "aganite_window_french_georgian")).getDefaultState();
+        BlockState seed = net.minecraft.registry.Registries.BLOCK.get(Identifier.of("erydon", "aganite_window_french_georgian")).getDefaultState();
         BlockState closedBase = seed.with(WindowFrenchGeorgianBlock.OPEN, false)
                 .with(WindowFrenchGeorgianBlock.SILL_SIDE, WindowFrenchGeorgianBlock.SillSide.NONE);
         for (String suffix : new String[]{"closed_lower_single", "closed_upper_single", "closed_lower_multi_lh", "closed_lower_multi_mid",
@@ -243,29 +243,29 @@ final class WindowBottomRailLaunchChecks {
                 wrappers = files.filter(p -> p.getFileName().toString().matches(".+_window_" + family + (family.equals("arch") ? "_wall" : "_sill(?:_(?:lh|rh))?") + "(?:_aged)?\\.json")).toList();
             }
             require(wrappers.size() == (family.equals("arch") ? 81 : 243), "Missing material/finish rail wrappers for " + family);
-            BlockState seed = net.minecraft.registry.Registries.BLOCK.get(new Identifier("erydon", family.equals("arch")
+            BlockState seed = net.minecraft.registry.Registries.BLOCK.get(Identifier.of("erydon", family.equals("arch")
                     ? "aganite_window_arch" : "aganite_window_french_georgian")).getDefaultState();
             BlockState state = family.equals("arch") ? seed.with(WindowArchBlock.SILL, true).with(WindowArchBlock.SILL_ENABLED, false)
                     : seed.with(WindowFrenchGeorgianBlock.SILL_SIDE, WindowFrenchGeorgianBlock.SillSide.NONE);
             BakedModel original = GeorgianWindowRenderingLaunchChecks.component(family, "sill", fixtureSprite, false);
             for (Path wrapperPath : wrappers) {
                 String filename = wrapperPath.getFileName().toString();
-                Identifier id = new Identifier("erydon", "block/window/" + family + "/" + filename.substring(0, filename.length() - 5));
+                Identifier id = Identifier.of("erydon", "block/window/" + family + "/" + filename.substring(0, filename.length() - 5));
                 JsonUnbakedModel source = loader.apply(id); source.setParents(loader::apply);
                 Identifier material = source.resolveSprite("#stone").getTextureId();
                 require(material.getNamespace().equals("erydon") && !material.getPath().contains("missing"),
                         "Finishing rail lost its native material/finish " + id);
                 for (int resolution : new int[]{16, 32, 64}) {
                     try (var contents = new SpriteContents(material, new SpriteDimensions(resolution, resolution),
-                            new NativeImage(resolution, resolution, false), AnimationResourceMetadata.EMPTY)) {
-                        Sprite atlas = new Sprite(new Identifier("erydon", "window_rail_atlas"), contents,
+                            new NativeImage(resolution, resolution, false), ResourceMetadata.NONE)) {
+                        Sprite atlas = new Sprite(Identifier.of("erydon", "window_rail_atlas"), contents,
                                 resolution * 8, resolution * 8, resolution * 2, resolution * 3) { };
                         for (int yaw : new int[]{0, 90, 180, 270}) {
                             List<BakedQuad> nativeQuads = new ArrayList<>();
                             var factory = new net.minecraft.client.render.model.BakedQuadFactory();
                             for (var element : source.getElements()) for (var face : element.faces.entrySet())
                                 nativeQuads.add(factory.bake(element.from, element.to, face.getValue(), atlas, face.getKey(),
-                                        ModelRotation.get(0, yaw), element.rotation, element.shade, id));
+                                        ModelRotation.get(0, yaw), element.rotation, element.shade));
                             require(!nativeQuads.isEmpty(), "Native foot/moving-rail material check was empty");
                             List<List<BakedQuad>> variants = List.of(nativeQuads);
                             if (id.getPath().matches(".*_sill(?:_aged)?")) {

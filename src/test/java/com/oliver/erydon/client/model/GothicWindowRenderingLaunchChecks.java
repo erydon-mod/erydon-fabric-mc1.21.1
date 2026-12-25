@@ -20,7 +20,7 @@ import net.minecraft.client.render.model.ModelRotation;
 import net.minecraft.client.render.model.json.JsonUnbakedModel;
 import net.minecraft.client.render.model.json.ModelOverrideList;
 import net.minecraft.client.render.model.json.ModelTransformation;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -52,9 +52,9 @@ public final class GothicWindowRenderingLaunchChecks {
 
     public static void run(WindowGothicBlock block) throws Exception {
         if (RendererAccess.INSTANCE.getRenderer() == null) RendererAccess.INSTANCE.registerRenderer(IndigoRenderer.INSTANCE);
-        try (SpriteContents contents = new SpriteContents(new Identifier("erydon", "block/aganite_block"),
-                new SpriteDimensions(16, 16), new NativeImage(16, 16, false), AnimationResourceMetadata.EMPTY)) {
-            Sprite sprite = new Sprite(new Identifier("erydon", "window_atlas"), contents, 128, 128, 32, 48) {};
+        try (SpriteContents contents = new SpriteContents(Identifier.of("erydon", "block/aganite_block"),
+                new SpriteDimensions(16, 16), new NativeImage(16, 16, false), ResourceMetadata.NONE)) {
+            Sprite sprite = new Sprite(Identifier.of("erydon", "window_atlas"), contents, 128, 128, 32, 48) {};
             Map<Identifier, BakedModel> models = new HashMap<>();
             var parts = new WindowGothicBakedModel.Parts(PATH, models::get);
             var families = new HashMap<>(Map.of(PATH, parts));
@@ -84,9 +84,9 @@ public final class GothicWindowRenderingLaunchChecks {
             require(stream != null, "Missing " + path);
             var source = JsonUnbakedModel.deserialize(new InputStreamReader(stream, StandardCharsets.UTF_8));
             for (var element : source.getElements()) for (var entry : element.faces.entrySet()) {
-                require(entry.getValue().cullFace == null, "Unexpected culled face in " + path);
+                require(entry.getValue().cullFace() == null, "Unexpected culled face in " + path);
                 quads.add(factory.bake(element.from, element.to, entry.getValue(), sprite, entry.getKey(),
-                        ModelRotation.X0_Y0, element.rotation, element.shade, id));
+                        ModelRotation.X0_Y0, element.rotation, element.shade));
             }
         }
         var sides = new EnumMap<Direction, List<BakedQuad>>(Direction.class);

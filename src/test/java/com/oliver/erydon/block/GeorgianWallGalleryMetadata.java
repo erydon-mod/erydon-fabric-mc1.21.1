@@ -25,7 +25,7 @@ public final class GeorgianWallGalleryMetadata {
         Path level = fixture.resolve("world/level.dat");
         NbtCompound root;
         try (var input = Files.newInputStream(level)) {
-            root = NbtIo.readCompressed(input);
+            root = NbtIo.readCompressed(input, net.minecraft.nbt.NbtSizeTracker.ofUnlimitedBytes());
         }
         NbtCompound data = root.getCompound("Data");
         if (!data.contains("LevelName") || !data.contains("DataVersion")) throw new IOException("Missing world metadata");
@@ -37,7 +37,7 @@ public final class GeorgianWallGalleryMetadata {
                 NbtIo.writeCompressed(root, output);
             }
             try (var input = Files.newInputStream(staged)) {
-                var saved = NbtIo.readCompressed(input).getCompound("Data");
+                var saved = NbtIo.readCompressed(input, net.minecraft.nbt.NbtSizeTracker.ofUnlimitedBytes()).getCompound("Data");
                 if (!TITLE.equals(saved.getString("LevelName")) || !saved.getBoolean("allowCommands")) {
                     throw new IOException("Gallery metadata did not round-trip");
                 }

@@ -1,5 +1,7 @@
 package com.oliver.erydon.client.model;
 
+import static com.oliver.erydon.client.TestResourcePacks.info;
+
 import com.oliver.erydon.client.pom.ErydonCuPomFamilyDiscovery;
 import com.oliver.erydon.mixin.client.ActiveResourceManagerAccessor;
 import net.minecraft.resource.DirectoryResourcePack;
@@ -70,7 +72,7 @@ class SynapheiaSharedPrepareTest {
         Path rule = root.resolve("assets/minecraft/optifine/ctm/stone/stone.properties");
         Files.createDirectories(rule.getParent());
         Files.writeString(rule, "matchBlocks=erydon:aganite_block\nmethod=repeat\nwidth=6\nheight=6\ntiles=" + tiles + "\n");
-        return new DirectoryResourcePack(name, root, true);
+        return new DirectoryResourcePack(info(name), root);
     }
 
     private static final class CountingManager extends LifecycledResourceManagerImpl {

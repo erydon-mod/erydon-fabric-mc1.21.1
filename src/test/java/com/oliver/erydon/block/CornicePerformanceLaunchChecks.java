@@ -340,7 +340,7 @@ public final class CornicePerformanceLaunchChecks {
             result.add(new Fixture(shape.asString(), state, new CountingWorld(Map.of(BlockPos.ORIGIN, state))));
         }
         BlockState returned = straight.with(CorniceBlock.SHAPE, CorniceBlock.CorniceShape.DIAGONAL_PRIMARY);
-        BlockState support = Registries.BLOCK.get(new Identifier("erydon", "glacium_slope_vertical")).getDefaultState()
+        BlockState support = Registries.BLOCK.get(Identifier.of("erydon", "glacium_slope_vertical")).getDefaultState()
                 .with(CorniceBlock.FACING, Direction.NORTH);
         CountingWorld returnWorld = new CountingWorld(Map.of(BlockPos.ORIGIN, returned,
                 BlockPos.ORIGIN.west(), support, BlockPos.ORIGIN.north(), Blocks.STONE.getDefaultState(),
@@ -351,8 +351,8 @@ public final class CornicePerformanceLaunchChecks {
                 "Same-owner full-wall return is not a reciprocal two-run corner");
         result.add(new Fixture("same-owner-full-wall-return", returned, returnWorld));
         BlockState narrow = straight.with(CorniceBlock.SHAPE, CorniceBlock.CorniceShape.NARROW_RIGHT_SECONDARY);
-        BlockState narrowSlope = Registries.BLOCK.get(new Identifier("erydon", "glacium_slope_vertical_shallow_narrow")).getDefaultState();
-        BlockState continuation = Registries.BLOCK.get(new Identifier("erydon", "glacium_aged_cornice_modern")).getDefaultState()
+        BlockState narrowSlope = Registries.BLOCK.get(Identifier.of("erydon", "glacium_slope_vertical_shallow_narrow")).getDefaultState();
+        BlockState continuation = Registries.BLOCK.get(Identifier.of("erydon", "glacium_aged_cornice_modern")).getDefaultState()
                 .with(CorniceBlock.FACING, Direction.WEST);
         CountingWorld midpointWorld = new CountingWorld(Map.of(BlockPos.ORIGIN, narrow, BlockPos.ORIGIN.north(), narrowSlope,
                 BlockPos.ORIGIN.north(2), Blocks.STONE.getDefaultState(), BlockPos.ORIGIN.west(), Blocks.STONE.getDefaultState(),
@@ -477,7 +477,7 @@ public final class CornicePerformanceLaunchChecks {
                 (double[][]) field.get(null));
     }
     private static CorniceBlock cornice(String style) {
-        var block = Registries.BLOCK.get(new Identifier("erydon", "glacium_cornice_" + style));
+        var block = Registries.BLOCK.get(Identifier.of("erydon", "glacium_cornice_" + style));
         require(block instanceof CorniceBlock, "Missing performance representative: " + style);
         return (CorniceBlock) block;
     }

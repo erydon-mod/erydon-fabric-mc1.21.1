@@ -73,13 +73,13 @@ class SynapheiaStreamingQuadPipelineTest {
     private static SynapheiaManifest.Rule rule(String name,
                                                 SynapheiaManifest.Method method,
                                                 int tileCount) {
-        Identifier block = new Identifier("erydon", "aganite_block");
+        Identifier block = Identifier.of("erydon", "aganite_block");
         List<Identifier> tiles = IntStream.range(0, tileCount)
-                .mapToObj(index -> new Identifier(
+                .mapToObj(index -> Identifier.of(
                         "minecraft", "optifine/ctm/" + name + "/" + index))
                 .toList();
         return new SynapheiaManifest.Rule(
-                new Identifier("minecraft", "optifine/ctm/" + name + "/rule.properties"),
+                Identifier.of("minecraft", "optifine/ctm/" + name + "/rule.properties"),
                 "test", method, tiles, Set.of(Direction.values()), Set.of(block),
                 Set.of(), true, 10);
     }

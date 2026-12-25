@@ -29,9 +29,9 @@ class HighPolishLabelsPackTest {
                     labels.findResources(ResourceType.CLIENT_RESOURCES, namespace, "textures", (id, supplier) -> found.add(id));
                     for (String material : List.of("kelastrion", "latmion", "psamatheon", "glacium")) {
                         for (String suffix : List.of("_s", "_n", "")) {
-                            assertNull(labels.open(ResourceType.CLIENT_RESOURCES, new Identifier(namespace,
+                            assertNull(labels.open(ResourceType.CLIENT_RESOURCES, Identifier.of(namespace,
                                     "textures/optifine/ctm/" + material + "/0" + suffix + ".png")));
-                            assertNull(labels.open(ResourceType.CLIENT_RESOURCES, new Identifier(namespace,
+                            assertNull(labels.open(ResourceType.CLIENT_RESOURCES, Identifier.of(namespace,
                                     "textures/block/" + material + "_block" + suffix + ".png")));
                         }
                     }
@@ -54,7 +54,7 @@ class HighPolishLabelsPackTest {
         for (boolean enabled : new boolean[]{false, true}) {
             var pack = HighPolishLabelsPack.append(ResourceType.CLIENT_RESOURCES, List.of(), settings.withEnabled(enabled)).get(0);
             for (var language : translations.entrySet()) {
-                var id = new Identifier("erydon", "lang/" + language.getKey() + ".json");
+                var id = Identifier.of("erydon", "lang/" + language.getKey() + ".json");
                 try (var stream = pack.open(ResourceType.CLIENT_RESOURCES, id).get()) {
                     var labels = JsonParser.parseString(new String(stream.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
                     assertTrue(labels.size() > MATERIALS.size(), "Every eligible stone name must follow its active finish");
@@ -72,7 +72,7 @@ class HighPolishLabelsPackTest {
                 .withStone("aganite", new Stone(Level.HONED, Choice.MIRROR, Choice.POLISHED, Choice.MIRROR))
                 .withStone("calacattum", new Stone(Level.POLISHED, Choice.INHERIT, Choice.HONED, Choice.INHERIT));
         var pack = HighPolishLabelsPack.append(ResourceType.CLIENT_RESOURCES, List.of(), settings).get(0);
-        try (var stream = pack.open(ResourceType.CLIENT_RESOURCES, new Identifier("erydon", "lang/en_us.json")).get()) {
+        try (var stream = pack.open(ResourceType.CLIENT_RESOURCES, Identifier.of("erydon", "lang/en_us.json")).get()) {
             var labels = JsonParser.parseString(new String(stream.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
             assertEquals("Aganite Block (Honed)", labels.get("block.erydon.aganite_block").getAsString());
             assertEquals("Aganite Georgian Coping (Honed)", labels.get("block.erydon.aganite_coping_georgian").getAsString());
@@ -95,7 +95,7 @@ class HighPolishLabelsPackTest {
                     defaults().withEnabled(true).withAllStones(level)).get(0);
             for (String locale : List.of("fr_fr", "ja_jp")) {
                 try (var stream = pack.open(ResourceType.CLIENT_RESOURCES,
-                        new Identifier("erydon", "lang/" + locale + ".json")).get()) {
+                        Identifier.of("erydon", "lang/" + locale + ".json")).get()) {
                     var labels = JsonParser.parseString(new String(stream.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
                     String finish = (locale.equals("fr_fr")
                             ? List.of("Finition adoucie", "Finition polie", "Ganosis")

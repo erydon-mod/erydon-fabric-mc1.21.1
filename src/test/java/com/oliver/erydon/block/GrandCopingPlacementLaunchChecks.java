@@ -59,7 +59,7 @@ final class GrandCopingPlacementLaunchChecks {
         for(Direction facing:Direction.Type.HORIZONTAL) {
             for(String supportName:List.of("glacium_block","glacium_slope","glacium_slope_shallow_lower","glacium_slope_shallow_upper",
                     "glacium_slope_steep_lower","glacium_slope_steep_upper","glacium_slope_vertical")) {
-                BlockState support=Registries.BLOCK.get(new Identifier("erydon",supportName)).getDefaultState();
+                BlockState support=Registries.BLOCK.get(Identifier.of("erydon",supportName)).getDefaultState();
                 if(support.contains(CopingBlock.FACING)) support=support.with(CopingBlock.FACING,facing);
                 var view=CopingPlacementLaunchProbe.view(Map.of(BlockPos.ORIGIN,support));
                 for(boolean water:new boolean[]{false,true}) {
@@ -98,7 +98,7 @@ final class GrandCopingPlacementLaunchChecks {
                         && Math.abs(b.getMax(Direction.Axis.Y)-.5)<.000001,"Joined shape cache conflated coping designs");
             }
         }
-        BlockState one=grand.getDefaultState(),two=Registries.BLOCK.get(new Identifier("erydon","aterzon_coping_georgian_grand")).getDefaultState();
+        BlockState one=grand.getDefaultState(),two=Registries.BLOCK.get(Identifier.of("erydon","aterzon_coping_georgian_grand")).getDefaultState();
         var neighbours=CopingPlacementLaunchProbe.view(Map.of(BlockPos.ORIGIN,one,BlockPos.ORIGIN.east(),two));
         require((CopingConnections.mask(neighbours,one,BlockPos.ORIGIN)&CopingConnections.EAST)!=0,
                 "Grand copings of different stone materials stopped joining");

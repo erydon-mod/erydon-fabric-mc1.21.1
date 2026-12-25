@@ -44,7 +44,7 @@ class LithiumSavePaletteTest {
     void lithiumPackedDataReuseReadsTheUnmodifiedWidthOutsideTheSlice() throws Exception {
         try (var jar = new ZipFile(System.getenv("ERYDON_LITHIUM_TEST_JAR"));
              var input = jar.getInputStream(jar.getEntry(
-                     "me/jellysquid/mods/lithium/mixin/chunk/serialization/PalettedContainerMixin.class"))) {
+                     "net/caffeinemc/mods/lithium/mixin/chunk/serialization/PalettedContainerMixin.class"))) {
             assertEquals(List.of("bits", "palette", "size", "bits"),
                     sites(read(input), "method_44345", "LithiumHashPalette"));
         }

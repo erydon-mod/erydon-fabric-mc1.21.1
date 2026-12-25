@@ -200,7 +200,7 @@ final class SynapheiaTrimHingeLaunchChecks {
         return new SynapheiaNeighbourCache(pos -> pos.equals(BlockPos.ORIGIN) ? source : pos.equals(target) ? neighbour : Blocks.AIR.getDefaultState(), BlockPos.ORIGIN);
     }
     private static Block register(String path, int type) {
-        Identifier id = new Identifier("erydon", path);
+        Identifier id = Identifier.of("erydon", path);
         Block existing = Registries.BLOCK.get(id);
         if (existing != Blocks.AIR) return existing;
         Block block = type == 0 ? new ShallowStairsBottomBlock(Blocks.STONE.getDefaultState(), Block.Settings.copy(Blocks.STONE))
@@ -211,8 +211,8 @@ final class SynapheiaTrimHingeLaunchChecks {
         return block;
     }
     private static SynapheiaManifest.Rule rule(Block... blocks) {
-        return new SynapheiaManifest.Rule(new Identifier("erydon","trim_hinge_probe"),"fixture", SynapheiaManifest.Method.OVERLAY_CTM,
-                IntStream.range(0,47).mapToObj(i -> new Identifier("minecraft","optifine/ctm/overlay/trim/bronze/"+i)).toList(),
+        return new SynapheiaManifest.Rule(Identifier.of("erydon","trim_hinge_probe"),"fixture", SynapheiaManifest.Method.OVERLAY_CTM,
+                IntStream.range(0,47).mapToObj(i -> Identifier.of("minecraft","optifine/ctm/overlay/trim/bronze/"+i)).toList(),
                 Set.of(Direction.values()), Arrays.stream(blocks).map(Registries.BLOCK::getId).collect(java.util.stream.Collectors.toUnmodifiableSet()),
                 Set.of(), SynapheiaManifest.OverlayShape.SOURCE, SynapheiaManifest.OverlayConnection.RULE, true,20);
     }

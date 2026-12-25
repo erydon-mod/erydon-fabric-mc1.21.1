@@ -1,6 +1,6 @@
 package com.oliver.erydon.compat.state.mixin;
 
-import com.google.common.collect.ImmutableMap;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import com.google.common.collect.Table;
 import com.oliver.erydon.block.ArchRomanesqueBlock;
 import com.oliver.erydon.block.EktabronBlock;
@@ -23,14 +23,14 @@ import java.util.Map;
 @Mixin(value = State.class, priority = 500)
 public abstract class ForeignArchStateInitializerMixin<O, S> {
     @Shadow @Final protected O owner;
-    @Shadow @Final private ImmutableMap<Property<?>, Comparable<?>> entries;
+    @Shadow @Final private Reference2ObjectArrayMap<Property<?>, Comparable<?>> propertyMap;
     @Shadow private Table<Property<?>, Comparable<?>, S> withTable;
     @Unique private Table<Property<?>, Comparable<?>, S> probe$lookup;
 
     @Inject(method = "createWithTable", at = @At("HEAD"), cancellable = true)
     private void probe$initialize(Map<Map<Property<?>, Comparable<?>>, S> states, CallbackInfo ci) {
         if (owner instanceof ArchRomanesqueBlock || owner instanceof EktabronBlock) {
-            probe$lookup = new ForeignArchStateTable<>(ArchStateTransitions.create(states, entries));
+            probe$lookup = new ForeignArchStateTable<>(ArchStateTransitions.create(states, propertyMap));
             withTable = probe$lookup;
             ci.cancel();
         }

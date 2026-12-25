@@ -87,7 +87,7 @@ public final class WorldEditStateFixtures {
         }
     }
 
-    /** The original 7.2.15 populate algorithm, including its identity-based current-value exclusion. */
+    /** The original 7.3.8 populate algorithm, including its identity-based current-value exclusion. */
     public static Table<Property<?>, Object, BlockState> original(
             Map<Map<Property<?>, Object>, BlockState> states, BlockState current) {
         ImmutableTable.Builder<Property<?>, Object, BlockState> result = ImmutableTable.builder();

@@ -20,7 +20,7 @@ import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.ModelRotation;
 import net.minecraft.client.render.model.json.ModelOverrideList;
 import net.minecraft.client.render.model.json.ModelTransformation;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -67,8 +67,8 @@ public final class VerticalSlopeGeometryLaunchChecks {
         List<Block> walls = List.of(new SlopeVerticalBlock(AbstractBlock.Settings.copy(Blocks.STONE)),
                 new SlopeVerticalShallowBroadBlock(AbstractBlock.Settings.copy(Blocks.STONE)),
                 new SlopeVerticalShallowNarrowBlock(AbstractBlock.Settings.copy(Blocks.STONE)));
-        try (SpriteContents contents = new SpriteContents(new Identifier("erydon", "vertical_shape_probe"),
-                new SpriteDimensions(16, 16), new NativeImage(16, 16, false), AnimationResourceMetadata.EMPTY)) {
+        try (SpriteContents contents = new SpriteContents(Identifier.of("erydon", "vertical_shape_probe"),
+                new SpriteDimensions(16, 16), new NativeImage(16, 16, false), ResourceMetadata.NONE)) {
             Sprite sprite = new TestSprite(contents);
             BakedModel wrapped = (BakedModel) Proxy.newProxyInstance(BakedModel.class.getClassLoader(), new Class<?>[]{BakedModel.class},
                     (proxy, method, args) -> switch (method.getName()) {
@@ -99,14 +99,14 @@ public final class VerticalSlopeGeometryLaunchChecks {
                     }
                     // Mirrors and rotations must transform the whole cached solid, not merely its facing label.
                     for (BlockMirror mirror : BlockMirror.values()) {
-                        BlockState reflected = wall.mirror(state, mirror);
+                        BlockState reflected = state.mirror(mirror);
                         VoxelShape expected = transform(shape, mirror, BlockRotation.NONE);
                         require(!VoxelShapes.matchesAnywhere(expected, sameInteractionShapes(wall, reflected), BooleanBiFunction.NOT_SAME),
                                 "Vertical mirror changed the physical wedge: " + state + " " + mirror);
                     }
                     for (BlockRotation rotation : BlockRotation.values()) {
                         require(!VoxelShapes.matchesAnywhere(transform(shape, BlockMirror.NONE, rotation),
-                                        sameInteractionShapes(wall, wall.rotate(state, rotation)), BooleanBiFunction.NOT_SAME),
+                                        sameInteractionShapes(wall, state.rotate(rotation)), BooleanBiFunction.NOT_SAME),
                                 "Vertical rotation changed the physical wedge: " + state + " " + rotation);
                     }
                     require(shape.getMin(Direction.Axis.Y) == 0 && shape.getMax(Direction.Axis.Y) == 1,
@@ -177,8 +177,8 @@ public final class VerticalSlopeGeometryLaunchChecks {
     }
 
     private static VoxelShape sameInteractionShapes(Block block, BlockState state) {
-        var outline = block.getOutlineShape(state, EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent());
-        var collision = block.getCollisionShape(state, EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent());
+        var outline = state.getOutlineShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent());
+        var collision = state.getCollisionShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent());
         require(!VoxelShapes.matchesAnywhere(outline, collision, BooleanBiFunction.NOT_SAME), "Collision differs from outline: " + state);
         return outline;
     }
@@ -212,7 +212,7 @@ public final class VerticalSlopeGeometryLaunchChecks {
                             == SlopeVerticalShallowNarrowBlock.Handedness.LEFT) == left, "Narrow wall placement changed hand");
                 }
                 for (Direction neighbour : Direction.values()) {
-                    require(block.getStateForNeighborUpdate(placed, neighbour, block.getDefaultState(), world,
+                    require(placed.getStateForNeighborUpdate(neighbour, block.getDefaultState(), world,
                                     BlockPos.ORIGIN, BlockPos.ORIGIN.offset(neighbour)) == placed,
                             "Fixed wall wedge unexpectedly auto-formed a corner");
                 }
@@ -360,7 +360,7 @@ public final class VerticalSlopeGeometryLaunchChecks {
     private static void require(boolean condition, String message) { if (!condition) throw new AssertionError(message); }
     private record Triangle(Vector3f a, Vector3f b, Vector3f c) {}
     private static final class TestSprite extends Sprite {
-        TestSprite(SpriteContents contents) { super(new Identifier("erydon", "probe_atlas"), contents, 32, 32, 0, 0); }
+        TestSprite(SpriteContents contents) { super(Identifier.of("erydon", "probe_atlas"), contents, 32, 32, 0, 0); }
     }
     /** Only overridden in-memory methods are called; no world is created or saved. */
     private static final class TestWorld extends ServerWorld {

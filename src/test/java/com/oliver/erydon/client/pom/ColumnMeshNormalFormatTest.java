@@ -17,75 +17,34 @@ class ColumnMeshNormalFormatTest {
         assertTrue(ColumnMeshNormalFormat.matchesTangentFormat(read(ColumnMeshNormalFormat.FORMAT)));
     }
 
-    @Test void movedTangentWriteOrChangedStagedSlotRetainsNormalOnlySupport() throws Exception {
-        for (int mutation = 0; mutation < 3; mutation++) {
+    @Test void tangentCodecMustProduceThePinnedStagedPayload() throws Exception {
+        for (String target : new String[]{"computeTangentForQuad", "tangentEncode"}) {
             ClassNode encoder = read(InlaySubstrateVertexFormat.ENCODER);
             int changed = 0;
-            for (MethodNode method : encoder.methods) if (method.name.equals("write")) for (var instruction : method.instructions) {
-                if (instruction instanceof LdcInsnNode value && Long.valueOf(24).equals(value.cst)) {
-                    if (mutation == 0) { value.cst = 26L; changed++; }
-                    if (mutation == 1) { ((VarInsnNode) next(next(instruction))).var = 9; changed++; }
-                } else if (mutation == 2 && instruction instanceof MethodInsnNode call && call.name.equals("computeTangent")) {
-                    ((VarInsnNode) next(instruction)).var = 14; changed++;
+            for (MethodNode method : encoder.methods) if (method.name.equals("write")) for (var op : method.instructions) {
+                if (op instanceof MethodInsnNode call && call.name.equals(target)) {
+                    call.name = "changedTangentCodec";
+                    changed++;
                 }
             }
             assertEquals(1, changed);
-            assertTrue(ColumnMeshNormalFormat.matchesEncoder(encoder), "Tangent write changes must preserve the independent normal-only guard");
-            assertFalse(ColumnMeshNormalFormat.matchesTangentEncoder(encoder), "Changed tangent staging " + mutation);
+            assertTrue(ColumnMeshNormalFormat.matchesEncoder(encoder));
+            assertFalse(ColumnMeshNormalFormat.matchesTangentEncoder(encoder));
         }
     }
 
-    @Test void tangentCodecMustProduceThePinnedStagedPayload() throws Exception {
-        ClassNode encoder = read(InlaySubstrateVertexFormat.ENCODER);
-        int changed = 0;
-        for (MethodNode method : encoder.methods) if (method.name.equals("write")) for (var instruction : method.instructions) {
-            if (instruction instanceof MethodInsnNode call && call.name.equals("computeTangent")) {
-                call.name = "changedTangentCodec"; changed++;
+    @Test void changedOffsetsOrNormalCodecDisableTheIndependentEncoderBridge() throws Exception {
+        for (String field : new String[]{"normalOffset", "stride", "octahedronEncode"}) {
+            ClassNode encoder = read(InlaySubstrateVertexFormat.ENCODER);
+            assertTrue(ColumnMeshNormalFormat.matchesEncoder(encoder));
+            for (MethodNode method : encoder.methods) if (method.name.equals("write")) for (var op : method.instructions) {
+                if (op instanceof FieldInsnNode read && read.name.equals(field)) read.name = "incompatible";
+                if (op instanceof MethodInsnNode call && call.name.equals(field)) call.name = "incompatible";
             }
+            if (!field.equals("stride")) assertTrue(InlaySubstrateVertexFormat.matchesEncoder(encoder));
+            assertFalse(ColumnMeshNormalFormat.matchesEncoder(encoder));
+            assertFalse(ColumnMeshNormalFormat.matchesTangentEncoder(encoder));
         }
-        assertEquals(1, changed);
-        assertTrue(ColumnMeshNormalFormat.matchesEncoder(encoder));
-        assertFalse(ColumnMeshNormalFormat.matchesTangentEncoder(encoder));
-    }
-
-    @Test void tangentAttributeRequiresSignedNormalizedFourBytesAndThePinnedStride() throws Exception {
-        for (int mutation = 0; mutation < 5; mutation++) {
-            ClassNode format = read(ColumnMeshNormalFormat.FORMAT);
-            int changed = 0;
-            for (MethodNode method : format.methods) if (method.name.equals("<clinit>")) for (var instruction : method.instructions) {
-                if (!(instruction instanceof FieldInsnNode field) || !field.name.equals("TANGENT")) continue;
-                AbstractInsnNode offset = next(instruction), encoding = next(offset), size = next(encoding), normalized = next(size), integer = next(normalized);
-                switch (mutation) {
-                    case 0 -> ((IntInsnNode) offset).operand = 25;
-                    case 1 -> ((FieldInsnNode) encoding).name = "UNSIGNED_BYTE";
-                    case 2 -> method.instructions.set(size, new InsnNode(Opcodes.ICONST_3));
-                    case 3 -> method.instructions.set(normalized, new InsnNode(Opcodes.ICONST_0));
-                    case 4 -> method.instructions.set(integer, new InsnNode(Opcodes.ICONST_1));
-                }
-                changed++;
-                break;
-            }
-            assertEquals(1, changed);
-            assertTrue(ColumnMeshNormalFormat.matchesFormat(format), "Only the tangent contract changed " + mutation);
-            assertFalse(ColumnMeshNormalFormat.matchesTangentFormat(format), "Changed tangent attribute " + mutation);
-        }
-        ClassNode format = read(ColumnMeshNormalFormat.FORMAT);
-        format.fields.stream().filter(field -> field.name.equals("STRIDE")).findFirst().orElseThrow().value = 44;
-        assertFalse(ColumnMeshNormalFormat.matchesTangentFormat(format));
-    }
-
-    @Test void movedNormalOffsetIsRejectedEvenWhenExistingInlayGuardStillAcceptsIt() throws Exception {
-        ClassNode encoder = read(InlaySubstrateVertexFormat.ENCODER);
-        assertTrue(ColumnMeshNormalFormat.matchesEncoder(encoder));
-        int changed = 0;
-        for (MethodNode method : encoder.methods) if (method.name.equals("write")) for (var instruction : method.instructions) {
-            if (instruction instanceof LdcInsnNode constant && Long.valueOf(28).equals(constant.cst)) {
-                constant.cst = 30L; changed++;
-            }
-        }
-        assertEquals(1, changed);
-        assertTrue(InlaySubstrateVertexFormat.matchesEncoder(encoder), "Inlay +32/+34/+39 contract is independent");
-        assertFalse(ColumnMeshNormalFormat.matchesEncoder(encoder));
     }
 
     @Test void changedNormalCodecOrComponentOrderFailsClosed() throws Exception {
@@ -102,30 +61,24 @@ class ColumnMeshNormalFormatTest {
         assertFalse(ColumnMeshNormalFormat.matchesPacking(codec));
     }
 
-    @Test void signedNormalizedThreeByteNormalAndStrideAreMandatory() throws Exception {
-        for (int mutation = 0; mutation < 5; mutation++) {
+    @Test void packedNormalAndTangentNeedTheSignedNormalizedByte4Attribute() throws Exception {
+        for (int mutation = 0; mutation < 4; mutation++) {
             ClassNode format = read(ColumnMeshNormalFormat.FORMAT);
             assertTrue(ColumnMeshNormalFormat.matchesFormat(format));
             for (MethodNode method : format.methods) if (method.name.equals("<clinit>")) for (var instruction : method.instructions) {
-                if (!(instruction instanceof FieldInsnNode field) || !field.name.equals("NORMAL")) continue;
-                AbstractInsnNode offset = next(instruction), encoding = next(offset), size = next(encoding), normalized = next(size), integer = next(normalized);
+                if (!(instruction instanceof LdcInsnNode field) || !field.cst.equals("NORMAL")) continue;
+                AbstractInsnNode encoding = next(instruction), size = next(encoding), normalized = next(size), integer = next(normalized);
                 switch (mutation) {
-                    case 0 -> ((IntInsnNode) offset).operand = 29;
-                    case 1 -> ((FieldInsnNode) encoding).name = "UNSIGNED_BYTE";
-                    case 2 -> method.instructions.set(size, new InsnNode(Opcodes.ICONST_4));
-                    case 3 -> method.instructions.set(normalized, new InsnNode(Opcodes.ICONST_0));
-                    case 4 -> method.instructions.set(integer, new InsnNode(Opcodes.ICONST_1));
+                    case 0 -> ((FieldInsnNode) encoding).name = "UNSIGNED_BYTE";
+                    case 1 -> method.instructions.set(size, new InsnNode(Opcodes.ICONST_3));
+                    case 2 -> method.instructions.set(normalized, new InsnNode(Opcodes.ICONST_0));
+                    case 3 -> method.instructions.set(integer, new InsnNode(Opcodes.ICONST_1));
                 }
                 break;
             }
             assertFalse(ColumnMeshNormalFormat.matchesFormat(format), "Changed normal attribute " + mutation);
+            assertFalse(ColumnMeshNormalFormat.matchesTangentFormat(format));
         }
-        ClassNode encoder = read(InlaySubstrateVertexFormat.ENCODER);
-        for (MethodNode method : encoder.methods) if (method.name.equals("write")) for (var instruction : method.instructions) {
-            if (instruction instanceof LdcInsnNode value && Long.valueOf(40).equals(value.cst)) value.cst = 44L;
-        }
-        assertFalse(ColumnMeshNormalFormat.matchesEncoder(encoder));
-        assertFalse(ColumnMeshNormalFormat.matchesTangentEncoder(encoder), "Tangent writes also require the pinned encoder stride");
     }
 
     @Test void stagingOrderAndImmediateArrayForwardingMustRemainExact() throws Exception {
@@ -144,8 +97,8 @@ class ColumnMeshNormalFormatTest {
     }
 
     @Test void actualScopeUsesFinallyAndTheExistingWriterRetainsAllOtherPayloadFields() throws Exception {
-        ClassNode indium = read("com/oliver/erydon/mixin/client/indium/TerrainRenderContextMixin");
-        MethodNode scope = indium.methods.stream().filter(method -> method.name.equals("erydon$columnCornerNormals")).findFirst().orElseThrow();
+        ClassNode frapi = read("com/oliver/erydon/mixin/client/frapi/TerrainRenderContextMixin");
+        MethodNode scope = frapi.methods.stream().filter(method -> method.name.equals("erydon$columnCornerNormals")).findFirst().orElseThrow();
         assertTrue(scope.tryCatchBlocks.stream().anyMatch(block -> block.type == null), "Encoder errors must execute scope cleanup");
         long restores = java.util.stream.StreamSupport.stream(scope.instructions.spliterator(), false)
                 .filter(instruction -> instruction instanceof MethodInsnNode call && call.name.equals("restore")
@@ -153,8 +106,9 @@ class ColumnMeshNormalFormatTest {
         assertTrue(restores >= 2, "Successful and exceptional exits restore the prior scope");
         ClassNode writer = read("com/oliver/erydon/mixin/client/compat/iris/InlaySubstrateVertexMixin");
         MethodNode hook = writer.methods.stream().filter(method -> method.name.equals("erydon$writeInlaySubstrate")).findFirst().orElseThrow();
-        for (long offset : new long[]{32, 34, 39}) assertTrue(java.util.stream.StreamSupport.stream(hook.instructions.spliterator(), false)
-                .anyMatch(instruction -> instruction instanceof LdcInsnNode constant && Long.valueOf(offset).equals(constant.cst)));
+        for (String field : new String[]{"blockIdOffset", "normalOffset", "midBlockOffset", "stride"})
+            assertTrue(java.util.stream.StreamSupport.stream(hook.instructions.spliterator(), false)
+                    .anyMatch(instruction -> instruction instanceof FieldInsnNode read && read.name.equals(field)));
     }
 
     @Test void guardCanRunBeforeMinecraftOrOptionalRendererTypesAreLoaded() throws Exception {
@@ -173,7 +127,7 @@ class ColumnMeshNormalFormatTest {
                     }
                 }
                 if (name.startsWith("net.minecraft.") || name.startsWith("net.fabricmc.") || name.startsWith("net.irisshaders.")
-                        || name.startsWith("link.infra.indium.") || name.startsWith("me.jellysquid.")) throw new ClassNotFoundException(name);
+                        || name.startsWith("net.caffeinemc.mods.sodium.")) throw new ClassNotFoundException(name);
                 return super.loadClass(name, resolve);
             }
         };

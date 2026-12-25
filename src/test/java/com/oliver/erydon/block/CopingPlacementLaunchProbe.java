@@ -33,7 +33,7 @@ public final class CopingPlacementLaunchProbe implements PreLaunchEntrypoint {
             com.oliver.erydon.compat.daedalon.CapitalDebugControlsLaunchChecks.run();
             // Exercise the production registration matrix without loading unrelated architectural families.
             CopingBlocks.register(source -> Blocks.STONE, (name,block) -> {
-                Identifier id=new Identifier("erydon",name);
+                Identifier id=Identifier.of("erydon",name);
                 net.minecraft.registry.Registry.register(Registries.BLOCK,id,block);
                 net.minecraft.registry.Registry.register(Registries.ITEM,id,new CopingItem(block,new net.minecraft.item.Item.Settings()));
             });
@@ -54,7 +54,7 @@ public final class CopingPlacementLaunchProbe implements PreLaunchEntrypoint {
             for (String style : new String[]{"modern", "georgian", "byzantine", "gothic"}) {
                 fixture("glacium_cornice_" + style, new CorniceBlock(Block.Settings.copy(Blocks.STONE).nonOpaque()));
                 // The aged finish is used as a neighbouring state, outside the item catalogue fixture.
-                net.minecraft.registry.Registry.register(Registries.BLOCK, new Identifier("erydon", "glacium_aged_cornice_" + style),
+                net.minecraft.registry.Registry.register(Registries.BLOCK, Identifier.of("erydon", "glacium_aged_cornice_" + style),
                         new CorniceBlock(Block.Settings.copy(Blocks.STONE).nonOpaque()));
             }
             // Minecraft normally initialises these caches after mod registration, later than preLaunch.
@@ -248,17 +248,17 @@ public final class CopingPlacementLaunchProbe implements PreLaunchEntrypoint {
     }
     private static void supportFixture(String path,Block block) {
         net.minecraft.registry.Registry.register(Registries.BLOCK,
-                new Identifier("erydon_coping_placement_probe",path),block);
+                Identifier.of("erydon_coping_placement_probe",path),block);
     }
     private static void fixture(String path,Block block) {
-        Identifier id=new Identifier("erydon",path);
+        Identifier id=Identifier.of("erydon",path);
         net.minecraft.registry.Registry.register(Registries.BLOCK,id,block);
         net.minecraft.registry.Registry.register(Registries.ITEM,id,block instanceof CorniceBlock
                 ? new com.oliver.erydon.item.CorniceItem(block,new net.minecraft.item.Item.Settings())
                 : new net.minecraft.item.BlockItem(block,new net.minecraft.item.Item.Settings()));
     }
     private static Block block(String path) {
-        Block block=Registries.BLOCK.get(new Identifier("erydon",path));
+        Block block=Registries.BLOCK.get(Identifier.of("erydon",path));
         require(block!=Blocks.AIR,"Missing registered block "+path); return block;
     }
     static BlockView view(Map<BlockPos,BlockState> states) {

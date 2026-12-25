@@ -176,7 +176,7 @@ public final class FinialCopingCompatLaunchProbe implements PreLaunchEntrypoint 
         List<FinialBlock> blocks = new ArrayList<>();
         for (FixedDecorBlock.Style style : FixedDecorBlock.Style.values()) {
             if (!style.isFinial()) continue;
-            String resource = "/data/daedalon/tags/blocks/" + style.idSuffix() + ".json";
+            String resource = "/data/daedalon/tags/block/" + style.idSuffix() + ".json";
             try (var stream = FinialCopingCompatLaunchProbe.class.getResourceAsStream(resource)) {
                 require(stream != null, "Missing current source catalogue " + resource);
                 var values = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8))
@@ -631,7 +631,7 @@ public final class FinialCopingCompatLaunchProbe implements PreLaunchEntrypoint 
     }
 
     private static void register(String id, Block block) {
-        Identifier identifier = new Identifier(id);
+        Identifier identifier = Identifier.of(id);
         require(!Registries.BLOCK.containsId(identifier), "Fixture attempted to replace a registered block " + identifier);
         Registry.register(Registries.BLOCK, identifier, block);
         Registry.register(Registries.ITEM, identifier, new BlockItem(block, new Item.Settings()));

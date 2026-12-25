@@ -523,7 +523,7 @@ public final class CornicePlacementLaunchChecks {
 
     private static CorniceBlock cornice(String style) { return (CorniceBlock) block("glacium_cornice_" + style); }
     private static Block block(String name) {
-        Block result = Registries.BLOCK.get(new Identifier("erydon", name));
+        Block result = Registries.BLOCK.get(Identifier.of("erydon", name));
         require(result != Blocks.AIR, "Missing cornice probe fixture " + name);
         return result;
     }

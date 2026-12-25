@@ -6,9 +6,9 @@ import com.oliver.erydon.block.CoverBlock;
 import com.oliver.erydon.client.pom.CornicePartMaterialTransport;
 import com.oliver.erydon.client.pom.InlaySubstrateTransport;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import me.jellysquid.mods.sodium.client.render.chunk.terrain.material.Material;
-import me.jellysquid.mods.sodium.client.render.chunk.terrain.material.parameters.AlphaCutoffParameter;
-import me.jellysquid.mods.sodium.client.render.chunk.vertex.format.ChunkVertexEncoder;
+import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.Material;
+import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.parameters.AlphaCutoffParameter;
+import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkVertexEncoder;
 import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
 import net.fabricmc.fabric.api.renderer.v1.mesh.MutableQuadView;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
@@ -18,8 +18,8 @@ import net.fabricmc.fabric.api.rendering.data.v1.RenderAttachedBlockView;
 import net.fabricmc.fabric.api.util.TriState;
 import net.fabricmc.fabric.impl.client.indigo.renderer.IndigoRenderer;
 import net.fabricmc.loader.api.FabricLoader;
-import net.irisshaders.iris.compat.sodium.impl.block_context.BlockContextHolder;
-import net.irisshaders.iris.compat.sodium.impl.vertex_format.terrain_xhfp.XHFPTerrainVertex;
+import net.irisshaders.iris.vertices.sodium.terrain.BlockContextHolder;
+import net.irisshaders.iris.vertices.sodium.terrain.XHFPTerrainVertex;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.render.model.BakedModel;
@@ -170,9 +170,12 @@ public final class CorniceAssemblyRenderingLaunchChecks {
         require(InlaySubstrateTransport.rendererSupported(), "Pinned encoder contract must support assembly material identity");
         var ids = new Object2IntOpenHashMap<BlockState>();
         ids.put(cornice, 321); ids.put(cover, 12061);
-        var holder = new BlockContextHolder(ids);
-        holder.blockId = 17; holder.renderType = 0; holder.lightValue = 8;
-        var writer = new XHFPTerrainVertex(); writer.iris$setContextHolder(holder);
+        var holder = new BlockContextHolder();
+        var settings = net.irisshaders.iris.shaderpack.materialmap.WorldRenderingSettings.INSTANCE;
+        var oldIds = settings.getBlockStateIds();
+        settings.setBlockStateIds(ids);
+        holder.setBlockData(17, (byte) 0, (byte) 8, 0, 0, 0);
+        var writer = new XHFPTerrainVertex(20, 24, 28, 32, 36); writer.iris$setContextHolder(holder);
         var vertices = ChunkVertexEncoder.Vertex.uninitializedQuad();
         for (int index = 0; index < 4; index++) {
             vertices[index].x = index >= 2 ? 1 : 0; vertices[index].y = .75F;
@@ -181,23 +184,23 @@ public final class CorniceAssemblyRenderingLaunchChecks {
             vertices[index].color = -1; vertices[index].light = 0x00f000f0;
         }
         var material = new Material(null, AlphaCutoffParameter.HALF, true);
-        long memory = MemoryUtil.nmemAlloc(160);
+        long memory = MemoryUtil.nmemAlloc(144);
         try {
-            writer.write(memory, material, vertices, 0);
-            byte[] baseline = new byte[160];
-            for (int index = 0; index < 160; index++) baseline[index] = MemoryUtil.memGetByte(memory + index);
+            writer.write(memory, material.bits(), vertices, 0);
+            byte[] baseline = new byte[144];
+            for (int index = 0; index < 144; index++) baseline[index] = MemoryUtil.memGetByte(memory + index);
             for (BlockState part : List.of(cornice, cover)) {
                 BlockState previous = CornicePartMaterialTransport.push(part);
-                try { writer.write(memory, material, vertices, 0); }
+                try { writer.write(memory, material.bits(), vertices, 0); }
                 finally { CornicePartMaterialTransport.restore(previous); }
                 for (int vertex = 0; vertex < 4; vertex++) {
-                    require(MemoryUtil.memGetShort(memory + vertex * 40L + 32) == ids.getInt(part), "Real Iris encoder lost source material");
-                    require(MemoryUtil.memGetByte(memory + vertex * 40L + 39) == part.getLuminance(), "Real Iris encoder lost source luminance");
+                    require((MemoryUtil.memGetInt(memory + vertex * 36L + 20) >>> 1) - 1 == ids.getInt(part), "Real Iris encoder lost source material");
+                    require(MemoryUtil.memGetByte(memory + vertex * 36L + 35) == part.getLuminance(), "Real Iris encoder lost source luminance");
                 }
-                for (int index = 0; index < 160; index++) if (index % 40 != 32 && index % 40 != 33 && index % 40 != 39)
+                for (int index = 0; index < 144; index++) if (index % 36 != 20 && index % 36 != 21 && index % 36 != 35)
                     require(MemoryUtil.memGetByte(memory + index) == baseline[index], "Part identity modified unrelated vertex byte " + index);
             }
-            require(holder.blockId == 17 && holder.lightValue == 8 && holder.renderType == 0,
+            require(holder.getBlockId() == 17 && holder.getBlockEmission() == 8 && holder.getRenderType() == 0,
                     "Part transport mutated or leaked the carrier's Iris context");
             BlockState previous = CornicePartMaterialTransport.push(cornice);
             require(CornicePartMaterialTransport.push(cover) == cornice, "Nested part identity lost its parent");
@@ -205,12 +208,12 @@ public final class CorniceAssemblyRenderingLaunchChecks {
             require(CompletableFuture.supplyAsync(CornicePartMaterialTransport::current).join() == null,
                     "Part identity escaped its render worker");
             CornicePartMaterialTransport.restore(previous);
-        } finally { MemoryUtil.nmemFree(memory); }
-        System.out.println("ERYDON_CORNICE_ASSEMBLY_IRIS_IDENTITY_OK: actual pinned Iris encoder preserves original cornice/Cover mapped IDs and native luminance, changes only bytes32/33/39, and retains carrier context and worker isolation");
+        } finally { settings.setBlockStateIds(oldIds); MemoryUtil.nmemFree(memory); }
+        System.out.println("ERYDON_CORNICE_ASSEMBLY_IRIS_IDENTITY_OK: actual pinned Iris encoder preserves original cornice/Cover mapped IDs and native luminance, changes only bytes20/21/35, and retains carrier context and worker isolation");
     }
 
     private static BlockState block(String path) {
-        Identifier id = new Identifier("erydon", path);
+        Identifier id = Identifier.of("erydon", path);
         require(Registries.BLOCK.containsId(id), "Missing assembly render fixture " + id);
         return Registries.BLOCK.get(id).getDefaultState();
     }

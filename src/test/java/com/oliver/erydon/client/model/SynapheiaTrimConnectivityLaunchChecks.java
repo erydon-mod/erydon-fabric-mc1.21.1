@@ -347,14 +347,14 @@ public final class SynapheiaTrimConnectivityLaunchChecks implements PreLaunchEnt
         return state.with(property, (Comparable) property.parse(value).orElseThrow());
     }
     private static Block fixture(String form, Block block) {
-        Identifier id = new Identifier("erydon", "glacium_trim_bronze_" + form);
+        Identifier id = Identifier.of("erydon", "glacium_trim_bronze_" + form);
         Block registered = Registry.register(Registries.BLOCK, id, block);
         registered.getStateManager().getStates().forEach(BlockState::initShapeCache);
         return registered;
     }
     private static SynapheiaManifest.Rule rule(Identifier stair) {
-        return new SynapheiaManifest.Rule(new Identifier("erydon", "trim_connection_probe"), "fixture",
-                SynapheiaManifest.Method.OVERLAY_CTM, IntStream.range(0, 47).mapToObj(i -> new Identifier("minecraft",
+        return new SynapheiaManifest.Rule(Identifier.of("erydon", "trim_connection_probe"), "fixture",
+                SynapheiaManifest.Method.OVERLAY_CTM, IntStream.range(0, 47).mapToObj(i -> Identifier.of("minecraft",
                 "optifine/ctm/overlay/trim/bronze/" + i)).toList(), Set.of(Direction.values()),
                 Set.of(Registries.BLOCK.getId(Blocks.STONE), stair), Set.of(), SynapheiaManifest.OverlayShape.SOURCE,
                 SynapheiaManifest.OverlayConnection.RULE, true, 20);

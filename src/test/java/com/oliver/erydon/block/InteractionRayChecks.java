@@ -93,7 +93,7 @@ final class InteractionRayChecks {
             }).get(5, java.util.concurrent.TimeUnit.SECONDS);
         } catch (Exception failure) { throw new AssertionError("Shape queried or waited for a server chunk", failure); }
         require(reads == world.reads && entityReads == world.entityReads, "Worker accessed server-owned data");
-        var cornice = net.minecraft.registry.Registries.BLOCK.get(new net.minecraft.util.Identifier("erydon", "glacium_cornice_modern"))
+        var cornice = net.minecraft.registry.Registries.BLOCK.get(net.minecraft.util.Identifier.of("erydon", "glacium_cornice_modern"))
                 .getDefaultState().with(CorniceBlock.SHAPE, CorniceBlock.CorniceShape.DIAGONAL_PRIMARY);
         var moulding = new BlockPos(13, 1, 13);
         world.states.put(moulding, cornice);

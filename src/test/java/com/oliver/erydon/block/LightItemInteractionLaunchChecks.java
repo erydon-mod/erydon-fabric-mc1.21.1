@@ -188,7 +188,7 @@ final class LightItemInteractionLaunchChecks {
         player.sneaking = sneaking;
         player.mainHand = hand == Hand.MAIN_HAND ? held : ItemStack.EMPTY;
         player.offHand = hand == Hand.OFF_HAND ? held : ItemStack.EMPTY;
-        return world.getBlockState(hit.getBlockPos()).onUse(world, player, hand, hit);
+        return world.getBlockState(hit.getBlockPos()).onUseWithItem(player.getStackInHand(hand), world, player, hand, hit).toActionResult();
     }
 
     private static ActionResult useOffHandAfterEmptyMain(CorniceAssemblyLaunchChecks.MemoryWorld world,
@@ -200,10 +200,10 @@ final class LightItemInteractionLaunchChecks {
         var before = Map.copyOf(world.states);
         int count = matching.getCount();
         world.writes.clear();
-        require(world.getBlockState(pos).onUse(world, player, Hand.MAIN_HAND, hit) == ActionResult.PASS
+        require(world.getBlockState(pos).onUseWithItem(player.getStackInHand(Hand.MAIN_HAND), world, player, Hand.MAIN_HAND, hit).toActionResult() == ActionResult.PASS
                         && world.writes.isEmpty() && world.states.equals(before) && matching.getCount() == count,
                 "The empty main hand changed the fixture or blocked the matching offhand item");
-        return world.getBlockState(pos).onUse(world, player, Hand.OFF_HAND, hit);
+        return world.getBlockState(pos).onUseWithItem(player.getStackInHand(Hand.OFF_HAND), world, player, Hand.OFF_HAND, hit).toActionResult();
     }
 
     private static BlockHitResult hit(BlockPos pos, Direction face) {
@@ -213,12 +213,12 @@ final class LightItemInteractionLaunchChecks {
 
     private static <T extends Block> T registerFixture(String name, T block) {
         registerBlock(name, block);
-        Registry.register(Registries.ITEM, new Identifier(NAMESPACE, name), new ErydonBlockItem(block, new Item.Settings()));
+        Registry.register(Registries.ITEM, Identifier.of(NAMESPACE, name), new ErydonBlockItem(block, new Item.Settings()));
         return block;
     }
 
     private static <T extends Block> T registerBlock(String name, T block) {
-        Registry.register(Registries.BLOCK, new Identifier(NAMESPACE, name), block);
+        Registry.register(Registries.BLOCK, Identifier.of(NAMESPACE, name), block);
         block.getStateManager().getStates().forEach(BlockState::initShapeCache);
         return block;
     }

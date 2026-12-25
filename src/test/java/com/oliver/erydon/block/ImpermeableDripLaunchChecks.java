@@ -4,7 +4,7 @@ import com.oliver.erydon.util.ErydonBlockTags;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.GlassBlock;
+import net.minecraft.block.TransparentBlock;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.enums.SlabType;
 import net.minecraft.client.world.ClientWorld;
@@ -36,7 +36,7 @@ public final class ImpermeableDripLaunchChecks {
 
     public static void run() throws Exception {
         Block stone = fixture("stone", new Block(Block.Settings.copy(Blocks.STONE)));
-        Block glass = fixture("glass", new GlassBlock(Block.Settings.copy(Blocks.GLASS)));
+        Block glass = fixture("glass", new TransparentBlock(Block.Settings.copy(Blocks.GLASS)));
         LayerBlock layer = fixture("layer", new LayerBlock(Block.Settings.copy(Blocks.STONE)));
         SlabBlock slab = fixture("slab", new SlabBlock(Block.Settings.copy(Blocks.STONE)));
         CoverBlock cover = fixture("cover", new CoverBlock(Block.Settings.copy(Blocks.STONE).nonOpaque()));
@@ -176,7 +176,7 @@ public final class ImpermeableDripLaunchChecks {
     }
 
     private static <T extends Block> T fixture(String name, T block) {
-        return Registry.register(Registries.BLOCK, new Identifier("erydon_drip_probe", name), block);
+        return Registry.register(Registries.BLOCK, Identifier.of("erydon_drip_probe", name), block);
     }
 
     private static void require(boolean condition, String message) {

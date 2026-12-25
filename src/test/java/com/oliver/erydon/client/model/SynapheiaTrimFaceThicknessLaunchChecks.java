@@ -15,7 +15,7 @@ import net.minecraft.block.StairsBlock;
 import net.minecraft.block.enums.BlockHalf;
 import net.minecraft.block.enums.StairShape;
 import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -404,7 +404,7 @@ final class SynapheiaTrimFaceThicknessLaunchChecks {
         Set<String> seen = new java.util.HashSet<>();
         while (!model.startsWith("minecraft:")) {
             require(seen.add(model), "Cyclic native stair model parent");
-            Identifier name = new Identifier(model);
+            Identifier name = Identifier.of(model);
             var child = JsonParser.parseString(Files.readString(assets.resolve(name.getNamespace()
                     + "/models/" + name.getPath() + ".json"))).getAsJsonObject();
             require(!child.has("elements") && child.has("parent"), "Native stair fixture acquired custom geometry");
@@ -629,9 +629,9 @@ final class SynapheiaTrimFaceThicknessLaunchChecks {
 
     private record Family(String metal, Block stair, Block lower, Block upper, Block layer, Block cube) {
         SynapheiaManifest.Rule rule() {
-            return new SynapheiaManifest.Rule(new Identifier("erydon", "trim_thickness_probe_" + metal),
+            return new SynapheiaManifest.Rule(Identifier.of("erydon", "trim_thickness_probe_" + metal),
                     "fixture", SynapheiaManifest.Method.OVERLAY_CTM,
-                    IntStream.range(0, 47).mapToObj(i -> new Identifier("minecraft",
+                    IntStream.range(0, 47).mapToObj(i -> Identifier.of("minecraft",
                             "optifine/ctm/overlay/trim/" + metal + "/" + i)).toList(),
                     Set.of(Direction.values()), Set.of(id(stair), id(lower), id(upper), id(layer), id(cube)),
                     Set.of(), SynapheiaManifest.OverlayShape.SOURCE,
@@ -648,7 +648,7 @@ final class SynapheiaTrimFaceThicknessLaunchChecks {
     }
 
     private static Block fixture(String path, String form) {
-        Identifier id = new Identifier("erydon", path);
+        Identifier id = Identifier.of("erydon", path);
         Block block = Registries.BLOCK.get(id);
         if (block != Blocks.AIR) {
             return block;
@@ -706,8 +706,8 @@ final class SynapheiaTrimFaceThicknessLaunchChecks {
             select = SynapheiaRepeatBakedModel.class.getDeclaredMethod("selectOverlay", SynapheiaNeighbourCache.class,
                     Map.class, BlockState.class, Direction.class, SynapheiaManifest.Rule.class, List.class);
             select.setAccessible(true);
-            contents = new SpriteContents(new Identifier("erydon", "trim_thickness_probe"),
-                    new SpriteDimensions(16, 16), new NativeImage(16, 16, false), AnimationResourceMetadata.EMPTY);
+            contents = new SpriteContents(Identifier.of("erydon", "trim_thickness_probe"),
+                    new SpriteDimensions(16, 16), new NativeImage(16, 16, false), ResourceMetadata.NONE);
             sprites = IntStream.range(0, 47).mapToObj(i -> (Sprite) new ProbeSprite(contents, i)).toList();
         }
 
@@ -745,7 +745,7 @@ final class SynapheiaTrimFaceThicknessLaunchChecks {
 
     private static final class ProbeSprite extends Sprite {
         ProbeSprite(SpriteContents contents, int index) {
-            super(new Identifier("erydon", "trim_thickness_probe_atlas"), contents, 16 * 47, 16, index * 16, 0);
+            super(Identifier.of("erydon", "trim_thickness_probe_atlas"), contents, 16 * 47, 16, index * 16, 0);
         }
     }
 

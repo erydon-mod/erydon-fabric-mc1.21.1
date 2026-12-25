@@ -27,10 +27,10 @@ final class CorniceLightingLaunchChecks {
                     for (CorniceBlock.CorniceShape shape : CorniceBlock.CorniceShape.values())
                         for (Direction facing : Direction.Type.HORIZONTAL) {
                             BlockState state = block.getDefaultState().with(CorniceBlock.SHAPE, shape).with(CorniceBlock.FACING, facing);
-                            var nativeShape = block.getOutlineShape(state, null, edge, ShapeContext.absent());
-                            require(block.getOutlineShape(state, world, edge, ShapeContext.absent()) == nativeShape,
+                            var nativeShape = state.getOutlineShape(null, edge, ShapeContext.absent());
+                            require(state.getOutlineShape(world, edge, ShapeContext.absent()) == nativeShape,
                                     "Lighting outline lost its cached native pose: " + state);
-                            require(block.getCollisionShape(state, world, edge, ShapeContext.absent()) == nativeShape,
+                            require(state.getCollisionShape(world, edge, ShapeContext.absent()) == nativeShape,
                                     "Lighting collision entered world-dependent joins: " + state);
                             checked++;
                         }
@@ -53,7 +53,7 @@ final class CorniceLightingLaunchChecks {
     }
 
     private static CorniceBlock cornice(String style) {
-        var block = Registries.BLOCK.get(new Identifier("erydon", "glacium_cornice_" + style));
+        var block = Registries.BLOCK.get(Identifier.of("erydon", "glacium_cornice_" + style));
         require(block instanceof CorniceBlock, "Missing lighting fixture: " + style);
         return (CorniceBlock) block;
     }

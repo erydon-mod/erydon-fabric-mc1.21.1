@@ -32,22 +32,22 @@ class RawGeorgianArchModelTest {
         for (String suffix : suffixes) {
             for (String material : new String[]{"aganite", "aganite_ashlar", "aganite_aged"}) {
                 String block = material + "_arch_georgian";
-                Identifier model = new Identifier("erydon", "block/arch/georgian/" + block + "_" + suffix);
+                Identifier model = Identifier.of("erydon", "block/arch/georgian/" + block + "_" + suffix);
                 assertEquals(model, ArchGeorgianBakedModel.modelId(block, suffix));
                 Object routed = from.invoke(null, model);
                 assertNotNull(routed, model.toString());
                 assertEquals("arch_georgian/" + suffix, key.get(routed), model.toString());
                 String texturePath = material.equals("aganite_aged") ? "aganite_block_aged" : material + "_block";
-                assertEquals(new Identifier("erydon", "block/" + texturePath), texture.get(routed), model.toString());
-                assertEquals(new Identifier("erydon", "block/arch/georgian/arch_georgian_" + suffix),
+                assertEquals(Identifier.of("erydon", "block/" + texturePath), texture.get(routed), model.toString());
+                assertEquals(Identifier.of("erydon", "block/arch/georgian/arch_georgian_" + suffix),
                         parent.invoke(routed), model.toString());
-                assertNull(from.invoke(null, new Identifier("other_mod", model.getPath())));
+                assertNull(from.invoke(null, Identifier.of("other_mod", model.getPath())));
             }
         }
-        assertNull(from.invoke(null, new Identifier("erydon", "block/arch/georgian/aganite_arch_georgian_icon_aged")));
-        assertNull(from.invoke(null, new Identifier("erydon", "block/arch/georgian/aganite_arch_georgian_unknown")));
-        assertFalse(HorizontalUvLock.shouldProjectAtBake(new Identifier("erydon", "block/arch/georgian/aganite_aged_arch_georgian_icon")));
-        assertTrue(HorizontalUvLock.shouldProjectAtBake(new Identifier("erydon", "block/arch/georgian/aganite_arch_georgian_base_left")));
+        assertNull(from.invoke(null, Identifier.of("erydon", "block/arch/georgian/aganite_arch_georgian_icon_aged")));
+        assertNull(from.invoke(null, Identifier.of("erydon", "block/arch/georgian/aganite_arch_georgian_unknown")));
+        assertFalse(HorizontalUvLock.shouldProjectAtBake(Identifier.of("erydon", "block/arch/georgian/aganite_aged_arch_georgian_icon")));
+        assertTrue(HorizontalUvLock.shouldProjectAtBake(Identifier.of("erydon", "block/arch/georgian/aganite_arch_georgian_base_left")));
     }
 
     @Test
@@ -57,7 +57,7 @@ class RawGeorgianArchModelTest {
         for (String suffix : ArchGeorgianBakedModel.modelSuffixes("aganite_arch_georgian")) {
             String filename = "arch_georgian_" + suffix + ".json";
             JsonObject source = JsonParser.parseString(Files.readString(root.resolve(filename))).getAsJsonObject();
-            Identifier id = new Identifier("erydon", "authoring_models/block/arch/georgian/" + filename);
+            Identifier id = Identifier.of("erydon", "authoring_models/block/arch/georgian/" + filename);
             assertTrue(source.get("erydon_split_world_uv").getAsBoolean(), suffix);
             var surfaces = ErydonRawModelLoadingPlugin.surfaceSnapshots("arch_georgian/" + suffix, id, source);
             assertEquals(source.getAsJsonArray("elements").isEmpty(), surfaces.isEmpty(), suffix);

@@ -35,7 +35,7 @@ public final class CorniceClientRedrawLaunchChecks {
         field(WorldRenderer.class, "chunks").set(renderer, storage);
         try {
             Field sodiumField = field(WorldRenderer.class, "renderer");
-            if (sodiumField.getType() == me.jellysquid.mods.sodium.client.render.SodiumWorldRenderer.class) {
+            if (sodiumField.getType() == net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer.class) {
                 CaptureSodiumRenderer sodium = DoubleColumnRepairLaunchProbe.allocate(CaptureSodiumRenderer.class);
                 sodium.storage = storage;
                 sodiumField.set(renderer, sodium);
@@ -51,7 +51,7 @@ public final class CorniceClientRedrawLaunchChecks {
         BlockPos owner = new BlockPos(19, 7, 15);
         int cases = 0;
         for (String style : new String[]{"modern", "georgian", "byzantine", "gothic"}) {
-            Block block = Registries.BLOCK.get(new Identifier("erydon", "glacium_cornice_" + style));
+            Block block = Registries.BLOCK.get(Identifier.of("erydon", "glacium_cornice_" + style));
             require(block instanceof CorniceBlock, "Missing client redraw fixture " + style);
             for (CorniceBlock.CorniceShape shape : CorniceBlock.CorniceShape.values()) for (Direction facing : Direction.Type.HORIZONTAL) {
                 BlockState state = block.getDefaultState().with(CorniceBlock.SHAPE, shape).with(CorniceBlock.FACING, facing);
@@ -70,7 +70,7 @@ public final class CorniceClientRedrawLaunchChecks {
         world.states.put(owner, Blocks.STONE.getDefaultState());
         world.handleBlockUpdate(owner, Blocks.STONE.getDefaultState(), Block.NOTIFY_LISTENERS);
         require(storage.calls == 0 && world.reads == reads, "Ordinary block packet entered cornice redraw or world lookup logic");
-        BlockState pendingCornice = Registries.BLOCK.get(new Identifier("erydon", "glacium_cornice_modern")).getDefaultState();
+        BlockState pendingCornice = Registries.BLOCK.get(Identifier.of("erydon", "glacium_cornice_modern")).getDefaultState();
         world.handleBlockUpdate(owner, pendingCornice, Block.NOTIFY_LISTENERS);
         require(storage.calls == 0 && world.states.get(owner).isOf(Blocks.STONE),
                 "A rejected pending cornice packet redrew a different current client state");
@@ -103,7 +103,7 @@ public final class CorniceClientRedrawLaunchChecks {
             require(world.redraws.contains(peer) && world.redraws.contains(changedOwner) && storage.calls > 0,
                     "An early peer packet left its same-owner return stale after the later wall change");
         }
-        BlockState slope = Registries.BLOCK.get(new Identifier("erydon", "glacium_slope_vertical_shallow_narrow")).getDefaultState();
+        BlockState slope = Registries.BLOCK.get(Identifier.of("erydon", "glacium_slope_vertical_shallow_narrow")).getDefaultState();
         BlockPos slopePos = new BlockPos(15, 7, 15), wideWall = slopePos.north();
         for (Direction front : new Direction[]{Direction.EAST, Direction.SOUTH}) {
             BlockPos slopeOwner = slopePos.offset(front), farPeer = slopeOwner.south(4);
@@ -179,7 +179,7 @@ public final class CorniceClientRedrawLaunchChecks {
     }
 
     /** Capture Sodium's real public terminal rebuild API after the actual WorldRenderer dispatch. */
-    private static final class CaptureSodiumRenderer extends me.jellysquid.mods.sodium.client.render.SodiumWorldRenderer {
+    private static final class CaptureSodiumRenderer extends net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer {
         CaptureStorage storage;
         private CaptureSodiumRenderer() { super(null); }
         @Override public void scheduleRebuildForBlockArea(int minX, int minY, int minZ,

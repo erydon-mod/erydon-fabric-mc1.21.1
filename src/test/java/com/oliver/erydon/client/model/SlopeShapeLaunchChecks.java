@@ -8,7 +8,7 @@ import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.json.ModelOverrideList;
 import net.minecraft.client.render.model.json.ModelTransformation;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -40,8 +40,8 @@ public final class SlopeShapeLaunchChecks {
 
     public static int run() {
         int configurations=0,transforms=0;
-        try(SpriteContents contents=new SpriteContents(new Identifier("erydon","shape_probe"),
-                new SpriteDimensions(16,16),new NativeImage(16,16,false),AnimationResourceMetadata.EMPTY)) {
+        try(SpriteContents contents=new SpriteContents(Identifier.of("erydon","shape_probe"),
+                new SpriteDimensions(16,16),new NativeImage(16,16,false),ResourceMetadata.NONE)) {
             Sprite sprite=new TestSprite(contents);
             BakedModel wrapped=(BakedModel)Proxy.newProxyInstance(BakedModel.class.getClassLoader(),new Class<?>[]{BakedModel.class},
                     (proxy,method,args) -> switch(method.getName()) {
@@ -53,7 +53,7 @@ public final class SlopeShapeLaunchChecks {
                     });
             try(SlopeRenderCapture capture=new SlopeRenderCapture(sprite)) {
                 for(String form:new String[]{"slope","slope_shallow_lower","slope_shallow_upper","slope_steep_lower","slope_steep_upper"}) {
-                    Identifier id=new Identifier("erydon","glacium_"+form);
+                    Identifier id=Identifier.of("erydon","glacium_"+form);
                     Block block=Registries.BLOCK.get(id);
                     var family=ErydonSlopeModelClassifier.familyForId(id);
                     BakedModel model=form.equals("slope") ? new SlopeBakedModel(wrapped,family)
@@ -67,8 +67,8 @@ public final class SlopeShapeLaunchChecks {
                         List<float[][]> preview=model.getQuads(state,null,Random.create(0)).stream()
                                 .map(SlopeShapeLaunchChecks::points).toList();
                         require(!preview.isEmpty(),"Slope preview emitted no geometry: "+state);
-                        var outline=block.getOutlineShape(state,EmptyBlockView.INSTANCE,BlockPos.ORIGIN,ShapeContext.absent());
-                        var collision=block.getCollisionShape(state,EmptyBlockView.INSTANCE,BlockPos.ORIGIN,ShapeContext.absent());
+                        var outline=state.getOutlineShape(EmptyBlockView.INSTANCE,BlockPos.ORIGIN,ShapeContext.absent());
+                        var collision=state.getCollisionShape(EmptyBlockView.INSTANCE,BlockPos.ORIGIN,ShapeContext.absent());
                         require(outline==collision,"Outline/collision differ: "+state);
                         Geometry geometry=new Geometry(sample(placed,top),sample(preview,top),sampleBoxes(collision.getBoundingBoxes(),top));
                         for(int ix=0;ix<GRID;ix++) for(int iz=0;iz<GRID;iz++) {
@@ -216,6 +216,6 @@ public final class SlopeShapeLaunchChecks {
     private static int index(int x,int z) { return x*GRID+z; }
     private static void require(boolean condition,String message) { if(!condition) throw new AssertionError(message); }
     private static final class TestSprite extends Sprite {
-        TestSprite(SpriteContents contents) { super(new Identifier("erydon","probe_atlas"),contents,32,32,0,0); }
+        TestSprite(SpriteContents contents) { super(Identifier.of("erydon","probe_atlas"),contents,32,32,0,0); }
     }
 }

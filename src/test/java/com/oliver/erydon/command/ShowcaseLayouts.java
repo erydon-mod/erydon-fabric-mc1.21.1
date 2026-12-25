@@ -40,7 +40,7 @@ final class ShowcaseLayouts {
     }
 
     private static BlockState state(String path) {
-        return Registries.BLOCK.getOrEmpty(new Identifier("erydon", path))
+        return Registries.BLOCK.getOrEmpty(Identifier.of("erydon", path))
                 .orElseThrow(() -> new IllegalArgumentException("Missing block " + path)).getDefaultState();
     }
 

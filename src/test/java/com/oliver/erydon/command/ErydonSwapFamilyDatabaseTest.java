@@ -123,7 +123,7 @@ class ErydonSwapFamilyDatabaseTest {
                 "nerium_quatrefoil_silver_slope_steep_lower",
                 "nerium_rosette_bronze_stairs")) {
             ErydonSwapFamilyDatabase.FamilyMatch match = ErydonSwapFamilyDatabase
-                    .match(new Identifier(Erydon.MOD_ID, path))
+                    .match(Identifier.of(Erydon.MOD_ID, path))
                     .orElseThrow(() -> new AssertionError("Overlay shape was not matched: " + path));
             assertEquals(path.replaceFirst("^nerium_", "aganite_"), match.targetPath(target), path);
         }
@@ -138,7 +138,7 @@ class ErydonSwapFamilyDatabaseTest {
         assertTrue(agedPaths.size() > 1_000);
         for (String path : agedPaths) {
             ErydonSwapFamilyDatabase.FamilyMatch match = ErydonSwapFamilyDatabase
-                    .match(new Identifier(Erydon.MOD_ID, path))
+                    .match(Identifier.of(Erydon.MOD_ID, path))
                     .orElseThrow(() -> new AssertionError("Aged block was not matched: " + path));
             assertTrue(ErydonIdNaming.isAged(match.family().canonicalKey()), path);
             assertEquals(path, match.targetPath(match.family()), path);
@@ -164,14 +164,14 @@ class ErydonSwapFamilyDatabaseTest {
         String oldBlockPath = "aganite_block_aged";
         assertEquals("aganite_aged_block", ErydonIdMigration.canonicalPath(oldBlockPath));
         assertEquals("chalstrom_aged_block", ErydonSwapFamilyDatabase
-                .match(new Identifier(Erydon.MOD_ID, oldBlockPath), source)
+                .match(Identifier.of(Erydon.MOD_ID, oldBlockPath), source)
                 .orElseThrow()
                 .targetPath(target));
 
         String oldByzantinePath = "aganite_cornice_guilloche_aged";
         assertEquals("aganite_aged_cornice_byzantine", ErydonIdMigration.canonicalPath(oldByzantinePath));
         assertEquals("chalstrom_aged_cornice_byzantine", ErydonSwapFamilyDatabase
-                .match(new Identifier(Erydon.MOD_ID, oldByzantinePath), source)
+                .match(Identifier.of(Erydon.MOD_ID, oldByzantinePath), source)
                 .orElseThrow()
                 .targetPath(target));
     }
@@ -197,11 +197,11 @@ class ErydonSwapFamilyDatabaseTest {
                 ErydonSwapFamilyDatabase.findFamily("etruscus_family").orElseThrow();
 
         assertEquals("etruscus_cornice_georgian", ErydonSwapFamilyDatabase
-                .match(new Identifier(Erydon.MOD_ID, "aganite_cornice_georgian"), source, target)
+                .match(Identifier.of(Erydon.MOD_ID, "aganite_cornice_georgian"), source, target)
                 .orElseThrow()
                 .targetPath(target));
         assertEquals("etruscus_ceiling_coffered_georgian_black_small", ErydonSwapFamilyDatabase
-                .match(new Identifier(Erydon.MOD_ID, "aganite_ceiling_coffered_georgian_black_small"), source, target)
+                .match(Identifier.of(Erydon.MOD_ID, "aganite_ceiling_coffered_georgian_black_small"), source, target)
                 .orElseThrow()
                 .targetPath(target));
         assertEquals(Block.NOTIFY_LISTENERS | Block.FORCE_STATE, ErydonSwapCommand.materialSwapFlags());
@@ -215,17 +215,17 @@ class ErydonSwapFamilyDatabaseTest {
                 ErydonSwapFamilyDatabase.findFamily("etruscus_family").orElseThrow();
 
         assertEquals(
-                new Identifier(ErydonSwapFamilyDatabase.DAEDALON_MOD_ID, "etruscus_athena_statue"),
+                Identifier.of(ErydonSwapFamilyDatabase.DAEDALON_MOD_ID, "etruscus_athena_statue"),
                 ErydonSwapFamilyDatabase.match(
-                                new Identifier(ErydonSwapFamilyDatabase.DAEDALON_MOD_ID, "aganite_athena_statue"),
+                                Identifier.of(ErydonSwapFamilyDatabase.DAEDALON_MOD_ID, "aganite_athena_statue"),
                                 source,
                                 target)
                         .orElseThrow()
                         .targetId(target));
         assertEquals(
-                new Identifier(ErydonSwapFamilyDatabase.THEMELIOS_MOD_ID, "etruscus_stairs"),
+                Identifier.of(ErydonSwapFamilyDatabase.THEMELIOS_MOD_ID, "etruscus_stairs"),
                 ErydonSwapFamilyDatabase.match(
-                                new Identifier(ErydonSwapFamilyDatabase.THEMELIOS_MOD_ID, "aganite_stairs"),
+                                Identifier.of(ErydonSwapFamilyDatabase.THEMELIOS_MOD_ID, "aganite_stairs"),
                                 source,
                                 target)
                         .orElseThrow()
@@ -240,9 +240,9 @@ class ErydonSwapFamilyDatabaseTest {
                 ErydonSwapFamilyDatabase.findFamily("etruscus_aged").orElseThrow();
 
         assertEquals(
-                new Identifier(ErydonSwapFamilyDatabase.THEMELIOS_MOD_ID, "etruscus_aged_cylinder_small"),
+                Identifier.of(ErydonSwapFamilyDatabase.THEMELIOS_MOD_ID, "etruscus_aged_cylinder_small"),
                 ErydonSwapFamilyDatabase.match(
-                                new Identifier(
+                                Identifier.of(
                                         ErydonSwapFamilyDatabase.THEMELIOS_MOD_ID,
                                         "aganite_aged_cylinder_small"),
                                 source,
@@ -250,11 +250,11 @@ class ErydonSwapFamilyDatabaseTest {
                         .orElseThrow()
                         .targetId(target));
         assertEquals(
-                new Identifier(
+                Identifier.of(
                         ErydonSwapFamilyDatabase.DAEDALON_MOD_ID,
                         "statue_spartan_promachos_etruscus_aged"),
                 ErydonSwapFamilyDatabase.match(
-                                new Identifier(
+                                Identifier.of(
                                         ErydonSwapFamilyDatabase.DAEDALON_MOD_ID,
                                         "statue_spartan_promachos_aganite_aged"),
                                 source,
@@ -266,7 +266,7 @@ class ErydonSwapFamilyDatabaseTest {
                 .findFamily(ErydonSwapFamilyDatabase.ALL_ERYDON_BLOCKS_KEY)
                 .orElseThrow();
         assertTrue(ErydonSwapFamilyDatabase.match(
-                new Identifier(ErydonSwapFamilyDatabase.DAEDALON_MOD_ID, "aganite_aged_athena_statue"),
+                Identifier.of(ErydonSwapFamilyDatabase.DAEDALON_MOD_ID, "aganite_aged_athena_statue"),
                 allErydon,
                 target).isEmpty());
     }
@@ -274,26 +274,26 @@ class ErydonSwapFamilyDatabaseTest {
     @Test
     void missingCompanionCounterpartsDoNotHideValidConversions() {
         Set<Identifier> completeRegistry = Set.of(
-                new Identifier(Erydon.MOD_ID, "aganite_block"),
-                new Identifier(Erydon.MOD_ID, "etruscus_block"),
-                new Identifier(ErydonSwapFamilyDatabase.DAEDALON_MOD_ID, "aganite_athena_statue"),
-                new Identifier(ErydonSwapFamilyDatabase.DAEDALON_MOD_ID, "etruscus_athena_statue"),
-                new Identifier(
+                Identifier.of(Erydon.MOD_ID, "aganite_block"),
+                Identifier.of(Erydon.MOD_ID, "etruscus_block"),
+                Identifier.of(ErydonSwapFamilyDatabase.DAEDALON_MOD_ID, "aganite_athena_statue"),
+                Identifier.of(ErydonSwapFamilyDatabase.DAEDALON_MOD_ID, "etruscus_athena_statue"),
+                Identifier.of(
                         ErydonSwapFamilyDatabase.DAEDALON_MOD_ID,
                         "statue_spartan_promachos_aganite_aged"),
-                new Identifier(
+                Identifier.of(
                         ErydonSwapFamilyDatabase.DAEDALON_MOD_ID,
                         "statue_spartan_promachos_etruscus_aged"),
-                new Identifier(ErydonSwapFamilyDatabase.THEMELIOS_MOD_ID, "aganite_aged_cylinder_small"),
-                new Identifier(ErydonSwapFamilyDatabase.THEMELIOS_MOD_ID, "etruscus_aged_cylinder_small"),
-                new Identifier("minecraft", "stone")
+                Identifier.of(ErydonSwapFamilyDatabase.THEMELIOS_MOD_ID, "aganite_aged_cylinder_small"),
+                Identifier.of(ErydonSwapFamilyDatabase.THEMELIOS_MOD_ID, "etruscus_aged_cylinder_small"),
+                Identifier.of("minecraft", "stone")
         );
 
         assertTrue(ErydonSwapFamilyDatabase.targetKeysForSourceIds("aganite_family", completeRegistry)
                 .contains("etruscus_family"));
 
         Set<Identifier> incompleteRegistry = new TreeSet<>(completeRegistry);
-        incompleteRegistry.remove(new Identifier(
+        incompleteRegistry.remove(Identifier.of(
                 ErydonSwapFamilyDatabase.DAEDALON_MOD_ID,
                 "statue_spartan_promachos_etruscus_aged"));
         assertTrue(ErydonSwapFamilyDatabase
@@ -354,7 +354,7 @@ class ErydonSwapFamilyDatabaseTest {
     void polishedSourcesExcludeAgedAndDecoratedFinishes() {
         var polished = ErydonSwapFamilyDatabase.findFamily("aganite_polished").orElseThrow();
         for (String suffix : Set.of("aged_block", "ashlar_block", "trim_bronze_block", "guilloche_silver_stairs")) {
-            assertTrue(ErydonSwapFamilyDatabase.match(new Identifier("erydon", "aganite_" + suffix), polished).isEmpty());
+            assertTrue(ErydonSwapFamilyDatabase.match(Identifier.of("erydon", "aganite_" + suffix), polished).isEmpty());
         }
     }
 
@@ -366,16 +366,16 @@ class ErydonSwapFamilyDatabaseTest {
         assertMapping("daedalon", "aganite_aged_gothic_frieze", "all_family_blocks", "psamatheon_honed", "psamatheon_gothic_frieze");
         assertMapping("themelios", "aganite_aged_cylinder_small", "all_family_blocks", "latmion_family", "latmion_aged_cylinder_small");
         assertMapping("themelios", "aganite_aged_cylinder_small", "all_themelios_blocks", "latmion_honed", "latmion_cylinder_small");
-        assertTrue(ErydonSwapFamilyDatabase.match(new Identifier("daedalon", "aganite_athena_statue"),
+        assertTrue(ErydonSwapFamilyDatabase.match(Identifier.of("daedalon", "aganite_athena_statue"),
                 ErydonSwapFamilyDatabase.findFamily("all_themelios_blocks").orElseThrow()).isEmpty());
-        assertTrue(ErydonSwapFamilyDatabase.match(new Identifier("minecraft", "stone")).isEmpty());
+        assertTrue(ErydonSwapFamilyDatabase.match(Identifier.of("minecraft", "stone")).isEmpty());
     }
 
     @Test
     void suggestionsRequireAnActualDifferentCounterpartInTheSameNamespace() {
-        Set<Identifier> ids = Set.of(new Identifier("daedalon", "aganite_athena_statue"),
-                new Identifier("themelios", "etruscus_athena_statue"),
-                new Identifier("daedalon", "bronze_athena_statue"));
+        Set<Identifier> ids = Set.of(Identifier.of("daedalon", "aganite_athena_statue"),
+                Identifier.of("themelios", "etruscus_athena_statue"),
+                Identifier.of("daedalon", "bronze_athena_statue"));
         var targets = ErydonSwapFamilyDatabase.targetKeysForSourceIds("aganite_polished", ids);
         assertTrue(targets.contains("bronze"));
         assertFalse(targets.contains("etruscus"));
@@ -387,8 +387,8 @@ class ErydonSwapFamilyDatabaseTest {
     private static void assertMapping(String namespace, String id, String source, String target, String expected) {
         var from = ErydonSwapFamilyDatabase.findFamily(source).orElseThrow();
         var to = ErydonSwapFamilyDatabase.findFamily(target).orElseThrow();
-        var match = ErydonSwapFamilyDatabase.match(new Identifier(namespace, id), from, to).orElseThrow();
-        assertEquals(new Identifier(namespace, expected), match.targetId(to));
+        var match = ErydonSwapFamilyDatabase.match(Identifier.of(namespace, id), from, to).orElseThrow();
+        assertEquals(Identifier.of(namespace, expected), match.targetId(to));
     }
 
     private static void assertCommandParses(String command) {

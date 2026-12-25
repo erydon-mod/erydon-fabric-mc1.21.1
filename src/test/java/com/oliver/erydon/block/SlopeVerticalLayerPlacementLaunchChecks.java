@@ -128,7 +128,7 @@ public final class SlopeVerticalLayerPlacementLaunchChecks {
             require(full.getCollisionShape(world, owner) == VoxelShapes.fullCube()
                             && full.getOpacity(world, owner) == world.getMaxLightLevel()
                             && !full.isTransparent(world, owner)
-                            && !((SlopeVerticalLayerBlock) layer.getBlock()).canFillWithFluid(world, owner, full, Fluids.WATER),
+                            && !((SlopeVerticalLayerBlock) layer.getBlock()).canFillWithFluid(null, world, owner, full, Fluids.WATER),
                     "Full cube did not have its solid collision, light, or fluid behavior");
             require(stack.getCount() == 1 && world.writes.size() == 1 && world.writes.contains(owner),
                     "A legal full stack did not consume exactly sixteen items inside one block space");
@@ -147,7 +147,7 @@ public final class SlopeVerticalLayerPlacementLaunchChecks {
     }
 
     private static BlockItem fixture(String name) {
-        var id = new Identifier("erydon_vertical_layer_probe", name);
+        var id = Identifier.of("erydon_vertical_layer_probe", name);
         Block block = Registry.register(Registries.BLOCK, id, new SlopeVerticalLayerBlock(Block.Settings.copy(Blocks.STONE).nonOpaque()));
         block.getStateManager().getStates().forEach(BlockState::initShapeCache);
         return Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));

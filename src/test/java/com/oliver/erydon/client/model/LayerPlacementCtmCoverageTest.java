@@ -41,7 +41,7 @@ class LayerPlacementCtmCoverageTest {
                 String block = path.getFileName().toString().replaceFirst("\\.json$", "");
                 if (!block.startsWith("glazing_") && !ErydonSlopeModelClassifier.isVerticalLayerPath(block)
                         && (FORMS.matcher(block).matches() || ROUGH_STONE.matcher(block).matches()))
-                    required.add(new Identifier("erydon", block));
+                    required.add(Identifier.of("erydon", block));
             }
         }
         long stairsAndWalls = required.stream().filter(id -> ROUGH_STONE.matcher(id.getPath()).matches()).count();
@@ -94,7 +94,7 @@ class LayerPlacementCtmCoverageTest {
         var nativeWithFamilies = publish(nativeRules);
         olderPack.addAll(supplements);
         var activeOlder = publish(olderPack);
-        Identifier authoredSprite = new Identifier("erydon", "block/layer_ctm_unselected_source");
+        Identifier authoredSprite = Identifier.of("erydon", "block/layer_ctm_unselected_source");
         int faceChecks = 0;
         for (Identifier block : required) {
             var source = sourceByBlock.get(block);
@@ -143,7 +143,7 @@ class LayerPlacementCtmCoverageTest {
     private static Set<Identifier> canonical(Set<Identifier> identifiers) {
         Set<Identifier> result = new TreeSet<>(Comparator.comparing(Identifier::toString));
         for (Identifier id : identifiers)
-            result.add(new Identifier(id.getNamespace(), ErydonIdMigration.canonicalPath(id.getPath())));
+            result.add(Identifier.of(id.getNamespace(), ErydonIdMigration.canonicalPath(id.getPath())));
         return result;
     }
 
@@ -157,7 +157,7 @@ class LayerPlacementCtmCoverageTest {
     }
 
     private static SynapheiaManifest.Rule rule(Path path, Properties props, Set<Identifier> blocks, String pack) {
-        Identifier resource = new Identifier("minecraft", "optifine/ctm/" + CTM.relativize(path).toString().replace('\\', '/'));
+        Identifier resource = Identifier.of("minecraft", "optifine/ctm/" + CTM.relativize(path).toString().replace('\\', '/'));
         return SynapheiaManifest.parseRule(resource, pack, props, blocks);
     }
 

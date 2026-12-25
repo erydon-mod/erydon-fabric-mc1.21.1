@@ -1,7 +1,6 @@
 package com.oliver.erydon.compat.worldedit;
 
-import com.sk89q.jnbt.CompoundTag;
-import com.sk89q.jnbt.StringTag;
+import org.enginehub.linbus.tree.LinCompoundTag;
 import com.sk89q.worldedit.extent.transform.BlockTransformExtent;
 import com.sk89q.worldedit.math.Vector3;
 import com.sk89q.worldedit.math.transform.AffineTransform;
@@ -48,10 +47,11 @@ public final class CorniceAssemblyWorldEditLaunchChecks {
                         || !transformed.getState(light).equals(state.getState(light))) {
                     throw new AssertionError("Assembly WorldEdit transform failed: " + state + ", quarter=" + quarter + ", reflect=" + reflect);
                 }
-                CompoundTag payload = new CompoundTag(Map.of("id", new StringTag("erydon:cornice_assembly"),
-                        "Payload", new StringTag("cornices-and-cover-retained")));
+                var payload = LazyReference.computed(LinCompoundTag.builder()
+                        .putString("id", "erydon:cornice_assembly")
+                        .putString("Payload", "cornices-and-cover-retained").build());
                 var full = BlockTransformExtent.transform(state.toBaseBlock(payload), transform);
-                if (!full.toImmutableState().equals(transformed) || full.getNbtData() != payload) {
+                if (!full.toImmutableState().equals(transformed) || full.getNbtReference() != payload) {
                     throw new AssertionError("Assembly clipboard transform discarded its component NBT");
                 }
                 cases++;

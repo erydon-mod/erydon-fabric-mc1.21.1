@@ -20,7 +20,7 @@ def arenaProbes = [true, false].collect { enabled ->
                     mixins: ['erydon-sodium-chunk-probe.mixins.json']
             ])
             new File(mod, 'erydon-sodium-chunk-probe.mixins.json').text = groovy.json.JsonOutput.toJson([
-                    required: true, minVersion: '0.8', compatibilityLevel: 'JAVA_17',
+                    required: true, minVersion: '0.8', compatibilityLevel: 'JAVA_21',
                     'package': 'com.oliver.erydon.client.compat.sodium.fixture',
                     client: ['SodiumChunkBufferFailureFixtureMixin'], injectors: [defaultRequire: 1]
             ])

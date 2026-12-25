@@ -17,7 +17,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedQuad;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -53,8 +53,8 @@ public final class EktabronMeshLaunchChecks {
         EktabronMeshGeometry geometry = new EktabronMeshGeometry();
         EktabronBlock block = new EktabronBlock(AbstractBlock.Settings.create());
         int states = 0, quads = 0;
-        try (var contents = new SpriteContents(new Identifier("erydon", "ektabron_probe"),
-                new SpriteDimensions(32, 32), new NativeImage(32, 32, false), AnimationResourceMetadata.EMPTY)) {
+        try (var contents = new SpriteContents(Identifier.of("erydon", "ektabron_probe"),
+                new SpriteDimensions(32, 32), new NativeImage(32, 32, false), ResourceMetadata.NONE)) {
             Sprite sprite = new TestSprite(contents);
             EktabronBakedModel model = new EktabronBakedModel(metadata(sprite), geometry);
             EktabronBakedModel otherMaterial = new EktabronBakedModel(metadata(sprite), geometry);
@@ -75,9 +75,9 @@ public final class EktabronMeshLaunchChecks {
                     require(ColumnMeshNormalTransport.isColumn(quad.tag()), "Carved corner normal tag was lost");
                     var plane = ColumnMeshNormalTransport.projectionFace(quad.tag());
                     require(plane == counterpart.getFace(), "Native and Axiom texture projection differs");
-                    require(plane == SynapheiaRepeatBakedModel.repeatProjectionFace(new Identifier("erydon", "aganite_ektabron"),
+                    require(plane == SynapheiaRepeatBakedModel.repeatProjectionFace(Identifier.of("erydon", "aganite_ektabron"),
                             quad.lightFace(), quad.nominalFace(), quad.tag()), "Synapheia ignored the carved source texture plane");
-                    require(plane == SynapheiaRepeatBakedModel.repeatProjectionFace(new Identifier("erydon", "aganite_aged_ektabron"),
+                    require(plane == SynapheiaRepeatBakedModel.repeatProjectionFace(Identifier.of("erydon", "aganite_aged_ektabron"),
                             quad.lightFace(), quad.nominalFace(), quad.tag()), "Aged Ektabron lost source texture projection");
                     require(triangleArea(quad, 0, 1, 2) > 0, "Native NORMAL first triangle collapsed");
                     require(triangleArea(quad, 1, 2, 3) > 0, "Native FLIP first triangle collapsed");
@@ -124,9 +124,9 @@ public final class EktabronMeshLaunchChecks {
         try {
             for (boolean aged : new boolean[]{false, true}) {
                 String material = aged ? "aganite_aged" : "aganite";
-                Identifier id = new Identifier("erydon", material + "_ektabron");
+                Identifier id = Identifier.of("erydon", material + "_ektabron");
                 EktabronBlock block = registered(id);
-                Identifier resource = new Identifier("minecraft", "optifine/ctm/" + material + "/a_ektabron.properties");
+                Identifier resource = Identifier.of("minecraft", "optifine/ctm/" + material + "/a_ektabron.properties");
                 Properties properties = new Properties();
                 try (InputStream input = EktabronMeshLaunchChecks.class.getResourceAsStream("/assets/" + resource.getNamespace() + "/" + resource.getPath())) {
                     require(input != null, "Real Ektabron material rule missing from the prepared classpath: " + resource);
@@ -136,7 +136,7 @@ public final class EktabronMeshLaunchChecks {
                         SynapheiaManifest.parseBlocks(properties.getProperty("matchBlocks")));
                 require(rule.blocks().contains(id) && rule.method() == SynapheiaManifest.Method.REPEAT && rule.tiles().size() == 36,
                         "New Ektabron rule does not cover its exact registered material/finish");
-                Sprite source = sprite(new Identifier("erydon", "block/" + (aged ? "aganite_block_aged" : "aganite_block")), 40, contents);
+                Sprite source = sprite(Identifier.of("erydon", "block/" + (aged ? "aganite_block_aged" : "aganite_block")), 40, contents);
                 List<Sprite> tiles = new ArrayList<>();
                 for (int tile = 0; tile < 36; tile++) tiles.add(sprite(rule.tiles().get(tile), tile, contents));
                 var handles = new ReloadSpriteHandles.Builder<SynapheiaManifest.Rule, List<Sprite>>()
@@ -246,9 +246,9 @@ public final class EktabronMeshLaunchChecks {
     }
     private static Sprite sprite(Identifier id, int atlasIndex, List<SpriteContents> opened) {
         SpriteContents contents = new SpriteContents(id, new SpriteDimensions(16, 16),
-                new NativeImage(16, 16, false), AnimationResourceMetadata.EMPTY);
+                new NativeImage(16, 16, false), ResourceMetadata.NONE);
         opened.add(contents);
-        return new Sprite(new Identifier("erydon", "ektabron_ctm_probe_atlas"), contents, 1024, 64, atlasIndex * 16, 16) { };
+        return new Sprite(Identifier.of("erydon", "ektabron_ctm_probe_atlas"), contents, 1024, 64, atlasIndex * 16, 16) { };
     }
 
     private static Mesh emit(BakedModel model, BlockState state, BlockPos pos, Map<BlockPos, BlockState> blocks) {
@@ -318,7 +318,7 @@ public final class EktabronMeshLaunchChecks {
         }
     }
     private static final class TestSprite extends Sprite {
-        TestSprite(SpriteContents contents) { super(new Identifier("erydon", "ektabron_atlas"), contents, 256, 256, 64, 96); }
+        TestSprite(SpriteContents contents) { super(Identifier.of("erydon", "ektabron_atlas"), contents, 256, 256, 64, 96); }
     }
     private static float triangleArea(QuadView quad, int a, int b, int c) {
         float x1 = quad.x(b) - quad.x(a), y1 = quad.y(b) - quad.y(a), z1 = quad.z(b) - quad.z(a);

@@ -8,7 +8,7 @@ import net.minecraft.client.render.model.BakedQuadFactory;
 import net.minecraft.client.render.model.ModelBakeSettings;
 import net.minecraft.client.render.model.ModelRotation;
 import net.minecraft.client.render.model.json.JsonUnbakedModel;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
@@ -44,7 +44,7 @@ final class TiledStairGroutAlignmentTest {
         }
         for (int size : new int[]{16, 32, 64}) {
             try (var stoneContents = contents("stone", size); var groutContents = contents("grout", size)) {
-                Identifier atlas = new Identifier("erydon", "tiled_alignment_atlas");
+                Identifier atlas = Identifier.of("erydon", "tiled_alignment_atlas");
                 Sprite stone = new Sprite(atlas, stoneContents, 512, 512, 64, 128) { };
                 Sprite grout = new Sprite(atlas, groutContents, 512, 512, 256, 320) { };
                 double width = (size == 16 ? 1.0 : 2.0) / size;
@@ -60,7 +60,7 @@ final class TiledStairGroutAlignmentTest {
 
     private static void verifyModel(String label, JsonObject definition,
                                     Sprite stone, Sprite grout, double width) throws Exception {
-        Identifier id = new Identifier(definition.get("model").getAsString());
+        Identifier id = Identifier.of(definition.get("model").getAsString());
         ModelBakeSettings settings = settings(definition);
         var factory = new BakedQuadFactory();
         JsonUnbakedModel model = inheritedGeometry(id);
@@ -68,7 +68,7 @@ final class TiledStairGroutAlignmentTest {
         for (var element : model.getElements()) {
             for (var face : element.faces.entrySet()) {
                 BakedQuad source = factory.bake(element.from, element.to, face.getValue(), stone, face.getKey(),
-                        settings, element.rotation, element.shade, id);
+                        settings, element.rotation, element.shade);
                 verifyFace(id + " " + label + " " + source.getFace(), source, grout, width);
             }
         }
@@ -78,7 +78,7 @@ final class TiledStairGroutAlignmentTest {
         JsonObject json = readJson("assets/" + id.getNamespace() + "/models/" + id.getPath() + ".json");
         if (json.has("elements")) return JsonUnbakedModel.deserialize(json.toString());
         assertTrue(json.has("parent"), id::toString);
-        return inheritedGeometry(new Identifier(json.get("parent").getAsString()));
+        return inheritedGeometry(Identifier.of(json.get("parent").getAsString()));
     }
 
     private static void verifyFace(String label, BakedQuad source, Sprite grout, double width) {
@@ -184,8 +184,8 @@ final class TiledStairGroutAlignmentTest {
     }
 
     private static SpriteContents contents(String name, int size) {
-        return new SpriteContents(new Identifier("erydon", "tiled_alignment_" + name),
-                new SpriteDimensions(size, size), new NativeImage(size, size, false), AnimationResourceMetadata.EMPTY);
+        return new SpriteContents(Identifier.of("erydon", "tiled_alignment_" + name),
+                new SpriteDimensions(size, size), new NativeImage(size, size, false), ResourceMetadata.NONE);
     }
 
     private static JsonObject readJson(String path) throws Exception {

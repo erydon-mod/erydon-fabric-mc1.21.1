@@ -332,7 +332,7 @@ def diagram(path, records, variants):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--minecraft-jar", type=Path, default=Path.home() / ".gradle/caches/fabric-loom/1.20.1/minecraft-client.jar")
+    parser.add_argument("--minecraft-jar", type=Path, default=Path.home() / ".gradle/caches/fabric-loom/1.21.1/minecraft-client.jar")
     parser.add_argument("--output", type=Path, default=ROOT / "build/reports/trim-connectivity")
     parser.add_argument("--pack", type=Path, action="append", default=[], help="Read-only Collection ZIP or source root; repeatable")
     args = parser.parse_args()

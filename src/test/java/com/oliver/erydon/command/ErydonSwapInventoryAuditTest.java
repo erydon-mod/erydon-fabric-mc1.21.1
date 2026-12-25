@@ -134,8 +134,8 @@ class ErydonSwapInventoryAuditTest {
 
     private static void assertLiveMatches(Set<Identifier> fixture, String namespace, Path root) throws IOException {
         Set<Identifier> actual = blockstates(root, namespace);
-        actual.remove(new Identifier(namespace, "fountain_basin_part"));
-        actual.remove(new Identifier(namespace, "monopteros_part"));
+        actual.remove(Identifier.of(namespace, "fountain_basin_part"));
+        actual.remove(Identifier.of(namespace, "monopteros_part"));
         assertEquals(fixture.stream().filter(id -> id.getNamespace().equals(namespace)).collect(Collectors.toSet()), actual);
     }
 
@@ -153,7 +153,7 @@ class ErydonSwapInventoryAuditTest {
             }
             String[] fields = line.split("\t");
             for (String material : fields[2].split(",")) {
-                assertTrue(ids.add(new Identifier(fields[0], fields[1].replace("{material}", material))), line);
+                assertTrue(ids.add(Identifier.of(fields[0], fields[1].replace("{material}", material))), line);
             }
         }
         return ids;
@@ -162,7 +162,7 @@ class ErydonSwapInventoryAuditTest {
     private static Set<Identifier> blockstates(Path root, String namespace) throws IOException {
         try (var paths = Files.list(root.resolve("src/main/resources/assets/" + namespace + "/blockstates"))) {
             return paths.filter(p -> p.toString().endsWith(".json"))
-                    .map(p -> new Identifier(namespace, p.getFileName().toString().replaceFirst("\\.json$", "")))
+                    .map(p -> Identifier.of(namespace, p.getFileName().toString().replaceFirst("\\.json$", "")))
                     .collect(Collectors.toSet());
         }
     }

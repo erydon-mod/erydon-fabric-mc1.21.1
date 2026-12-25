@@ -9,7 +9,7 @@ import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteContents;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.SpriteDimensions;
-import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
@@ -27,8 +27,8 @@ public final class WideArchMeshLaunchChecks {
     private WideArchMeshLaunchChecks() { }
 
     public static void run(ArchRomanesqueBlock[] families) throws Exception {
-        try (SpriteContents contents = new SpriteContents(new Identifier("erydon", "wide_arch_probe"),
-                new SpriteDimensions(16,16), new NativeImage(16,16,false), AnimationResourceMetadata.EMPTY)) {
+        try (SpriteContents contents = new SpriteContents(Identifier.of("erydon", "wide_arch_probe"),
+                new SpriteDimensions(16,16), new NativeImage(16,16,false), ResourceMetadata.NONE)) {
             run(families, new TestSprite(contents));
         }
     }
@@ -68,9 +68,9 @@ public final class WideArchMeshLaunchChecks {
                             float yPos = Float.intBitsToFloat(quad.getVertexData()[start+1]);
                             float zPos = Float.intBitsToFloat(quad.getVertexData()[start+2]);
                             float u = switch (expected) { case NORTH -> 1-xPos; case EAST -> 1-zPos; case WEST -> zPos; default -> xPos; };
-                            require(Math.abs(Float.intBitsToFloat(quad.getVertexData()[start+4]) - sprite.getFrameU(u*16)) < 1e-6,
+                            require(Math.abs(Float.intBitsToFloat(quad.getVertexData()[start+4]) - sprite.getFrameU(u)) < 1e-6,
                                     "Preview UV did not retain its world-cell phase");
-                            require(Math.abs(Float.intBitsToFloat(quad.getVertexData()[start+5]) - sprite.getFrameV((1-yPos)*16)) < 1e-6,
+                            require(Math.abs(Float.intBitsToFloat(quad.getVertexData()[start+5]) - sprite.getFrameV((1-yPos))) < 1e-6,
                                     "Preview UV stretched vertically");
                         }
                     }
@@ -188,8 +188,8 @@ public final class WideArchMeshLaunchChecks {
             int start = vertex * 8;
             for (int axis = 0; axis < 3; axis++) data[start + axis] = Float.floatToRawIntBits(positions[vertex][axis]);
             data[start + 3] = 0xFF708090 + tint;
-            data[start + 4] = Float.floatToRawIntBits(sprite.getFrameU(vertex % 2 * 16));
-            data[start + 5] = Float.floatToRawIntBits(sprite.getFrameV(vertex / 2 * 16));
+            data[start + 4] = Float.floatToRawIntBits(sprite.getFrameU(vertex % 2));
+            data[start + 5] = Float.floatToRawIntBits(sprite.getFrameV(vertex / 2));
             data[start + 6] = 0x00D000B0 + tint;
             data[start + 7] = (face.getOffsetX() * 127 & 255) | ((face.getOffsetY() * 127 & 255) << 8)
                     | ((face.getOffsetZ() * 127 & 255) << 16);
@@ -203,15 +203,15 @@ public final class WideArchMeshLaunchChecks {
         for (int vertex = 0; vertex < 4; vertex++) {
             for (int axis = 0; axis < 3; axis++) data[vertex*8+axis] = Float.floatToRawIntBits(positions[vertex][axis]);
             data[vertex*8+3] = -1;
-            data[vertex*8+4] = Float.floatToRawIntBits(sprite.getFrameU(positions[vertex][0]*16));
-            data[vertex*8+5] = Float.floatToRawIntBits(sprite.getFrameV((1-positions[vertex][1])*16));
+            data[vertex*8+4] = Float.floatToRawIntBits(sprite.getFrameU(positions[vertex][0]));
+            data[vertex*8+5] = Float.floatToRawIntBits(sprite.getFrameV((1-positions[vertex][1])));
             data[vertex*8+7] = 127 << 16;
         }
         return new BakedQuad(data, -1, Direction.SOUTH, sprite, true);
     }
 
     private static final class TestSprite extends Sprite {
-        TestSprite(SpriteContents contents) { super(new Identifier("erydon", "probe_atlas"), contents, 64,64,16,32); }
+        TestSprite(SpriteContents contents) { super(Identifier.of("erydon", "probe_atlas"), contents, 64,64,16,32); }
     }
 
     private static double area(BakedQuad quad) {

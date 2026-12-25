@@ -145,7 +145,7 @@ class CopingGeometryTest {
         for(var profile:authoredProfiles()) {
             var pitched=geometry(profile).joined(profile,0);
             var model=JsonParser.parseString(Files.readString(ROOT.resolve("coping_georgian_"+profile.asString()+".json"))).getAsJsonObject();
-            var authored=ErydonRawModelLoadingPlugin.surfaceSnapshots("coping",new Identifier("erydon","coping"),model);
+            var authored=ErydonRawModelLoadingPlugin.surfaceSnapshots("coping",Identifier.of("erydon","coping"),model);
             for(var surface:pitched) if(!surface.bandEnd()) {
                 assertTrue(authored.stream().anyMatch(snapshot -> {
                     float[][] points=snapshot.vertexPositions();
@@ -163,10 +163,10 @@ class CopingGeometryTest {
     }
 
     @Test void copingTexturePlanesDoNotFollowChangingLightingNormals() {
-        var coping=new Identifier("erydon","glacium_coping_georgian");
+        var coping=Identifier.of("erydon","glacium_coping_georgian");
         for(var lighting:Direction.values()) for(var authored:Direction.values())
             assertEquals(authored,SynapheiaRepeatBakedModel.repeatProjectionFace(coping,lighting,authored));
-        var other=new Identifier("erydon","glacium_block");
+        var other=Identifier.of("erydon","glacium_block");
         assertEquals(Direction.EAST,SynapheiaRepeatBakedModel.repeatProjectionFace(other,Direction.EAST,Direction.UP));
     }
     private static final Path ROOT=Path.of("src/main/resources/assets/erydon/authoring_models/block/coping/georgian");
@@ -252,7 +252,7 @@ class CopingGeometryTest {
             boolean northSouth=name.equals("edge_north") || name.equals("edge_south");
             boolean lowEdge=name.equals("edge_north") || name.equals("edge_west");
             double low=Double.POSITIVE_INFINITY,high=Double.NEGATIVE_INFINITY,minRun=Double.POSITIVE_INFINITY,maxRun=Double.NEGATIVE_INFINITY;
-            for(var surface:ErydonRawModelLoadingPlugin.surfaceSnapshots("coping",new Identifier("erydon","coping"),single))
+            for(var surface:ErydonRawModelLoadingPlugin.surfaceSnapshots("coping",Identifier.of("erydon","coping"),single))
                 for(var vertex:surface.vertexPositions()) {
                     double lateral=northSouth ? vertex[2] : vertex[0],run=northSouth ? vertex[0] : vertex[2];
                     double offset=lowEdge ? lateral : 1-lateral;
@@ -339,7 +339,7 @@ class CopingGeometryTest {
                 var bottom=faces.get("down");
                 for (var e:elements) e.getAsJsonObject().add("faces",new com.google.gson.JsonObject());
                 element.getAsJsonObject().getAsJsonObject("faces").add("down",bottom);
-                var snapshot=ErydonRawModelLoadingPlugin.surfaceSnapshots("coping",new Identifier("erydon","coping"),model).get(0);
+                var snapshot=ErydonRawModelLoadingPlugin.surfaceSnapshots("coping",Identifier.of("erydon","coping"),model).get(0);
                 for (float[] vertex:snapshot.vertexPositions()) {
                     assertEquals(profile.height(vertex[0]),vertex[1],.00001,profile.asString());
                 }
@@ -498,7 +498,7 @@ class CopingGeometryTest {
     private static CopingGeometry geometry(CopingBlock.Surface profile) throws Exception {
         var authored=profile.authoringProfile();
         String name="coping_georgian_"+authored.asString()+".json";
-        return CopingGeometry.parse(JsonParser.parseString(Files.readString(ROOT.resolve(name))).getAsJsonObject(),new Identifier("erydon",name),authored)
+        return CopingGeometry.parse(JsonParser.parseString(Files.readString(ROOT.resolve(name))).getAsJsonObject(),Identifier.of("erydon",name),authored)
                 .translatedY((float)(profile.high-authored.high));
     }
 }

@@ -158,7 +158,7 @@ final class CorniceInnerCornerLaunchChecks {
     }
 
     private static CorniceBlock cornice(String style) {
-        return (CorniceBlock) Registries.BLOCK.get(new Identifier("erydon", "glacium_cornice_" + style));
+        return (CorniceBlock) Registries.BLOCK.get(Identifier.of("erydon", "glacium_cornice_" + style));
     }
     private static void requireStraight(BlockState state, Direction wall, String message) {
         require(state.get(CorniceBlock.SHAPE) == CorniceBlock.CorniceShape.STRAIGHT

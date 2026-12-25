@@ -76,7 +76,7 @@ public final class WideArchLaunchProbe implements PreLaunchEntrypoint {
             layout.setAccessible(true);
             for (int family = 0; family < families.length; family++) {
                 ArchRomanesqueBlock block = families[family];
-                Registry.register(Registries.BLOCK, new Identifier("erydon", "probe_arch_" + styles[family]), block);
+                Registry.register(Registries.BLOCK, Identifier.of("erydon", "probe_arch_" + styles[family]), block);
                 require(block.getDefaultState().get(WIDTH) == 6, "New placement must automatically grow through six");
                 checkReflectionSchema(block);
                 styleInteractionFaces(block);
@@ -207,7 +207,7 @@ public final class WideArchLaunchProbe implements PreLaunchEntrypoint {
     // Keep the exact authored assembly and mirror checks independent of the movement approximation.
     private static VoxelShape checkedGeometry(BlockState state, BlockPos owner) {
         var view = EmptyBlockView.INSTANCE;
-        var geometry = state.getBlock().getCollisionShape(state, view, owner, ShapeContext.absent());
+        var geometry = state.getCollisionShape(view, owner, ShapeContext.absent());
         CollisionShapeChecks.check(geometry, state.getCollisionShape(view, owner));
         CollisionShapeChecks.check(geometry, state.getCollisionShape(view, owner, ShapeContext.absent()));
         return geometry;
@@ -243,13 +243,13 @@ public final class WideArchLaunchProbe implements PreLaunchEntrypoint {
     }
 
     private static BlockState georgianCrest(String material) {
-        return Registry.register(Registries.BLOCK, new Identifier("erydon", material + "_alcove_georgian"),
+        return Registry.register(Registries.BLOCK, Identifier.of("erydon", material + "_alcove_georgian"),
                 new AlcoveBlock(AbstractBlock.Settings.create().nonOpaque(), 3, AlcoveBlock.GeometryProfile.GEORGIAN))
                 .getDefaultState().with(AlcoveBlock.PART, AlcoveBlock.AlcovePart.TOP);
     }
 
     private static BlockState georgianPanel(String material) {
-        var id = new Identifier("erydon", material + "_ceiling_coffered_georgian_white_small");
+        var id = Identifier.of("erydon", material + "_ceiling_coffered_georgian_white_small");
         return Registry.register(Registries.BLOCK, id,
                 new CeilingBlock(AbstractBlock.Settings.create().nonOpaque().luminance(CeilingBlock::luminance)))
                 .getDefaultState();
@@ -281,7 +281,7 @@ public final class WideArchLaunchProbe implements PreLaunchEntrypoint {
     private static void sharedShapeCache(BlockState state) throws Exception {
         verifiedShapeCache(state);
         var id = net.minecraft.client.render.block.BlockModels.getModelId(state);
-        require(id.getVariant().isEmpty(), "Arch still allocates a model ID per state");
+        require(id.variant().isEmpty(), "Arch still allocates a model ID per state");
         require(id == net.minecraft.client.render.block.BlockModels.getModelId(state.getBlock().getDefaultState()),
                 "Arch model identifiers are not shared by material");
     }
@@ -378,7 +378,7 @@ public final class WideArchLaunchProbe implements PreLaunchEntrypoint {
                 case 2 -> new ArchGothicBlock(settings);
                 default -> new ArchGeorgianBlock(settings);
             };
-            Registry.register(Registries.BLOCK, new Identifier("erydon", "metadata_sample_" + i), block);
+            Registry.register(Registries.BLOCK, Identifier.of("erydon", "metadata_sample_" + i), block);
             blocks.add(block);
         }
         long registrationMs = (System.nanoTime() - started) / 1_000_000L;
@@ -477,8 +477,7 @@ public final class WideArchLaunchProbe implements PreLaunchEntrypoint {
                     boolean toggle = block.getClass() == ArchRomanesqueBlock.class
                             && face.getAxis() == facing.getAxis() && hand == Hand.MAIN_HAND
                             && !sneaking && !held.isOf(Items.DEBUG_STICK);
-                    ActionResult result = block.onUse(world.getBlockState(BlockPos.ORIGIN), world,
-                            BlockPos.ORIGIN, player, hand, hit);
+                    ActionResult result = world.getBlockState(BlockPos.ORIGIN).onUseWithItem(player.getStackInHand(hand), world, player, hand, hit).toActionResult();
                     String label = block.getClass().getSimpleName() + " " + facing + " hit=" + face
                             + " hand=" + hand + " sneak=" + sneaking + " held=" + held;
                     require(result == (toggle ? ActionResult.SUCCESS : ActionResult.PASS),
@@ -486,8 +485,7 @@ public final class WideArchLaunchProbe implements PreLaunchEntrypoint {
                     if (toggle) {
                         require(world.states.values().stream().allMatch(state -> state.get(ARRANGEMENT).isColumnStyle()),
                                 "Front/back click did not toggle the whole cluster: " + label);
-                        require(block.onUse(world.getBlockState(BlockPos.ORIGIN), world,
-                                        BlockPos.ORIGIN, player, hand, hit) == ActionResult.SUCCESS,
+                        require(world.getBlockState(BlockPos.ORIGIN).onUseWithItem(player.getStackInHand(hand), world, player, hand, hit).toActionResult() == ActionResult.SUCCESS,
                                 "Front/back return toggle was not consumed: " + label);
                         require(world.states.equals(before), "Second toggle did not restore the plain cluster: " + label);
                         styleToggleCases += 2;
@@ -504,7 +502,7 @@ public final class WideArchLaunchProbe implements PreLaunchEntrypoint {
     private static final class TestPlayer extends ServerPlayerEntity {
         private ItemStack held;
         private boolean sneaking;
-        private TestPlayer() { super(null, null, null); }
+        private TestPlayer() { super(null, null, null, null); }
         @Override public ItemStack getStackInHand(Hand hand) { return held; }
         @Override public boolean isSneaking() { return sneaking; }
     }
@@ -730,7 +728,7 @@ public final class WideArchLaunchProbe implements PreLaunchEntrypoint {
     private static TestWorld world() throws Exception {
         TestWorld world = DoubleColumnRepairLaunchProbe.allocate(TestWorld.class);
         world.states = new HashMap<>();
-        world.persistentStates = new net.minecraft.world.PersistentStateManager(new java.io.File("in-memory-state"), null);
+        world.persistentStates = new net.minecraft.world.PersistentStateManager(new java.io.File("in-memory-state"), null, net.minecraft.registry.DynamicRegistryManager.EMPTY);
         return world;
     }
 

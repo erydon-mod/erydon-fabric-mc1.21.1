@@ -25,7 +25,7 @@ public final class GlazingVerticalDiagonalMigrationLaunchChecks {
         for (String finish : List.of("tinted", "silver", "crystal", "bronze")) {
             String oldPath = "glazing_framed_" + finish + "_slope_vertical";
             String path = "glazing_framed_" + finish + "_vertical_diagonal";
-            Identifier oldId = new Identifier("erydon", oldPath), id = new Identifier("erydon", path);
+            Identifier oldId = Identifier.of("erydon", oldPath), id = Identifier.of("erydon", path);
             var entry = ErydonIdMigration.findByCanonicalId(id);
             require(entry != null && entry.permanentAlias() && entry.oldId().equals(oldId), "Missing published glazing migration: " + id);
             Block block;
@@ -57,10 +57,16 @@ public final class GlazingVerticalDiagonalMigrationLaunchChecks {
             NbtCompound itemNbt = new NbtCompound();
             itemNbt.putString("id", oldId.toString()); itemNbt.putByte("Count", (byte) 7);
             NbtCompound custom = new NbtCompound(); custom.putString("migration_probe", "preserve"); itemNbt.put("tag", custom);
-            ItemStack stack = ItemStack.fromNbt(itemNbt);
-            require(stack.isOf(item) && stack.getCount() == 7 && stack.getNbt() != null
-                            && stack.getNbt().getString("migration_probe").equals("preserve"), "Published inventory item lost identity/count/custom data");
-            require(stack.writeNbt(new NbtCompound()).getString("id").equals(id.toString()), "Restored inventory did not save canonical ID");
+            // Feed a real 1.20.1 inventory entry through Minecraft's component migration.
+            var updated = net.minecraft.datafixer.Schemas.getFixer().update(net.minecraft.datafixer.TypeReferences.ITEM_STACK,
+                    new com.mojang.serialization.Dynamic<>(net.minecraft.nbt.NbtOps.INSTANCE, itemNbt), 3465,
+                    net.minecraft.SharedConstants.getGameVersion().getSaveVersion().getId());
+            var registries = net.minecraft.registry.DynamicRegistryManager.of(Registries.REGISTRIES);
+            ItemStack stack = ItemStack.fromNbt(registries, updated.getValue()).orElseThrow();
+            require(stack.isOf(item) && stack.getCount() == 7
+                            && com.oliver.erydon.util.BlockStateTagHelper.customData(stack).getString("migration_probe").equals("preserve"),
+                    "Published inventory item lost identity/count/custom data");
+            require(((NbtCompound) stack.encode(registries)).getString("id").equals(id.toString()), "Restored inventory did not save canonical ID");
             List<String> vocabulary = IdAliasSearchVocabulary.terms(stack);
             require(vocabulary.containsAll(List.of(oldId.toString(), oldPath, oldPath.replace('_', ' '), entry.oldDisplayName(),
                             id.toString(), path, entry.canonicalDisplayName(), "vertical diagonal", "vertical slope", "ramp", "wedge", "roof", "glass", "pane")),

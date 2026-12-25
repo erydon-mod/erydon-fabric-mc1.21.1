@@ -51,7 +51,7 @@ public final class GlazingSlopeReviewLaunchProbe implements PreLaunchEntrypoint 
 
     private static void fixture(String path, Class<? extends Block> expectedType, BlockHalf expectedHalf,
                                 Supplier<Block> factory) {
-        Identifier id = new Identifier("erydon", path);
+        Identifier id = Identifier.of("erydon", path);
         Block block;
         if (Registries.BLOCK.containsId(id)) {
             block = Registries.BLOCK.get(id);

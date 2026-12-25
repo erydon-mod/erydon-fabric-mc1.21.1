@@ -410,7 +410,7 @@ public final class DoubleColumnRepairLaunchProbe implements PreLaunchEntrypoint 
         }
         @Override public boolean removeBlock(BlockPos pos,boolean moved) { return setBlockState(pos,Blocks.AIR.getDefaultState(),Block.NOTIFY_ALL); }
         @Override public void syncWorldEvent(PlayerEntity player,int id,BlockPos pos,int data) {}
-        @Override public void emitGameEvent(GameEvent event,BlockPos pos,GameEvent.Emitter emitter) {}
+        @Override public void emitGameEvent(net.minecraft.registry.entry.RegistryEntry<GameEvent> event,BlockPos pos,GameEvent.Emitter emitter) {}
     }
 
     /** Palette enumeration fixture; production scan and block repair remain unchanged. */

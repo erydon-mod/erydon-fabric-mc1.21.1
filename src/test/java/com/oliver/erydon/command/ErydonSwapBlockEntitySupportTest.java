@@ -75,7 +75,7 @@ class ErydonSwapBlockEntitySupportTest {
 
         NbtCompound swapped = ErydonSwapBlockEntitySupport.swapComponents(original, id ->
                 id.getPath().equals("aganite_cornice_modern")
-                        ? new Identifier("erydon", "aganite_aged_cornice_modern") : id);
+                        ? Identifier.of("erydon", "aganite_aged_cornice_modern") : id);
         NbtList actual = swapped.getList("Cornices", 10);
         assertEquals(2, actual.size());
         for (int index = 0; index < actual.size(); index++) {
@@ -86,7 +86,7 @@ class ErydonSwapBlockEntitySupportTest {
         assertEquals(cover, swapped.getCompound("Cover"));
         assertEquals(original, ErydonSwapBlockEntitySupport.swapComponents(swapped,
                 id -> id.getPath().equals("aganite_aged_cornice_modern")
-                        ? new Identifier("erydon", "aganite_cornice_modern") : id));
+                        ? Identifier.of("erydon", "aganite_cornice_modern") : id));
     }
 
     @Test
@@ -103,7 +103,7 @@ class ErydonSwapBlockEntitySupportTest {
         original.put("Plinth", plinth);
 
         NbtCompound swapped = ErydonSwapBlockEntitySupport.swapComponents(original,
-                id -> new Identifier("daedalon", "aganite_aged_kion_plinth"));
+                id -> Identifier.of("daedalon", "aganite_aged_kion_plinth"));
         assertEquals("daedalon:aganite_aged_kion_plinth", swapped.getCompound("Plinth").getString("Name"));
         assertEquals(properties, swapped.getCompound("Plinth").getCompound("Properties"));
         assertEquals(3, swapped.getInt("BowlCount"));

@@ -451,7 +451,7 @@ class MetalMaterialPipelineTest {
             sources.put("/" + dimension + "/" + file, metal.fragment());
             fragments.put(program, metal.fragment());
         }
-        var options = new ShaderPackOptions(new IncludeGraph(emptyPack, ImmutableList.of()), Map.of());
+        var options = new ShaderPackOptions(new IncludeGraph(emptyPack, ImmutableList.of(), false), Map.of());
         var properties = new ShaderProperties("", options, List.of());
         // ProgramSet only asks its owner about tessellation. Supply that feature set without invoking
         // ShaderPack's unrelated client/version/graphics bootstrap; ProgramSet itself is fully constructed.
@@ -493,7 +493,7 @@ class MetalMaterialPipelineTest {
         field.setAccessible(true);
         Object previous = field.get(null);
         try {
-            field.set(null, new IrisConfig(Path.of("unused-material-contract.properties")));
+            field.set(null, new IrisConfig(Path.of("unused-material-contract.properties"), Path.of("unused-excluded-dimensions.json")));
             action.run();
         } finally {
             field.set(null, previous);

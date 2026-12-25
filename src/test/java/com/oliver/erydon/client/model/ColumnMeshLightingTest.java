@@ -86,8 +86,8 @@ class ColumnMeshLightingTest {
                         if (resolve) resolveClass(loaded);
                         return loaded;
                     }
-                    if (name.startsWith("net.irisshaders.") || name.startsWith("link.infra.indium.")
-                            || name.startsWith("me.jellysquid.") || name.startsWith("net.fabricmc.fabric.impl.client.indigo."))
+                    if (name.startsWith("net.irisshaders.")
+                            || name.startsWith("net.caffeinemc.mods.sodium.") || name.startsWith("net.fabricmc.fabric.impl.client.indigo."))
                         throw new ClassNotFoundException(name);
                     return super.loadClass(name, resolve);
                 }

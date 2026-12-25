@@ -21,7 +21,7 @@ public final class ShowcaseStructureAudit {
     public static void main(String[] args) throws IOException {
         Path directory = Path.of(args[0]);
         for (var style : ErydonBlockTypeShowcase.Style.values()) {
-            audit(style, NbtIo.readCompressed(directory.resolve(style.key + ".nbt").toFile()));
+            audit(style, NbtIo.readCompressed(directory.resolve(style.key + ".nbt"), net.minecraft.nbt.NbtSizeTracker.ofUnlimitedBytes()));
         }
     }
 

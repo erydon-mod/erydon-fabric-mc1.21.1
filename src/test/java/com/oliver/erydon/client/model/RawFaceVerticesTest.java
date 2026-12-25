@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RawFaceVerticesTest {
-    private static final Identifier SOURCE = new Identifier("erydon", "authoring_models/face_vertices_test.json");
+    private static final Identifier SOURCE = Identifier.of("erydon", "authoring_models/face_vertices_test.json");
 
     @Test
     void trapezoidUsesItsOwnVerticesAndTheirDefaultWorldUvMapping() {

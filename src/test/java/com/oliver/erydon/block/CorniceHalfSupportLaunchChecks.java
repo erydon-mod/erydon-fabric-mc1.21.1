@@ -45,12 +45,12 @@ public final class CorniceHalfSupportLaunchChecks {
                             && CorniceHalfSupports.faces(state.with(LayerMultifaceBlock.DOWN, true)).isEmpty(),
                     "A changing-height multiface cap was treated as a constant vertical wall");
         }
-        Block broad = Registries.BLOCK.get(new Identifier("erydon", "glacium_slope_vertical_shallow_broad"));
+        Block broad = Registries.BLOCK.get(Identifier.of("erydon", "glacium_slope_vertical_shallow_broad"));
         for (Direction facing : Direction.Type.HORIZONTAL) for (var hand : SlopeVerticalShallowBroadBlock.Handedness.values())
             for (boolean water : new boolean[]{false, true}) supports.add(broad.getDefaultState()
                     .with(SlopeVerticalShallowBroadBlock.FACING, facing).with(SlopeVerticalShallowBroadBlock.HAND, hand)
                     .with(SlopeVerticalShallowBroadBlock.WATERLOGGED, water));
-        Block narrow = Registries.BLOCK.get(new Identifier("erydon", "glacium_slope_vertical_shallow_narrow"));
+        Block narrow = Registries.BLOCK.get(Identifier.of("erydon", "glacium_slope_vertical_shallow_narrow"));
         for (Direction facing : Direction.Type.HORIZONTAL) for (var hand : SlopeVerticalShallowNarrowBlock.Handedness.values())
             for (boolean water : new boolean[]{false, true}) supports.add(narrow.getDefaultState()
                     .with(SlopeVerticalShallowNarrowBlock.FACING, facing).with(SlopeVerticalShallowNarrowBlock.HAND, hand)
@@ -255,8 +255,8 @@ public final class CorniceHalfSupportLaunchChecks {
         throw new AssertionError("Missing physical support fixture for " + cornice);
     }
 
-    private static Block fixture(String id) { return Registries.BLOCK.get(new Identifier("erydon_coping_placement_probe", id)); }
-    private static CorniceBlock cornice(String style) { return (CorniceBlock) Registries.BLOCK.get(new Identifier("erydon", "glacium_cornice_" + style)); }
+    private static Block fixture(String id) { return Registries.BLOCK.get(Identifier.of("erydon_coping_placement_probe", id)); }
+    private static CorniceBlock cornice(String style) { return (CorniceBlock) Registries.BLOCK.get(Identifier.of("erydon", "glacium_cornice_" + style)); }
     private static String style(CorniceBlock block) { return Registries.BLOCK.getId(block).getPath().substring("glacium_cornice_".length()); }
     private static boolean contains(VoxelShape shape, double x, double y, double z) { return shape.getBoundingBoxes().stream().anyMatch(b -> b.contains(x, y, z)); }
     private static void require(boolean value, String message) { if (!value) throw new AssertionError(message); }

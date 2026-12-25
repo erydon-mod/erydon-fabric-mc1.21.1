@@ -38,7 +38,7 @@ public final class SlopeCornerReviewLaunchProbe implements PreLaunchEntrypoint {
     }
 
     private static void fixture(String path, Block block) {
-        Registry.register(Registries.BLOCK, new Identifier("erydon", path), block);
+        Registry.register(Registries.BLOCK, Identifier.of("erydon", path), block);
         block.getStateManager().getStates().forEach(BlockState::initShapeCache);
     }
 }

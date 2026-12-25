@@ -40,7 +40,7 @@ class ErydonSwapOverlayTest {
             String expectedPath = id.getPath().startsWith("cover_")
                     ? "cover_" + (bronze ? "silver" : "bronze")
                     : id.getPath().replace(bronze ? "_bronze_" : "_silver_", bronze ? "_silver_" : "_bronze_");
-            assertEquals(new Identifier(id.getNamespace(), expectedPath), target);
+            assertEquals(Identifier.of(id.getNamespace(), expectedPath), target);
             assertTrue(ids.contains(target), "Missing counterpart: " + target);
             assertEquals(id, reverse.targetId().apply(target).orElseThrow());
             assertTrue(reverse.targetId().apply(id).isEmpty(), "Wrong source metal: " + id);
@@ -53,16 +53,16 @@ class ErydonSwapOverlayTest {
         for (String source : Set.of("bronze", "silver")) {
             String target = source.equals("bronze") ? "silver" : "bronze";
             var plan = ErydonSwapCommand.resolveOverlayPlan(source, target);
-            Identifier sourceId = new Identifier("erydon", "cover_" + source);
-            Identifier targetId = new Identifier("erydon", "cover_" + target);
+            Identifier sourceId = Identifier.of("erydon", "cover_" + source);
+            Identifier targetId = Identifier.of("erydon", "cover_" + target);
             assertEquals(targetId, plan.targetId().apply(sourceId).orElseThrow());
             assertTrue(plan.targetId().apply(targetId).isEmpty());
-            for (Identifier excluded : Set.of(new Identifier("erydon", "cover_black"),
-                    new Identifier("erydon", "cover_white"),
-                    new Identifier("themelios", "cover_" + source),
-                    new Identifier("daedalon", "cover_" + source),
-                    new Identifier("othermod", "cover_" + source),
-                    new Identifier("erydon", "cover_" + source + "_block"))) {
+            for (Identifier excluded : Set.of(Identifier.of("erydon", "cover_black"),
+                    Identifier.of("erydon", "cover_white"),
+                    Identifier.of("themelios", "cover_" + source),
+                    Identifier.of("daedalon", "cover_" + source),
+                    Identifier.of("othermod", "cover_" + source),
+                    Identifier.of("erydon", "cover_" + source + "_block"))) {
                 assertTrue(plan.targetId().apply(excluded).isEmpty(), excluded.toString());
             }
         }
@@ -71,11 +71,11 @@ class ErydonSwapOverlayTest {
     @Test
     void unrelatedNamespacesAndSolidBronzeRemainOutsideTheSelection() throws Exception {
         var plan = ErydonSwapCommand.resolveOverlayPlan("bronze", "silver");
-        for (Identifier id : Set.of(new Identifier("minecraft", "aganite_trim_bronze_block"),
-                new Identifier("othermod", "aganite_rosette_bronze_block"),
-                new Identifier("daedalon", "bronze_athena_statue"),
-                new Identifier("erydon", "aganite_herringbone_bronze_block"),
-                new Identifier("erydon", "chalstrom_calacattum_weave_bronze_block"))) {
+        for (Identifier id : Set.of(Identifier.of("minecraft", "aganite_trim_bronze_block"),
+                Identifier.of("othermod", "aganite_rosette_bronze_block"),
+                Identifier.of("daedalon", "bronze_athena_statue"),
+                Identifier.of("erydon", "aganite_herringbone_bronze_block"),
+                Identifier.of("erydon", "chalstrom_calacattum_weave_bronze_block"))) {
             assertTrue(plan.targetId().apply(id).isEmpty(), id.toString());
         }
     }
@@ -143,7 +143,7 @@ class ErydonSwapOverlayTest {
         Set<Identifier> ids = new HashSet<>();
         try (var files = Files.list(Path.of("src/main/resources/assets/erydon/blockstates"))) {
             files.filter(path -> path.toString().endsWith(".json"))
-                    .forEach(path -> ids.add(new Identifier("erydon", path.getFileName().toString().replaceFirst("\\.json$", ""))));
+                    .forEach(path -> ids.add(Identifier.of("erydon", path.getFileName().toString().replaceFirst("\\.json$", ""))));
         }
         for (String line : Files.readAllLines(Path.of("src/test/resources/swap/companion-blocks.tsv"))) {
             if (line.isBlank() || line.startsWith("#")) {
@@ -151,7 +151,7 @@ class ErydonSwapOverlayTest {
             }
             String[] fields = line.split("\t");
             for (String material : fields[2].split(",")) {
-                ids.add(new Identifier(fields[0], fields[1].replace("{material}", material)));
+                ids.add(Identifier.of(fields[0], fields[1].replace("{material}", material)));
             }
         }
         return ids;

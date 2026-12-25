@@ -71,7 +71,7 @@ public final class SpiralStairCtmGeometryAudit {
                     "parse", Identifier.class, JsonElement.class);
             parse.setAccessible(true);
             Object model = parse.invoke(null,
-                    new Identifier("erydon", "block/stairs/spiral/" + modelName), root);
+                    Identifier.of("erydon", "block/stairs/spiral/" + modelName), root);
             Field elementsField = modelDataClass.getDeclaredField("elements");
             elementsField.setAccessible(true);
             @SuppressWarnings("unchecked")
