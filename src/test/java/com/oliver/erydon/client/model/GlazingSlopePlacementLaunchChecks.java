@@ -36,6 +36,8 @@ final class GlazingSlopePlacementLaunchChecks {
         int clicks = 0, joins = 0, transforms = 0;
         for (String form : FORMS) for (String finish : FINISHES) {
             Block block = block(finish, form);
+            // The game populates each state's cached fluid after block registration.
+            block.getStateManager().getStates().forEach(BlockState::initShapeCache);
             for (Direction facing : Direction.Type.HORIZONTAL) for (Direction side : Direction.values()) {
                 for (double hitY : new double[]{.1, .5, .9}) for (boolean water : new boolean[]{false, true}) {
                     world.states.clear(); world.water = water;
@@ -47,7 +49,6 @@ final class GlazingSlopePlacementLaunchChecks {
                                     && placed.get(Properties.BLOCK_HALF) == expectedHalf
                                     && placed.get(Properties.WATERLOGGED) == water && isShape(placed, "straight"),
                             "Held glazing section/half/facing changed during placement: " + form + " " + side + " " + hitY);
-                    // These fixtures register after vanilla bootstrap, before the normal state-cache pass.
                     require((placed.getFluidState().getFluid() == Fluids.WATER) == water, "Waterlogged fluid differs");
                     clicks++;
                 }
