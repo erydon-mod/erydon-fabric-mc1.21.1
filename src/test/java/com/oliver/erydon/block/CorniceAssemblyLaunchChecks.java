@@ -793,6 +793,10 @@ public final class CorniceAssemblyLaunchChecks {
         boolean lifecycle, placementAllowed, loaded, modificationAllowed, writeAllowed;
         private MemoryWorld() { super(null, null, null, null, null, null, null, false, 0, List.of(), false, null); }
         @Override public MinecraftServer getServer() { return server; }
+        // Update packets now obtain the registry lookup from the block entity's world.
+        @Override public net.minecraft.registry.DynamicRegistryManager getRegistryManager() {
+            return net.minecraft.registry.DynamicRegistryManager.EMPTY;
+        }
         @Override public net.minecraft.server.world.ServerChunkManager getChunkManager() { return chunkManager; }
         private boolean available(BlockPos pos) {
             long key = net.minecraft.util.math.ChunkPos.toLong(pos);

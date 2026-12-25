@@ -80,6 +80,10 @@ public final class LayerPlacementLaunchChecks {
         TestPlayer player = DoubleColumnRepairLaunchProbe.allocate(TestPlayer.class);
         player.fixture = world;
         player.abilities = new PlayerAbilities();
+        // ItemStack.decrementUnlessCreative reads the underlying player abilities in 1.21.1.
+        Field abilities = PlayerEntity.class.getDeclaredField("abilities");
+        abilities.setAccessible(true);
+        abilities.set(player, player.abilities);
         player.offHand = ItemStack.EMPTY;
         Field pos = Entity.class.getDeclaredField("pos");
         pos.setAccessible(true);
