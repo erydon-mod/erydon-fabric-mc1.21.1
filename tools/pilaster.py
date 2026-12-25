@@ -332,8 +332,8 @@ public final class PilasterModel extends ForwardingBakedModel {
                 float[] p=v[i%3]; int j=i*8;
                 for(int k=0;k<3;k++) a[j+k]=Float.floatToIntBits(p[k]);
                 a[j+3]=-1;
-                a[j+4]=Float.floatToIntBits(s.getFrameU(16*p[3]));
-                a[j+5]=Float.floatToIntBits(s.getFrameV(16*p[4]));
+                a[j+4]=Float.floatToIntBits(s.getFrameU(p[3]));
+                a[j+5]=Float.floatToIntBits(s.getFrameV(p[4]));
                 a[j+7]=(Math.round(nx*127)&255)|((Math.round(ny*127)&255)<<8)|((Math.round(nz*127)&255)<<16);
             }
             return new BakedQuad(a,-1,dir,s,true);
@@ -377,9 +377,9 @@ public final class PilasterModel extends ForwardingBakedModel {
         return new Pose(List.copyOf(faces),builder==null?null:builder.build());
     }
     public static void register() {
-        Identifier phase=new Identifier("erydon","pilaster_geometry");
+        Identifier phase=Identifier.of("erydon","pilaster_geometry");
         PreparableModelLoadingPlugin.<JsonObject>register((rm,ex)->CompletableFuture.supplyAsync(()->{
-            var id=new Identifier("erydon","meshes/pilaster.json");
+            var id=Identifier.of("erydon","meshes/pilaster.json");
             try(var r=rm.getResource(id).orElseThrow().getReader()){return JsonParser.parseReader(r).getAsJsonObject();}
             catch(java.io.IOException e){throw new IllegalStateException(id.toString(),e);}
         },ex),(data,ctx)->{
@@ -392,8 +392,12 @@ public final class PilasterModel extends ForwardingBakedModel {
             var cache=new DynamicBakedModelCache();
             var event=ctx.modifyModelAfterBake();
             event.addPhaseOrdering(phase,SynapheiaModelLoadingPlugin.CTM_PHASE);
-            event.register(phase,(model,c)->c.id() instanceof ModelIdentifier id && "erydon".equals(id.getNamespace())
-                    && ColumnComponents.pilaster(id.getPath()) ? cache.wrap(id,model,m->new PilasterModel(m,roles)):model);
+            event.register(phase, (model, c) -> {
+                ModelIdentifier id = c.topLevelId();
+                return id != null && "erydon".equals(id.id().getNamespace())
+                        && ColumnComponents.pilaster(id.id().getPath())
+                        ? cache.wrap(id, model, m -> new PilasterModel(m, roles)) : model;
+            });
         });
     }
     private Pose pose(BlockState s){
@@ -432,7 +436,7 @@ def code():
         (a,"        com.oliver.erydon.client.model.PilasterModel.register();\n"+a)])
     a='id.getPath().endsWith("_column_circular_double") ||'
     edit("client/model/SynapheiaRepeatBakedModel.java","3c395aac5fb7e89f6bb8c909fc5bd673ba5068a1c2d1fd0d05248151e3776da7",[
-        (a,a+" com.oliver.erydon.block.ColumnComponents.pilaster(id.getPath()) ||")])
+        (a,a+" com.oliver.erydon.block.ColumnComponents.pilaster(id.id().getPath()) ||")])
     a="        int key = (family.ordinal() * FORM_COUNT"
     b='        String path = "assets/erydon/interaction_shapes/columns_surrounds.json";'
     edit("block/ArchitecturalInteractionShapes.java","3bff9b0f077b411240b330538dee32244f15799d1265ddb08f4cb2b747ba773c",[

@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 
-/** Lithium 0.11.4 only. Its optional serializer may be disabled in lithium.properties. */
+/** Lithium 0.15 only. Its optional serializer may be disabled in lithium.properties. */
 @Mixin(value = PalettedContainer.class, priority = 1100)
 abstract class LithiumSaveCompactionMixin {
     private static final boolean CAP_LITHIUM_COMPACTION =
@@ -19,7 +19,7 @@ abstract class LithiumSaveCompactionMixin {
     // the section contains only 4096 blocks. For wide global IDs the temporary
     // palette is already a bounded identity map. Populate it in storage order.
     @WrapWithCondition(method = "serialize", require = 0, allow = 1, at = @At(value = "INVOKE",
-            target = "Lme/jellysquid/mods/lithium/common/world/chunk/CompactingPackedIntegerArray;compact",
+            target = "Lnet/caffeinemc/mods/lithium/common/world/chunk/CompactingPackedIntegerArray;lithium$compact",
             remap = false))
     private <T> boolean erydon$compactWideBlockIds(@Coerce Object storage, Palette<T> source,
                                                   Palette<T> destination, short[] indices) {

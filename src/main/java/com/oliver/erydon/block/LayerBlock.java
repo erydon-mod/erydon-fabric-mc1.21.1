@@ -30,7 +30,7 @@ import net.minecraft.world.WorldView;
 import java.util.stream.IntStream;
 
 public class LayerBlock extends Block implements StackableLayer {
-    public static final IntProperty LAYERS = IntProperty.of("layers", 1, 8);
+    public static final IntProperty LAYERS = Properties.LAYERS;
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
     // When true, the stack is anchored to the top of the block space (ceiling-oriented)
     public static final BooleanProperty TOP = BooleanProperty.of("top");

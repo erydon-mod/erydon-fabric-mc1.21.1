@@ -291,7 +291,7 @@ class RawLoaderSourceContractTests(unittest.TestCase):
         open_index = self.source.find("(", declaration.start())
         initializer = _balanced_region(self.source, open_index, "(", ")")
         entries = re.findall(
-            r'Map\.entry\s*\(\s*"([^"]+)"\s*,\s*new\s+Identifier\s*'
+            r'Map\.entry\s*\(\s*"([^"]+)"\s*,\s*Identifier\.of\s*'
             r'\(\s*Erydon\.MOD_ID\s*,\s*"([^"]+)"\s*\)\s*\)',
             initializer,
             flags=re.DOTALL,

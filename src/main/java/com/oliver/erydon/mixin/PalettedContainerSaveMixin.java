@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Slice;
 
-// The injector must outrank Lithium 0.11.4's priority-1000 serialize overwrite.
+// The injector must outrank Lithium 0.15's priority-1000 serialize overwrite.
 @Mixin(value = PalettedContainer.class, priority = 1100)
 public abstract class PalettedContainerSaveMixin {
     private static final boolean CAP_SAVE_PALETTE =

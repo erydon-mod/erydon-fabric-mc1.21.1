@@ -4,7 +4,6 @@ import com.oliver.erydon.compat.ReiTagCompatibility;
 import com.oliver.erydon.client.pom.InlaySubstrateVertexFormat;
 import com.oliver.erydon.client.compat.sodium.SodiumArenaUploadCompat;
 import com.oliver.erydon.client.compat.sodium.SodiumChunkBufferDiagnostics;
-import com.oliver.erydon.compat.lithium.LithiumCollisionLookupCompat;
 import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
@@ -65,14 +64,15 @@ public final class ErydonMixinPlugin implements IMixinConfigPlugin {
                             .equals("1.1.3-1.20.1+fabric.981937a"))
                     .orElse(false);
         }
-        if (mixinClassName.equals("com.oliver.erydon.mixin.compat.lithium.CollisionCallbackLookupMixin")) {
-            return FabricLoader.getInstance().isModLoaded("lithium")
-                    && !Boolean.getBoolean("erydon.debug.disableLithiumCollisionLookupCache")
-                    && LithiumCollisionLookupCompat.supported();
-        }
         if (mixinClassName.contains(".compat.lithium.")) {
             return FabricLoader.getInstance().getModContainer("lithium")
-                    .map(mod -> mod.getMetadata().getVersion().getFriendlyString().equals("0.11.4"))
+                    .map(mod -> switch (mod.getMetadata().getVersion().getFriendlyString()) {
+                        // All five Fabric builds have identical sweeper and serialization bytecode.
+                        // Lithium also caches isBlockStateEntityTouchable itself on these versions.
+                        case "0.15.0+mc1.21.1", "0.15.1+mc1.21.1", "0.15.2+mc1.21.1",
+                             "0.15.3+mc1.21.1", "0.15.4+mc1.21.1" -> true;
+                        default -> false;
+                    })
                     .orElse(false);
         }
         if (mixinClassName.contains(".compat.rei.")) {

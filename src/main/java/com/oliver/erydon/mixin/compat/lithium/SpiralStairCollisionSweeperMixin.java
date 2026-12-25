@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
 /** Mirror the narrowly scoped vanilla edge/corner exceptions in Lithium's section sweeper. */
 @Pseudo
-@Mixin(targets = "me.jellysquid.mods.lithium.common.entity.movement.ChunkAwareBlockCollisionSweeper", remap = false)
+@Mixin(targets = "net.caffeinemc.mods.lithium.common.entity.movement.ChunkAwareBlockCollisionSweeper", remap = false)
 abstract class SpiralStairCollisionSweeperMixin {
     @Shadow(remap = false) @Final private Box box;
 

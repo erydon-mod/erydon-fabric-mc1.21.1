@@ -98,8 +98,12 @@ public final class PilasterModel extends ForwardingBakedModel {
             var cache=new DynamicBakedModelCache();
             var event=ctx.modifyModelAfterBake();
             event.addPhaseOrdering(phase,SynapheiaModelLoadingPlugin.CTM_PHASE);
-            event.register(phase,(model,c)->(Object) c.topLevelId() instanceof ModelIdentifier id && "erydon".equals(id.id().getNamespace())
-                    && ColumnComponents.pilaster(id.id().getPath()) ? cache.wrap(id,model,m->new PilasterModel(m,roles)):model);
+            event.register(phase, (model, c) -> {
+                ModelIdentifier id = c.topLevelId();
+                return id != null && "erydon".equals(id.id().getNamespace())
+                        && ColumnComponents.pilaster(id.id().getPath())
+                        ? cache.wrap(id, model, m -> new PilasterModel(m, roles)) : model;
+            });
         });
     }
     private Pose pose(BlockState s){
