@@ -151,6 +151,10 @@ class OrdinaryTerrainRouteTest {
                                 fragment.replace(original, fade + invalid + ");"), true));
                     }
                 }
+                if (vertex.startsWith("#version 330 core")) {
+                    assertNull(OrdinaryTerrainShaders.select(vertex.replace("#version 330 core", "#version 330 compatibility"), fragment, true));
+                    assertNull(OrdinaryTerrainShaders.select(vertex.replace("#version 330 core", "#version 460 core"), fragment, true));
+                }
                 assertNull(OrdinaryTerrainShaders.select(vertex, candidate.alternative(), true));
                 assertNull(OrdinaryTerrainShaders.select(vertex.replace("3.0517578E-5f", "0.001f"), fragment, true));
                 assertNull(OrdinaryTerrainShaders.select(vertex.replace("pixel.x / 16", "pixel.x / 8"), fragment, true));
