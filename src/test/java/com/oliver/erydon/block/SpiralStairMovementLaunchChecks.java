@@ -97,7 +97,7 @@ public final class SpiralStairMovementLaunchChecks implements PreLaunchEntrypoin
                 }
                 world.loadSections();
                 Walker walker = DoubleColumnRepairLaunchProbe.allocate(Walker.class);
-                walker.fixture = world;
+                walker.attach(world);
                 double startAngle = Math.PI / 2 + rotation * Math.PI / 2;
                 Vec3d location = new Vec3d(.5 + Math.cos(startAngle) * radius, .25,
                         .5 + Math.sin(startAngle) * radius);
@@ -218,7 +218,7 @@ public final class SpiralStairMovementLaunchChecks implements PreLaunchEntrypoin
             world.border = new WorldBorder();
             world.loadSections();
             Walker walker = DoubleColumnRepairLaunchProbe.allocate(Walker.class);
-            walker.fixture = world;
+            walker.attach(world);
             walker.setBoundingBox(playerBox);
             position.set(walker, location);
             Vec3d actual = (Vec3d) movement.invoke(walker, new Vec3d(0, -.08, 0));
@@ -311,9 +311,9 @@ public final class SpiralStairMovementLaunchChecks implements PreLaunchEntrypoin
     }
 
     private static final class Walker extends Entity {
-        MovementWorld fixture;
         private Walker() { super(null, null); }
-        @Override public World getWorld() { return fixture; }
+        // Entity's 1.21.1 movement solver also reads the world field directly.
+        private void attach(World world) { setWorld(world); }
         @Override public boolean isOnGround() { return true; }
         @Override public boolean isDescending() { return false; }
         @Override public boolean isSneaking() { return false; }
