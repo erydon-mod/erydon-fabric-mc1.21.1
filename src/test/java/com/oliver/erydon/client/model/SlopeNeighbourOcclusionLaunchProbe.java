@@ -11,6 +11,14 @@ public final class SlopeNeighbourOcclusionLaunchProbe implements PreLaunchEntryp
         try {
             SharedConstants.createGameVersion();
             Bootstrap.initialize();
+            // Pre-launch skips the shader reload that initializes Iris's per-block render layers.
+            if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris")) {
+                Class<?> type = Class.forName("net.irisshaders.iris.shaderpack.materialmap.WorldRenderingSettings");
+                Object settings = type.getField("INSTANCE").get(null);
+                if (type.getMethod("getBlockTypeIds").invoke(settings) == null) {
+                    type.getMethod("setBlockTypeIds", java.util.Map.class).invoke(settings, java.util.Map.of());
+                }
+            }
             SlopeNeighbourOcclusionTest.runNeighbourChecks();
             System.out.println("ERYDON_SLOPE_OCCLUSION_OK");
             System.exit(0);
