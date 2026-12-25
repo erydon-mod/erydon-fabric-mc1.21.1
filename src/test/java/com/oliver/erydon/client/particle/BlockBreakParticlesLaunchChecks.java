@@ -40,6 +40,15 @@ public final class BlockBreakParticlesLaunchChecks {
             field(MinecraftClient.class, "blockRenderManager").set(client, renderer);
             field(MinecraftClient.class, "blockColors").set(client, new BlockColors());
             singleton.set(null, client);
+            // Pre-launch skips the shader reload that initializes Iris's per-block render layers.
+            // Supply the ordinary no-shader map, leaving Iris's real particle mixin installed.
+            if (FabricLoader.getInstance().isModLoaded("iris")) {
+                Class<?> type = Class.forName("net.irisshaders.iris.shaderpack.materialmap.WorldRenderingSettings");
+                Object settings = type.getField("INSTANCE").get(null);
+                if (type.getMethod("getBlockTypeIds").invoke(settings) == null) {
+                    type.getMethod("setBlockTypeIds", java.util.Map.class).invoke(settings, java.util.Map.of());
+                }
+            }
             Counter manager = allocate(Counter.class);
             require(count(manager, Blocks.STONE.getDefaultState()) == 64, "Vanilla stone debris changed");
             require(count(manager, fixture("unrelated", "cube", VoxelShapes.fullCube())) == 64,
