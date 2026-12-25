@@ -379,7 +379,7 @@ def update_tags() -> None:
     write_json(ROCK_TAG, rock_tag)
 
     for path in sorted((RESOURCES / "data").rglob("*.json")):
-        if "tags" not in path.parts or "blocks" not in path.parts or path in {HEWN_TAG, ROCK_TAG}:
+        if "tags" not in path.parts or "block" not in path.parts or path in {HEWN_TAG, ROCK_TAG}:
             continue
         document = load_json(path)
         values = document.get("values")
@@ -601,7 +601,7 @@ def validate_outputs() -> None:
                 raise RuntimeError(f"Invalid CTM properties: {property_dir / filename}")
 
     for path in sorted((RESOURCES / "data").rglob("*.json")):
-        if "tags" not in path.parts or "blocks" not in path.parts or path in {HEWN_TAG, ROCK_TAG}:
+        if "tags" not in path.parts or "block" not in path.parts or path in {HEWN_TAG, ROCK_TAG}:
             continue
         values = load_json(path).get("values", [])
         for value in values:

@@ -166,7 +166,7 @@ def update_tags(material_names: list[str]) -> None:
         raise RuntimeError("Could not insert every multiface-family block tag value")
 
     for path in sorted((RESOURCES / "data").rglob("*.json")):
-        if "tags" not in path.parts or "blocks" not in path.parts or path in {
+        if "tags" not in path.parts or "block" not in path.parts or path in {
             HEWN_TAG,
             ROCK_TAG,
             MULTIFACE_TAG,

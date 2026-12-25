@@ -24,10 +24,14 @@ public abstract class InlaySubstrateVertexMixin {
 
     @ModifyReturnValue(method = "write(JI[Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkVertexEncoder$Vertex;I)J",
             at = @At("RETURN"), remap = false, require = 1)
-    private long erydon$writeInlaySubstrate(long result, long pointer, int material,
+    private long erydon$writeInlaySubstrate(long result, long cursor, int material,
                                            ChunkVertexEncoder.Vertex[] vertices, int section) {
         if (vertices.length != 4 || stride < 24 || stride > 36 || (stride & 3) != 0
-                || result - pointer != 4L * stride) return result;
+                || result <= 4L * stride) return result;
+        // XHFPTerrainVertex advances its pointer parameter as it writes. At RETURN
+        // the captured local can already be the end cursor, just like the result.
+        long pointer = result - 4L * stride;
+        if (cursor != pointer && cursor != result) return result;
         if (normalOffset != 0) ColumnMeshNormalTransport.writeNormals(result, vertices, stride, normalOffset);
         if (blockIdOffset != 20 && midBlockOffset == 0) return result;
         var part = CornicePartMaterialTransport.current();

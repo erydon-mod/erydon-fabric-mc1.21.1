@@ -60,7 +60,7 @@ class FullBlockSearchTest {
         assertEquals(27, expected.stream().filter(path -> path.endsWith("_window_gothic")).count(),
                 "Every stone has exactly one standard-finish Gothic Window");
         assertEquals(1_575 + 27, expected.size());
-        for (String kind : List.of("blocks", "items")) {
+        for (String kind : List.of("block", "item")) {
             for (String finish : List.of("polished", "honed", "mirror")) {
                 assertEquals(expected, tagMembers(kind, finish), kind + ": " + finish);
             }

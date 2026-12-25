@@ -74,7 +74,7 @@ class GeorgianArchCatalogueTests(unittest.TestCase):
 
     def test_catalogue_tags_and_translations_are_complete(self) -> None:
         expected = {"erydon:" + block_id for block_id in self.ids}
-        for kind in ("blocks", "items"):
+        for kind in ("block", "item"):
             root = RES / "data/erydon/tags" / kind
             for category in ("arch_georgian", "arch", "georgian", "erydon_blocks"):
                 members = set(load(root / f"{category}.json")["values"])

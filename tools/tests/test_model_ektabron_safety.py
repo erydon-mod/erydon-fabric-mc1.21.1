@@ -87,7 +87,7 @@ class EktabronResourcesTest(unittest.TestCase):
             self.assertIn("Ektabron", language["block.erydon.aganite_ektabron"])
 
     def test_player_tags_include_each_variant_without_classifying_it_as_a_full_cube(self):
-        for kind in ("blocks", "items"):
+        for kind in ("block", "item"):
             root = RES / f"data/erydon/tags/{kind}"
             variants = set(read(root / "ektabron.json")["values"])
             self.assertEqual(54, len(variants))

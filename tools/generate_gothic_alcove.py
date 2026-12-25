@@ -277,7 +277,7 @@ def _tag_updates(
     # The catalogue synchroniser fills item peers with canonical source IDs.
     excluded = {
         (data_root / "erydon" / "tags" / kind / name).resolve()
-        for kind in ("blocks", "items")
+        for kind in ("block", "item")
         for name in ("alcove_georgian.json", "georgian.json")
     }
     for path in sorted(data_root.rglob("*.json")):

@@ -217,7 +217,7 @@ def outputs():
         if rule == source or rule.startswith(b"\xef\xbb\xbf"):
             raise ValueError("Expected the existing BOM-free dedicated coping repeat rule")
         result[native.with_name("coping_georgian_grand.properties")] = rule
-    for kind in ("blocks", "items"):
+    for kind in ("block", "item"):
         result[RESOURCES / f"data/erydon/tags/{kind}/{SUFFIX}.json"] = encoded({"replace": False, "values": ids})
         common_tag = RESOURCES / f"data/erydon/tags/{kind}/coping.json"
         result[common_tag] = common.append_tag(common_tag, ids)

@@ -90,7 +90,7 @@ def outputs() -> dict[Path, bytes]:
         result[ASSETS / f"models/item/{block_id}.json"] = encoded({"parent": "erydon:" + wrapper,
             "display": {"gui": {"rotation": [30, 225, 0], "translation": [0, 5, 0], "scale": [.65, .65, .65]}}})
         result[RESOURCES / f"data/erydon/loot_table/blocks/{block_id}.json"] = encoded({"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "erydon:" + block_id}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
-    for kind in ("blocks", "items"):
+    for kind in ("block", "item"):
         path = RESOURCES / f"data/erydon/tags/{kind}/coping.json"
         result[path] = append_tag(path, ids)
         for tag in ("georgian", "aged", "rusticated", "hewn", "ashlar"):

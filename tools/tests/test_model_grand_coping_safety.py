@@ -150,7 +150,7 @@ class GrandCopingSafetyTests(unittest.TestCase):
                 self.assertIn("block.erydon." + block_id.removeprefix("erydon:"), lang)
             for line in (1, 2):
                 self.assertIn(f"tooltip.erydon.family.{grand.SUFFIX}.{line}", lang)
-        for kind in ("blocks", "items"):
+        for kind in ("block", "item"):
             tag = grand.RESOURCES / f"data/erydon/tags/{kind}/{grand.SUFFIX}.json"
             self.assertEqual(ids, set(json.loads(tag.read_bytes())["values"]))
             common = json.loads((grand.RESOURCES / f"data/erydon/tags/{kind}/coping.json").read_bytes())["values"]

@@ -293,12 +293,12 @@ class AlcoveSafetyTests(unittest.TestCase):
 
             source_tags = [
                 tag(kind, name, [source])
-                for kind in ("blocks", "items")
+                for kind in ("block", "item")
                 for name in ("alcove_georgian", "georgian")
             ]
-            shared_tags = [tag(kind, "alcove", [source, legacy]) for kind in ("blocks", "items")]
-            tag("blocks", "gothic", [])
-            complete_item_tag = tag("items", "gothic", [gothic, "#erydon:arch_gothic"])
+            shared_tags = [tag(kind, "alcove", [source, legacy]) for kind in ("block", "item")]
+            tag("block", "gothic", [])
+            complete_item_tag = tag("item", "gothic", [gothic, "#erydon:arch_gothic"])
             preserved = {path: path.read_bytes() for path in (*source_tags, complete_item_tag)}
 
             updates = GENERATOR._tag_updates(root, [source.removeprefix("erydon:")])

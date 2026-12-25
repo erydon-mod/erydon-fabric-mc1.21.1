@@ -62,7 +62,7 @@ def generate():
             data = insert_after(data, anchor, addition)
         shared.write_bytes_if_changed(path, data)
     for path in sorted((shared.RESOURCES / "data").rglob("*.json")):
-        if "tags" not in path.parts or "blocks" not in path.parts:
+        if "tags" not in path.parts or "block" not in path.parts:
             continue
         data = path.read_bytes()
         values = shared.load_json(path).get("values", [])
@@ -96,7 +96,7 @@ def validate_outputs():
         ctm = shared.ctm_base_path(material, "rusticated").read_bytes()
         assert not ctm.startswith(b"\xef\xbb\xbf") and ctm.count(f"erydon:{block}".encode()) == 1, block
     for path in sorted((shared.RESOURCES / "data").rglob("*.json")):
-        if "tags" not in path.parts or "blocks" not in path.parts:
+        if "tags" not in path.parts or "block" not in path.parts:
             continue
         values = shared.load_json(path).get("values", [])
         for material in shared.materials():

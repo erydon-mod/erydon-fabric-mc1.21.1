@@ -145,7 +145,7 @@ public final class ColumnMeshIndigoLightingLaunchChecks {
         context.info().blockPos=owner;context.output=null;
         ProbeQuad copy=new ProbeQuad();copy.copyFrom(source);
         int previous=scoped?ColumnMeshLighting.push(context.info().blockView,owner):-1;
-        try { RENDER.invoke(context,copy,false); }
+        try { RENDER.invoke(context,copy); }
         catch(InvocationTargetException failure) {throw new AssertionError("Actual Indigo renderQuad failed",failure.getCause());}
         finally {if(scoped)ColumnMeshLighting.restore(previous);}
         require(context.output!=null,"Actual Indigo renderQuad never reached native buffer output");return context.output;
@@ -189,7 +189,7 @@ public final class ColumnMeshIndigoLightingLaunchChecks {
         throw new NoSuchFieldException(name);
     }
     private static Method method() {
-        try {Method method=AbstractBlockRenderContext.class.getDeclaredMethod("renderQuad",MutableQuadViewImpl.class,boolean.class);method.setAccessible(true);return method;}
+        try {Method method=AbstractBlockRenderContext.class.getDeclaredMethod("renderQuad",MutableQuadViewImpl.class);method.setAccessible(true);return method;}
         catch(ReflectiveOperationException failure){throw new ExceptionInInitializerError(failure);}
     }
     private static sun.misc.Unsafe unsafe() {

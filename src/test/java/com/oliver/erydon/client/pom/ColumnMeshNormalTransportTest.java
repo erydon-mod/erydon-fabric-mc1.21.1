@@ -180,7 +180,7 @@ class ColumnMeshNormalTransportTest {
                     0, 0x0DAE0000, 0x0DAF0000, 0x434E4300, ColumnMeshNormalTransport.tag() | 7, ColumnMeshNormalTransport.tag() | 8}) {
                 MemoryUtil.memSet(memory, 0x36, 144);
                 int previous = begin(quad(tag, NORMALS, true), vertices, true, 0, 1, 2, 3);
-                try { assertEquals(memory + 144, hook.invoke(writer, memory + 144, memory, 0, vertices, 0)); }
+                try { assertEquals(memory + 144, hook.invoke(writer, memory + 144, memory + 144, 0, vertices, 0)); }
                 finally { ColumnMeshNormalTransport.restore(previous); }
                 for (int vertex = 0; vertex < 4; vertex++) for (int offset = 0; offset < 36; offset++) {
                     if (ColumnMeshNormalTransport.isColumn(tag) && offset >= 24 && offset < 26) continue;

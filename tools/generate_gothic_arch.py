@@ -365,6 +365,11 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 
 public class ArchGothicBlock extends ArchModernBlock {{
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends ArchGothicBlock> getCodec() {{
+        return createCodec(ArchGothicBlock::new);
+    }}
+
     private static final VoxelShape SHAPE_EMPTY = VoxelShapes.empty();
     private static final VoxelShape SHAPE_CORNER_SMALL = makeCornerSmallShape();
     private static final VoxelShape SHAPE_CORNER_MEDIUM = makeCornerMediumShape();
@@ -494,7 +499,7 @@ def _tag_updates(repo_root: Path, modern_ids: list[str]) -> dict[Path, bytes]:
     # The catalogue synchroniser fills item peers with canonical source IDs.
     excluded = {
         (data_root / "erydon" / "tags" / kind / name).resolve()
-        for kind in ("blocks", "items")
+        for kind in ("block", "item")
         for name in ("arch_modern.json", "modern.json", "modern_arch.json")
     }
     for path in sorted(data_root.rglob("*.json")):

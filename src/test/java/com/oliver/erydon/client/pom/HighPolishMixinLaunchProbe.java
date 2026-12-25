@@ -103,8 +103,7 @@ public final class HighPolishMixinLaunchProbe implements PreLaunchEntrypoint {
                     "Real Iris constructor must check IDs before base shaders, then reuse that map");
             require(rawMapAllocations == 0, "Iris must not parse the ID map a second time");
             verifyMetalPreflightOrdering();
-            verifyMetalSamplerProfiles(emptyShader);
-            verifyGlassOptionModeCapture(emptyShader);
+            verifySamplerProfilesAndGlassOptions(emptyShader);
             verifyInlayVertexTransport();
             System.out.println("ERYDON_HIGH_POLISH_MIXIN_PROBE_OK: cover Matte/Gloss classification and lit vertex transport verified; resources installed; ID preflight precedes base programs; parsed map reused; metal preflight precedes every source read; metal sampler profile gate executed; multiface placement hook applied; ordinary and diagonal-ribbon substrate payloads written by the real Iris encoder with all other bytes preserved.");
             System.exit(0);
@@ -419,7 +418,7 @@ public final class HighPolishMixinLaunchProbe implements PreLaunchEntrypoint {
                 "Per-dimension reflection eligibility accessor must be woven into Iris");
     }
 
-    private static void verifyMetalSamplerProfiles(Path emptyShader) throws Exception {
+    private static void verifySamplerProfilesAndGlassOptions(Path emptyShader) throws Exception {
         // Pre-launch has not run Iris's initializer. Supply defaults in memory only: no load, save or graphics.
         var configField = Iris.class.getDeclaredField("irisConfig");
         configField.setAccessible(true);
@@ -443,6 +442,8 @@ public final class HighPolishMixinLaunchProbe implements PreLaunchEntrypoint {
                 require(!properties.getIrisCustomTextures().containsKey("erydonCtmPomLookup"),
                         "Metal material sampling must not enable the independent CTM-POM bridge");
             }
+            // IncludeGraph reads the active debug options while opening the fixture.
+            verifyGlassOptionModeCapture(emptyShader);
         } finally {
             configField.set(null, previousConfig);
             HighPolishShaderAdapter.beginShaderLoad(HighPolishShaderAdapter.Profile.UNSUPPORTED, false);

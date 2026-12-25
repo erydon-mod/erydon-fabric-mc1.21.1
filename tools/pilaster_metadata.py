@@ -182,7 +182,7 @@ def tag(kind, name):
 def mirror_tags(refs, targets):
     # Mirror exact direct membership, not substrings. Referencing tags inherit
     # the additions; already-flattened item/namespace bridges get them directly.
-    for kind in ("blocks", "items"):
+    for kind in ("block", "item"):
         for p in sorted(D.glob(f"*/tags/{kind}/**/*.json")):
             raw, d = text(p), obj(p)
             vals = d["values"]
@@ -195,7 +195,7 @@ def mirror_tags(refs, targets):
                     add[dest] = dest if isinstance(e, str) else dict(e, id=dest)
             if not add:
                 continue
-            if p == tag("blocks", "internal/impermeable"):
+            if p == tag("block", "internal/impermeable"):
                 # This one is a sorted generated inventory, not an append-only tag.
                 need(vals == sorted(vals), p)
                 put(p, dump(dict(d, values=sorted(vals + list(add)))).replace("\n", nl(raw)))
@@ -225,7 +225,7 @@ def mirror_tags(refs, targets):
         return result
 
     aged = {x for x in targets if "_aged_" in x}
-    for kind in ("blocks", "items"):
+    for kind in ("block", "item"):
         checks = {k: targets for k in (FORM, "pilaster", "column", "column_circular",
                                          "circular", "erydon_blocks")}
         checks.update(block=set(), aged=aged, polished=targets-aged,
@@ -235,7 +235,7 @@ def mirror_tags(refs, targets):
         for k, ids in checks.items():
             need(members(kind, "erydon:" + k) == ids, f"{kind} #{k}")
         need(members(kind, "material:stone") == targets, f"{kind} #material:stone")
-    need(members("blocks", "erydon:internal/impermeable") == targets, "impermeable")
+    need(members("block", "erydon:internal/impermeable") == targets, "impermeable")
 
 
 # Keep actual registry checks in the existing opt-in, full-registry launch,
