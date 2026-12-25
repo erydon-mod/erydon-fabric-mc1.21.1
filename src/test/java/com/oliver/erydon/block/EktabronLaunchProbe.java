@@ -443,10 +443,14 @@ public final class EktabronLaunchProbe implements PreLaunchEntrypoint {
                 net.minecraft.world.WorldAccess.class, BlockPos.class, boolean.class, ItemStack.class);
         use.setAccessible(true);
         ItemStack stick = new ItemStack(Items.DEBUG_STICK);
-        String id = Registries.BLOCK.getId(block).toString();
+        // The virtual diameter selection lives in custom data.
         BlockStateTagHelper.selectProperty(stick, block, EktabronBlock.PART);
         use.invoke(Items.DEBUG_STICK, player, world.getBlockState(centre), world, centre, false, stick);
-        require(BlockStateTagHelper.debugProperty(stick, block).equals("diameter") && world.writes.isEmpty(),
+        require(BlockStateTagHelper.customData(stick).getString("erydon:ektabron_control").equals("diameter")
+                        && player.messages.size() == 1
+                        && player.messages.getFirst().getContent() instanceof net.minecraft.text.TranslatableTextContent selected
+                        && selected.getKey().equals("message.erydon.ektabron.diameter")
+                        && selected.getArgs()[0].equals(1) && world.writes.isEmpty(),
                 "Debug selection exposed an internal part or edited the structure");
         for (int diameter = 2; diameter <= 8; diameter++) {
             use.invoke(Items.DEBUG_STICK, player, world.getBlockState(centre), world, centre, true, stick);
