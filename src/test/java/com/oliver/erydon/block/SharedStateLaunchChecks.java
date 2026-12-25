@@ -69,9 +69,19 @@ final class SharedStateLaunchChecks {
             for (Property<?> property : first.getStateManager().getProperties()) {
                 actual = copyProperty(actual, original, property);
             }
-            require(original.isOf(first) && actual.isOf(second) && actual == expected
-                            && actual.getEntries().equals(original.getEntries()),
-                    "Material transition changed owner or values for " + id + " at state " + i);
+            require(original.isOf(first) && actual.isOf(second) && actual == expected,
+                    "Material transition changed owner or canonical state for " + id + " at state " + i);
+            // FerriteCore's FastMapEntryMap uses object identity for equals().
+            // Compare the complete property set and each value across materials.
+            var properties = first.getStateManager().getProperties();
+            require(original.getEntries().size() == properties.size() && actual.getEntries().size() == properties.size(),
+                    "Property count changed for " + id + " at state " + i);
+            for (Property<?> property : properties) {
+                var value = original.get(property);
+                require(value.equals(original.getEntries().get(property)) && value.equals(actual.getEntries().get(property))
+                                && value.equals(actual.get(property)),
+                        "Material transition changed " + property.getName() + " for " + id + " at state " + i);
+            }
         }
     }
 
