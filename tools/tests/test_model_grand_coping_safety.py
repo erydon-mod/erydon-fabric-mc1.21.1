@@ -162,7 +162,7 @@ class GrandCopingSafetyTests(unittest.TestCase):
             wrapper = json.loads((grand.ASSETS / f"models/block/internal/wrapped/{block_id}.json").read_bytes())
             self.assertEqual("erydon:block/" + texture, wrapper["textures"]["particle"])
             self.assertNotIn("elements", wrapper)
-            loot = json.loads((grand.RESOURCES / f"data/erydon/loot_tables/blocks/{block_id}.json").read_bytes())
+            loot = json.loads((grand.RESOURCES / f"data/erydon/loot_table/blocks/{block_id}.json").read_bytes())
             self.assertEqual("erydon:" + block_id, loot["pools"][0]["entries"][0]["name"])
 
 

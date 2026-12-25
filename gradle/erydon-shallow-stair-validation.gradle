@@ -11,7 +11,7 @@ tasks.register('verifyShallowStairShapes', JavaExec) {
     def testMods = providers.gradleProperty('erydon.shallowStairTestMods')
     if (testMods.isPresent()) {
         dependsOn tasks.named('configureLaunch')
-        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
     }
     doFirst {
         def root = fixture.get().asFile
@@ -46,7 +46,7 @@ tasks.register('verifyShallowStairShapes', JavaExec) {
             systemProperty 'fabric.addMods', mod.absolutePath
         }
         systemProperty 'erydon.perf.shared_stair_shapes', 'true'
-        args '--gameDir', root.absolutePath, '--version', '1.20.1', '--accessToken', '0'
+        args '--gameDir', root.absolutePath, '--version', '1.21.1', '--accessToken', '0'
     }
 }
 

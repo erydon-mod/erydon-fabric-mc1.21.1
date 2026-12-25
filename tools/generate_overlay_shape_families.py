@@ -413,14 +413,14 @@ FORM_TAGS = {
 
 
 def update_tags(writer: Writer) -> None:
-    tag_root = RESOURCES / "data" / "erydon" / "tags" / "blocks"
+    tag_root = RESOURCES / "data" / "erydon" / "tags" / "block"
     all_shapes = [shape for family in FAMILIES for shape in family.shape_ids]
     all_owned_shapes = [shape for family in FAMILIES for shape in family.all_shape_ids]
     sync_tag_values(writer, tag_root / "erydon_blocks.json", all_owned_shapes, all_shapes)
     sync_tag_values(writer, tag_root / "marble.json", all_owned_shapes, all_shapes)
     sync_tag_values(
         writer,
-        RESOURCES / "data" / "material" / "tags" / "blocks" / "stone.json",
+        RESOURCES / "data" / "material" / "tags" / "block" / "stone.json",
         all_owned_shapes,
         all_shapes,
     )
@@ -461,7 +461,7 @@ def update_tags(writer: Writer) -> None:
         )
     sync_tag_values(
         writer,
-        RESOURCES / "data" / "minecraft" / "tags" / "blocks" / "walls.json",
+        RESOURCES / "data" / "minecraft" / "tags" / "block" / "walls.json",
         owned_by_tag["wall"],
         by_tag.get("wall", []),
     )

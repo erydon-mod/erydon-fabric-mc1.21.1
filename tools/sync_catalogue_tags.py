@@ -46,17 +46,17 @@ def synchronise(check=False):
     with (RES / "data/erydon/id_migration.tsv").open(encoding="utf-8-sig") as stream:
         aliases = {row["old_path"]: row["canonical_path"] for row in csv.DictReader(stream, delimiter="\t")}
     materials = re.findall(r'material\("([a-z]+)"', (ROOT / "src/main/java/com/oliver/erydon/item/ErydonMaterialSources.java").read_text())
-    blocks = {path.stem: read(path) for path in (TAGS / "blocks").glob("*.json")}
-    items = {path.stem: read(path) for path in (TAGS / "items").glob("*.json")}
+    blocks = {path.stem: read(path) for path in (TAGS / "block").glob("*.json")}
+    items = {path.stem: read(path) for path in (TAGS / "item").glob("*.json")}
     extra_tags = {}
 
     # Functional block tags stay outside the player catalogue/item-tag mirror.
     # Include internal carriers and non-item blocks as well as player blocks.
-    extra_tags[TAGS / "blocks/internal/impermeable.json"] = {
+    extra_tags[TAGS / "block/internal/impermeable.json"] = {
         "replace": False,
         "values": ["erydon:" + path for path in sorted(impermeable_blocks(placed_ids))],
     }
-    impermeable_path = RES / "data/minecraft/tags/blocks/impermeable.json"
+    impermeable_path = RES / "data/minecraft/tags/block/impermeable.json"
     impermeable = read(impermeable_path) if impermeable_path.exists() else {"replace": False, "values": []}
     if "#erydon:internal/impermeable" not in impermeable["values"]:
         impermeable["values"].append("#erydon:internal/impermeable")
@@ -165,12 +165,12 @@ def synchronise(check=False):
                 or (path.endswith("_wall") and "_light_" not in path)}
     for name in ("wall", "walls"):
         extend(blocks, name, wall_ids)
-    vanilla_walls_path = RES / "data/minecraft/tags/blocks/walls.json"
+    vanilla_walls_path = RES / "data/minecraft/tags/block/walls.json"
     vanilla_walls = read(vanilla_walls_path)
     if "#erydon:walls" not in vanilla_walls["values"]:
         vanilla_walls["values"].append("#erydon:walls")
     extra_tags[vanilla_walls_path] = vanilla_walls
-    pickaxe_path = RES / "data/minecraft/tags/blocks/mineable/pickaxe.json"
+    pickaxe_path = RES / "data/minecraft/tags/block/mineable/pickaxe.json"
     pickaxe = read(pickaxe_path)
     if "#erydon:slope_vertical_layer" not in pickaxe["values"]:
         pickaxe["values"].append("#erydon:slope_vertical_layer")
@@ -200,18 +200,18 @@ def synchronise(check=False):
     # Axiom uses block tags; item browsers use item tags. Keep the existing
     # material/style/colour namespace bridges available on both surfaces.
     for namespace in ("material", "style", "color"):
-        namespace_blocks = {path.stem: read(path) for path in (RES / f"data/{namespace}/tags/blocks").glob("*.json")}
+        namespace_blocks = {path.stem: read(path) for path in (RES / f"data/{namespace}/tags/block").glob("*.json")}
         if namespace == "material":
             extend(namespace_blocks, "stone", set().union(*material_members.values()))
         if namespace == "style":
             for name in ("byzantine", "gothic_ornate"):
                 namespace_blocks.setdefault(name, {"replace": False, "values": ["#erydon:" + name]})
         for name, data in namespace_blocks.items():
-            extra_tags[RES / f"data/{namespace}/tags/blocks/{name}.json"] = data
-            extra_tags[RES / f"data/{namespace}/tags/items/{name}.json"] = data
+            extra_tags[RES / f"data/{namespace}/tags/block/{name}.json"] = data
+            extra_tags[RES / f"data/{namespace}/tags/item/{name}.json"] = data
 
     changed = []
-    for kind, tags in (("blocks", blocks), ("items", items)):
+    for kind, tags in (("block", blocks), ("item", items)):
         for name, data in sorted(tags.items()):
             path = TAGS / kind / (name + ".json")
             extra_tags[path] = data

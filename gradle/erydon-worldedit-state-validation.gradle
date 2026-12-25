@@ -21,7 +21,7 @@ def worldEditStateProbes = [true, false].collect { enabled ->
             systemProperty 'fabric.development', 'true'
             systemProperty 'fabric.addMods', mod.absolutePath
             systemProperty 'erydon.perf.worldedit_compact_transitions', enabled.toString()
-            args '--gameDir', root.absolutePath, '--version', '1.20.1', '--accessToken', '0'
+            args '--gameDir', root.absolutePath, '--version', '1.21.1', '--accessToken', '0'
         }
     }
 }

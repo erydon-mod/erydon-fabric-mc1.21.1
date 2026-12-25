@@ -70,7 +70,7 @@ def add_lang_entry(path: Path, source: str, target: str, locale: str) -> None:
 
 
 def add_to_tags(source: str, target: str) -> None:
-    for path in (DATA / "tags/blocks").glob("*.json"):
+    for path in (DATA / "tags/block").glob("*.json"):
         content = path.read_bytes().decode("utf-8")
         old_id, new_id = f"erydon:{source}", f"erydon:{target}"
         if old_id not in content or new_id in content:
@@ -120,7 +120,7 @@ def generate() -> None:
             "parent": f"erydon:item/{source}",
             "display": {"gui": {"rotation": [20, 45, 0], "scale": [0.65, 0.65, 0.65]}}
         })
-        write_json(DATA / f"loot_tables/blocks/{target}.json", {
+        write_json(DATA / f"loot_table/blocks/{target}.json", {
             "type": "minecraft:block",
             "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"erydon:{target}",
                 "conditions": [{"condition": "minecraft:block_state_property", "block": f"erydon:{target}",

@@ -111,7 +111,7 @@ def resource_documents() -> dict[Path, str]:
         documents[ASSETS / f"models/item/{target}.json"] = json_text({
             "parent": f"erydon:block/internal/wrapped/{target}",
         })
-        documents[RES / f"data/erydon/loot_tables/blocks/{target}.json"] = json_text({
+        documents[RES / f"data/erydon/loot_table/blocks/{target}.json"] = json_text({
             "type": "minecraft:block",
             "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"erydon:{target}"}],
                        "conditions": [{"condition": "minecraft:survives_explosion"}]}],

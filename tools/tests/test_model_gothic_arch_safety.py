@@ -260,7 +260,7 @@ class GothicArchSafetyTests(unittest.TestCase):
 
     def test_languages_tags_and_ctm_are_complete(self) -> None:
         expected = {f"erydon:{value}" for value in self.gothic_ids}
-        tag_root = RESOURCES / "data" / "erydon" / "tags" / "blocks"
+        tag_root = RESOURCES / "data" / "erydon" / "tags" / "block"
         self.assertEqual(expected, set(load_json(tag_root / "arch_gothic.json")["values"]))
         self.assertTrue(expected.issubset(set(load_json(tag_root / "arch.json")["values"])))
         self.assertTrue(expected.issubset(set(load_json(tag_root / "gothic.json")["values"])))

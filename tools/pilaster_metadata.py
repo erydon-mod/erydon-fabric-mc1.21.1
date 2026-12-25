@@ -333,7 +333,7 @@ class CircularPilasterCtmTest {
         try (var rm = new LifecycledResourceManagerImpl(ResourceType.CLIENT_RESOURCES, stack)) {
             var snapshot = SynapheiaService.publish(SynapheiaManifest.load(rm));
             var ids = JsonParser.parseString(Files.readString(CORE.resolve(
-                    "data/erydon/tags/blocks/column_circular_pilaster.json"))).getAsJsonObject().getAsJsonArray("values");
+                    "data/erydon/tags/block/column_circular_pilaster.json"))).getAsJsonObject().getAsJsonArray("values");
             assertEquals(54, ids.size());
             for (var value : ids) {
                 var id = new Identifier(value.getAsString());
@@ -482,7 +482,7 @@ def generate(args):
     for l in LOCALES:
         entries[l]["tooltip.erydon.family." + FORM + ".1"], entries[l]["search.erydon." + FORM] = prose[l]
 
-    loot = D / "erydon/loot_tables/blocks"
+    loot = D / "erydon/loot_table/blocks"
     for folder in (loot, A / "blockstates", A / "models/item"):
         found = {p.stem for p in folder.glob("*" + SUFFIX + "*.json")}
         need(found <= targets, f"Noncanonical IDs in {folder}: {found-targets}")

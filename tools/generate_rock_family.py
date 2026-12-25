@@ -21,7 +21,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 RESOURCES = REPO_ROOT / "src" / "main" / "resources"
 JAVA_ROOT = REPO_ROOT / "src" / "main" / "java" / "com" / "oliver" / "erydon"
 
-HEWN_TAG = RESOURCES / "data" / "erydon" / "tags" / "blocks" / "hewn.json"
+HEWN_TAG = RESOURCES / "data" / "erydon" / "tags" / "block" / "hewn.json"
 ROCK_TAG = HEWN_TAG.with_name("rock.json")
 
 JSON_MIRROR_ROOTS = (

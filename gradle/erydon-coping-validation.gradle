@@ -9,7 +9,7 @@ tasks.register('verifyCopingPlacement', JavaExec) {
     // Optional compatibility proof against an existing companion JAR; never packages or installs one.
     def legacyCapitalJar = providers.gradleProperty('erydon.capitalCompat.legacyJar')
     mainClass = 'net.fabricmc.loader.impl.launch.knot.KnotClient'
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
     maxHeapSize = '2G'
     doFirst {
         def root = fixture.get().asFile
@@ -63,7 +63,7 @@ tasks.register('verifyCopingPlacement', JavaExec) {
             systemProperty 'mixin.debug.export.filter', 'net.minecraft.item.DebugStickItem'
         }
         systemProperty 'fabric.addMods', extraMods.join(File.pathSeparator)
-        args '--gameDir', root.absolutePath, '--version', '1.20.1', '--accessToken', '0'
+        args '--gameDir', root.absolutePath, '--version', '1.21.1', '--accessToken', '0'
     }
 }
 tasks.named('check') { dependsOn tasks.named('verifyCopingPlacement') }

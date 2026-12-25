@@ -8,7 +8,7 @@ tasks.register('verifyEktabron', JavaExec) {
             .map { it.toBoolean() }.getOrElse(false)
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'net.fabricmc.loader.impl.launch.knot.KnotClient'
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
     maxHeapSize = '3G'
     doFirst {
         def root = fixture.get().asFile

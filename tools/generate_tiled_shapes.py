@@ -198,7 +198,7 @@ def main():
             generate_models(outputs, prefix)
             for form in FORMS:
                 path = f"{prefix}_{form}"
-                outputs[RESOURCES / "data/erydon/loot_tables/blocks" / (path + ".json")] = generate_loot(path, form)
+                outputs[RESOURCES / "data/erydon/loot_table/blocks" / (path + ".json")] = generate_loot(path, form)
     generate_languages(outputs)
     generate_shader_mappings(outputs)
     generate_ctm(outputs)

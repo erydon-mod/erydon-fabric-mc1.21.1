@@ -28,7 +28,7 @@ class DoubleCircularColumnAssetsTest(unittest.TestCase):
                 double_item = json.loads((ASSETS / f"models/item/{target}.json").read_text(encoding="utf-8"))
                 self.assertEqual([0.55] * 3, standard_item["display"]["gui"]["scale"])
                 self.assertEqual([0.65] * 3, double_item["display"]["gui"]["scale"])
-                loot = json.loads((ROOT / f"data/erydon/loot_tables/blocks/{target}.json").read_text(encoding="utf-8"))
+                loot = json.loads((ROOT / f"data/erydon/loot_table/blocks/{target}.json").read_text(encoding="utf-8"))
                 condition = loot["pools"][0]["entries"][0]["conditions"][0]
                 self.assertEqual({"part_x": "0", "part_z": "0"}, condition["properties"])
                 self.assertIn("Large Circular Column", languages["en_us"][f"block.erydon.{target}"])

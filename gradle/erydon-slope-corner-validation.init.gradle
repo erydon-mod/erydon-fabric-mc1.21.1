@@ -9,7 +9,7 @@ gradle.beforeProject { project ->
             dependsOn project.tasks.named('configureLaunch')
             classpath = project.sourceSets.test.runtimeClasspath
             mainClass = 'net.fabricmc.loader.impl.launch.knot.KnotClient'
-            javaLauncher = project.javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+            javaLauncher = project.javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
             maxHeapSize = '3G'
             def fixture = project.layout.buildDirectory.dir('slope-corner-probe')
             classpath += project.files(fixture.map { it.dir('probe-mod') })
@@ -25,7 +25,7 @@ gradle.beforeProject { project ->
                 ])
                 systemProperty 'fabric.development', 'true'
                 systemProperty 'fabric.remapClasspathFile', project.file('.gradle/loom-cache/remapClasspath.txt').absolutePath
-                args '--gameDir', root.absolutePath, '--version', '1.20.1', '--accessToken', '0'
+                args '--gameDir', root.absolutePath, '--version', '1.21.1', '--accessToken', '0'
             }
         }
     }

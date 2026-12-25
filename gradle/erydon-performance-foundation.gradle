@@ -86,7 +86,7 @@ tasks.register('writePerfLayout') {
     }
 }
 tasks.named('runPerfClient') {
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
     dependsOn tasks.named('verifyPerfConfiguration')
     doFirst {
         def directory = file(perfDirectory).canonicalFile

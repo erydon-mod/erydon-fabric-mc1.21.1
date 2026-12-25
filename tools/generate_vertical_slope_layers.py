@@ -19,7 +19,7 @@ WRAPPED = "block/internal/wrapped"
 STOCK_SUFFIX = "_slope_vertical"
 LAYER_SUFFIX = STOCK_SUFFIX + "_layer"
 RULE_PREFIX = "z_slope_vertical_layer_"
-LOOT = RES / "data/erydon/loot_tables/blocks"
+LOOT = RES / "data/erydon/loot_table/blocks"
 TEXT = {
     "en_us": (
         "vertical slope layer diagonal layer diagonal wall diagonal cladding eighth",

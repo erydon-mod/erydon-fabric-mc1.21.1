@@ -58,7 +58,7 @@ class EktabronResourcesTest(unittest.TestCase):
                 namespace, texture = wrapper["textures"]["stone"].split(":", 1)
                 self.assertTrue((RES / f"assets/{namespace}/textures/{texture}.png").is_file())
                 self.assertEqual(model_id, read(ASSETS / f"models/item/{target}.json")["parent"])
-                loot = read(RES / f"data/erydon/loot_tables/blocks/{target}.json")
+                loot = read(RES / f"data/erydon/loot_table/blocks/{target}.json")
                 self.assertEqual(f"erydon:{target}", loot["pools"][0]["entries"][0]["name"])
                 self.assertEqual("minecraft:survives_explosion", loot["pools"][0]["conditions"][0]["condition"])
 

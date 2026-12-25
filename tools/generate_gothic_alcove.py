@@ -257,7 +257,7 @@ def _tag_updates(
     georgian_ids: list[str],
 ) -> dict[Path, bytes]:
     data_root = repo_root / "src" / "main" / "resources" / "data"
-    erydon_tags = data_root / "erydon" / "tags" / "blocks"
+    erydon_tags = data_root / "erydon" / "tags" / "block"
     mapping = {
         f"erydon:{source}": f"erydon:{_gothic_id(source)}"
         for source in georgian_ids

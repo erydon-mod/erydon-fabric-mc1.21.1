@@ -193,7 +193,7 @@ class AlcoveSafetyTests(unittest.TestCase):
 
     def test_languages_tags_ctm_and_cluster_identity_are_complete(self) -> None:
         expected = {f"erydon:{value}" for value in self.gothic_ids}
-        tag_root = RESOURCES / "data" / "erydon" / "tags" / "blocks"
+        tag_root = RESOURCES / "data" / "erydon" / "tags" / "block"
         self.assertEqual(set(load_json(tag_root / "alcove_gothic.json")["values"]), expected)
         self.assertTrue(expected.issubset(set(load_json(tag_root / "alcove.json")["values"])))
         self.assertTrue(expected.issubset(set(load_json(tag_root / "gothic.json")["values"])))

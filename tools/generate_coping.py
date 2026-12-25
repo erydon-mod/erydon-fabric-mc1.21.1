@@ -89,7 +89,7 @@ def outputs() -> dict[Path, bytes]:
         result[ASSETS / f"models/{wrapper}.json"] = encoded({"parent": "minecraft:block/block", "textures": {"particle": "erydon:block/" + texture}})
         result[ASSETS / f"models/item/{block_id}.json"] = encoded({"parent": "erydon:" + wrapper,
             "display": {"gui": {"rotation": [30, 225, 0], "translation": [0, 5, 0], "scale": [.65, .65, .65]}}})
-        result[RESOURCES / f"data/erydon/loot_tables/blocks/{block_id}.json"] = encoded({"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "erydon:" + block_id}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+        result[RESOURCES / f"data/erydon/loot_table/blocks/{block_id}.json"] = encoded({"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "erydon:" + block_id}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
     for kind in ("blocks", "items"):
         path = RESOURCES / f"data/erydon/tags/{kind}/coping.json"
         result[path] = append_tag(path, ids)
@@ -97,7 +97,7 @@ def outputs() -> dict[Path, bytes]:
             path = RESOURCES / f"data/erydon/tags/{kind}/{tag}.json"
             selected = ["#erydon:coping"] if tag == "georgian" else ["erydon:" + block_id for _, finish, block_id, _ in variants() if finish == tag]
             result[path] = append_tag(path,selected)
-    pickaxe = RESOURCES / "data/minecraft/tags/blocks/mineable/pickaxe.json"
+    pickaxe = RESOURCES / "data/minecraft/tags/block/mineable/pickaxe.json"
     result[pickaxe] = append_tag(pickaxe,["#erydon:coping"])
     translations = {
         "en_us": ("Georgian Coping", {"": "Polished", "aged": "Aged", "rusticated": "Rusticated", "hewn": "Hewn", "ashlar": "Ashlar"},

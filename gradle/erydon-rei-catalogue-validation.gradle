@@ -7,7 +7,7 @@ def catalogueProbe = { String taskName, String probeName, String probeClass, Str
         def fixture = layout.buildDirectory.dir("${probeName}-catalogue-probe")
         classpath = sourceSets.test.runtimeClasspath + files(fixture.map { new File(it.asFile, 'probe-mod') })
         mainClass = 'net.fabricmc.loader.impl.launch.knot.KnotClient'
-        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
         maxHeapSize = providers.gradleProperty('erydon.catalogueHeap').getOrElse('24G')
         doFirst {
             def root = fixture.get().asFile

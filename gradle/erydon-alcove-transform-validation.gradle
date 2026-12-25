@@ -5,7 +5,7 @@ tasks.register('verifyAlcoveTransforms', JavaExec) {
     dependsOn tasks.named('testClasses')
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'net.fabricmc.loader.impl.launch.knot.KnotClient'
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
     maxHeapSize = '1G'
     def fixture = layout.buildDirectory.dir('alcove-transform-probe')
     def outlineTimings = providers.gradleProperty('erydon.alcoveOutlineTimings').getOrElse('false')

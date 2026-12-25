@@ -205,7 +205,7 @@ def ctmPathAudit = { List<Map<String, Object>> propertyResources,
             schemaVersion : 1,
             inputKind    : inputKind,
             resolverOracle: [
-                    implementation : 'Continuity 3.0.0+1.20.1 BaseCtmProperties.parseTiles/resolveTiles',
+                    implementation : 'Continuity 3.0.0+1.21 BaseCtmProperties.parseTiles/resolveTiles',
                     textureRooted  : 'textures/<path> resolves through the normal block atlas',
                     rawRedirect    : 'non-textures paths resolve through ResourceRedirectHandler at the raw resource path',
                     tokenSplit     : '[ ,]',
@@ -269,7 +269,7 @@ def assertCtmPathReport = { Map report, boolean allowMissing, File output ->
 
 tasks.register('validateCtmTilePaths') {
     group = 'verification'
-    description = 'Validates source CTM tile paths using Continuity 3.0.0+1.20.1 path semantics.'
+    description = 'Validates source CTM tile paths using Continuity 3.0.0+1.21 path semantics.'
 
     def resourcesRoot = file('src/main/resources')
     def tiles = fileTree(resourcesRoot) { include '**/*.png' }
@@ -303,7 +303,7 @@ tasks.register('validateCtmTilePaths') {
 
 tasks.register('auditCtmTilePathsJar') {
     group = 'verification'
-    description = 'Validates CTM tile paths in the remapped ERYDON JAR using Continuity 3.0.0+1.20.1 path semantics.'
+    description = 'Validates CTM tile paths in the remapped ERYDON JAR using Continuity 3.0.0+1.21 path semantics.'
     dependsOn tasks.named('remapJar')
     def archive = tasks.named('remapJar').flatMap { it.archiveFile }
     def allowMissing = providers.gradleProperty('erydon.ctmPathAudit.allowMissing').map { it.toBoolean() }.orElse(false)

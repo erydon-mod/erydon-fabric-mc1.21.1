@@ -108,7 +108,7 @@ tasks.named('verifyCopingPlacement') {
     inputs.files(configurations.viewerProbeEmi).withPropertyName('fullEmiDependency').withNormalizer(ClasspathNormalizer)
 }
 tasks.named('verifyShowcaseStructures') {
-    inputs.dir('src/main/resources/data/erydon/structures/showcase/blocktypes')
+    inputs.dir('src/main/resources/data/erydon/structure/showcase/blocktypes')
 }
 def paletteReports = ['baseline', 'candidate'].collectEntries { variant ->
     [(variant): layout.buildDirectory.file("save-palette-probe/${variant}/palette-report.txt")]

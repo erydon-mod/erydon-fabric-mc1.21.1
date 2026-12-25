@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom' version '1.6.12'
+    id 'fabric-loom' version '1.8.9'
     id 'maven-publish'
 }
 
@@ -98,7 +98,7 @@ def textureDedupePython = providers.gradleProperty('textureDedupePython')
 def textureDedupeTool = file('tools/texture_dedupe.py')
 def textureDedupeTests = file('tools/test_texture_dedupe.py')
 def textureDedupeConfig = file('config/texture-dedupe-native.json')
-def textureDedupeSourceId = 'erydon-native-mc1.20.1'
+def textureDedupeSourceId = 'erydon-native-mc1.21.1'
 def textureDedupeReportDir = layout.buildDirectory.dir('reports/texture-dedupe')
 def textureDedupeInventoryJson = textureDedupeReportDir.map {
     it.file('inventory.json')
@@ -123,12 +123,6 @@ repositories {
     mavenCentral()
 }
 
-// Pin LWJGL to MC 1.20.1’s version so Sodium/Iris don’t complain
-configurations.configureEach {
-    resolutionStrategy.eachDependency { d ->
-        if (d.requested.group == 'org.lwjgl') d.useVersion '3.3.1'
-    }
-}
 
 // Viewer alias probes use remapped implementations only on the test classpath.
 loom.createRemapConfigurations(sourceSets.test)
@@ -149,25 +143,21 @@ dependencies {
 
 
     // Dev runtime mods
-    modCompileOnly "maven.modrinth:sodium:mc1.20.1-0.5.13-fabric"
-    modCompileOnly "maven.modrinth:indium:1.0.36+mc1.20.1"
-    modCompileOnly "maven.modrinth:iris:1.7.6+1.20.1"
-    modRuntimeOnly "maven.modrinth:sodium:mc1.20.1-0.5.13-fabric"
-    modRuntimeOnly "maven.modrinth:indium:1.0.36+mc1.20.1"
-    modRuntimeOnly "maven.modrinth:iris:1.7.6+1.20.1"
-    modCompileOnly "com.terraformersmc:modmenu:7.2.2"
-    modRuntimeOnly "com.terraformersmc:modmenu:7.2.2" // optional
-    // 12.1.740 supports the project's Loom 1.6; later REI builds require Loom 1.7.
-    modCompileOnly "me.shedaniel:RoughlyEnoughItems-api-fabric:12.1.740"
+    modCompileOnly "maven.modrinth:sodium:mc1.21.1-0.6.13-fabric"
+    modCompileOnly "maven.modrinth:iris:1.8.8+1.21.1-fabric"
+    modRuntimeOnly "maven.modrinth:sodium:mc1.21.1-0.6.13-fabric"
+    modRuntimeOnly "maven.modrinth:iris:1.8.8+1.21.1-fabric"
+    modCompileOnly "com.terraformersmc:modmenu:11.0.3"
+    modRuntimeOnly "com.terraformersmc:modmenu:11.0.3" // optional
     // Compile the optional query hook against the same REI implementation used in development.
-    modCompileOnly("me.shedaniel:RoughlyEnoughItems-fabric:12.1.740") { transitive = false }
-    modRuntimeOnly "me.shedaniel:RoughlyEnoughItems-fabric:12.1.740"
-    modCompileOnly("mezz.jei:jei-1.20.1-fabric:15.16.2.73") {
+    modCompileOnly "me.shedaniel:RoughlyEnoughItems-fabric:16.0.799"
+    modRuntimeOnly "me.shedaniel:RoughlyEnoughItems-fabric:16.0.799"
+    modCompileOnly("mezz.jei:jei-1.21.1-fabric:19.21.0.247") {
         transitive = false
     }
     modCompileOnly "dev.emi:emi-fabric:${emi_version}:api"
     testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
-    modTestRuntimeOnly("mezz.jei:jei-1.20.1-fabric:15.16.2.73") {
+    modTestRuntimeOnly("mezz.jei:jei-1.21.1-fabric:19.21.0.247") {
         transitive = false
     }
     // The full EMI artifact carries Loom 1.7 metadata. Loader remaps this existing
@@ -182,9 +172,9 @@ dependencies {
     runtimeOnly "io.github.douira:glsl-transformer:2.0.1"
 
     // Optional compat surface for post-WorldEdit repair hooks
-    modCompileOnly "com.sk89q.worldedit:worldedit-fabric-mc1.20:7.2.15"
+    modCompileOnly "com.sk89q.worldedit:worldedit-fabric-mc1.21:7.3.8"
     // Exercise optional state-table compatibility through the real test-only mod.
-    modTestImplementation "com.sk89q.worldedit:worldedit-fabric-mc1.20:7.2.15"
+    modTestImplementation "com.sk89q.worldedit:worldedit-fabric-mc1.21:7.3.8"
 }
 
 
@@ -255,12 +245,12 @@ tasks.named('jar') {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
+        languageVersion = JavaLanguageVersion.of(21)
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.release = 17
+    options.release = 21
     options.encoding = 'UTF-8'
 }
 
@@ -292,7 +282,7 @@ tasks.register('verifyWallLightLayerPlacement', JavaExec) {
     def probeMod = probeRoot.map { it.dir('probe-mod') }
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'net.fabricmc.loader.impl.launch.knot.KnotClient'
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
     maxHeapSize = '1G'
     systemProperty 'fabric.development', 'true'
     systemProperty 'fabric.remapClasspathFile', file('.gradle/loom-cache/remapClasspath.txt').absolutePath
@@ -545,10 +535,10 @@ tasks.register('auditErydonJar') {
             def configuredMixins = fabricMetadata.mixins instanceof List ? fabricMetadata.mixins : []
             def customMetadata = fabricMetadata.custom instanceof Map ? fabricMetadata.custom : [:]
             def requiredDependencies = [
-                    'fabricloader': '>=0.16.10',
-                    'fabric-api'  : '>=0.92.11+1.20.1',
+                    'fabricloader': '>=0.19.3',
+                    'fabric-api'  : '>=0.116.12+1.21.1',
                     'minecraft'   : minecraft_version.toString(),
-                    'java'        : '>=17'
+                    'java'        : '>=21'
             ]
             def metadataErrors = []
             if (!runtimeLogEntries.isEmpty()) {
@@ -866,7 +856,7 @@ tasks.register('verifyShowcaseStructures', JavaExec) {
     dependsOn tasks.named('testClasses')
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'com.oliver.erydon.command.ShowcaseStructureAudit'
-    args file('src/main/resources/data/erydon/structures/showcase/blocktypes').absolutePath
+    args file('src/main/resources/data/erydon/structure/showcase/blocktypes').absolutePath
 }
 
 tasks.register('verifyGeorgianShowcaseStructure') {
@@ -983,3 +973,13 @@ tasks.named('testBranding', Exec) {
 apply from: 'gradle/erydon-incremental-probes.gradle'
 apply from: 'gradle/erydon-unit-test-inputs.gradle'
 apply from: 'gradle/erydon-failure-diagnostics.gradle'
+
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += ['-Xmaxerrs', '3000']
+}
