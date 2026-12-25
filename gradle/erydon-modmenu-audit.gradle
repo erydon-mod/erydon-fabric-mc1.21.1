@@ -192,8 +192,8 @@ def validateLanguages = { Map<String, Map> languages, Map spec, String label ->
     Set<String> referenceKeys = languages.en_us.keySet().collect { it.toString() }.toSet()
     languageCodes.each { code ->
         Set<String> keys = languages[code].keySet().collect { it.toString() }.toSet()
-        def missing = (referenceKeys - keys).toList().sort()
-        def extra = (keys - referenceKeys).toList().sort()
+        def missing = referenceKeys.findAll { !keys.contains(it) }.toList().sort()
+        def extra = keys.findAll { !referenceKeys.contains(it) }.toList().sort()
         requireAudit(missing.isEmpty() && extra.isEmpty(),
                 "${label} ${code} key parity differs from en_us; missing=${missing}, extra=${extra}")
     }
