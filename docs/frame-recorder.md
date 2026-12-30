@@ -1,6 +1,6 @@
 # Optional client frame recorder
 
-This separate Fabric 1.20.1 companion records completed Minecraft frame intervals without administrator prompts. It is dormant until a local capture request is queued. It never moves the camera, changes settings/world data, takes focus, hides windows or closes Minecraft.
+This separate Fabric 1.21.1 companion records completed Minecraft frame intervals without administrator prompts. It is dormant until a local capture request is queued. It never moves the camera, changes settings/world data, takes focus, hides windows or closes Minecraft.
 
 The hook is `MinecraftClient.render(boolean)` at return. Consecutive timestamps include buffer swaps, the frame limiter and intervening ticks/stalls. These are CPU wall-clock frame intervals, not GPU execution or monitor scanout times. VSync and the FPS cap are recorded as context; neither setting is changed or rejected.
 
@@ -12,7 +12,7 @@ Build only when a test artifact has been authorised:
 gradlew -Perydon.frameRecorder=true frameRecorderTest verifyFrameRecorderIsolation remapFrameRecorderJar
 ```
 
-The installable output is `build/frame-recorder/erydon-frame-recorder-fabric-mc1.20.1-compat2-1.1.2.jar`. The adjacent `-dev.jar` is not an installable remapped artifact. Install the ordinary JAR in the selected closed client's `mods` folder, then start Minecraft normally. It has its own mod ID/version and can be removed independently. Its sources, resources and mixins are excluded from ordinary ERYDON builds, including when the opt-in tasks are present.
+The installable output is `build/frame-recorder/erydon-frame-recorder-fabric-mc1.21.1-compat3-1.1.3.jar`. The adjacent `-dev.jar` is not an installable remapped artifact. Install the ordinary JAR in the selected closed client's `mods` folder, then start Minecraft normally. It has its own mod ID/version and can be removed independently. Its sources, resources and mixins are excluded from ordinary ERYDON builds, including when the opt-in tasks are present.
 
 No service, scheduled task, driver, Java agent, launch argument or security change is required. Compilation/unit tests do not replace first-launch verification that the mixin loaded and a real game capture completed.
 
@@ -28,11 +28,7 @@ IDs are 1–48 ASCII letters/digits/underscores/hyphens, start with a letter/dig
 
 ## Optional GPU stage diagnostics
 
-Versions 1.1.1 and later also accept `"gpuStages":true`, or the helper's `request --gpu-stages` option. Ordinary requests remain compatible and issue no OpenGL timing queries. Explicitly opted-in captures sample roughly one frame per second using bounded asynchronous timestamp queries on OpenGL 3.3 or its timer-query extension. Query results are read only after availability; there is no GPU finish, blocking wait, render-state change or rendering change.
-
-Supported Iris 1.7.6/Sodium 0.5.13 hooks measure main terrain, shadows, depth-copy/deferred, composite/final, and output color-space conversion separately. Terrain inside the shadow span is excluded from the main terrain total. The separate `gpu-stages.json` reports samples, availability, errors and unresolved queries dropped at capture completion. Missing hooks or unavailable results must not be interpreted as zero cost.
-
-These durations are elapsed time on the GPU command timeline, potentially including idle time while the CPU submits work. They are not GPU-busy telemetry or display scanout, and they do not cover every rendering operation. Instrumented frames may incur query overhead, so use them to locate expensive stages; use ordinary paired captures for final FPS comparisons. The existing focus, camera, scene and file guards still apply.
+Use ordinary frame captures on Minecraft 1.21.1. The optional GPU stage hooks require specific Iris and Sodium versions from Minecraft 1.20.1. The recorder leaves them disabled on this target. Missing GPU results do not indicate zero rendering cost.
 
 ## Capture lifecycle
 
@@ -44,7 +40,7 @@ After initial world readiness, render-thread metadata is handed to the backgroun
 
 A capture needs a loaded world/player, window focus, no menu/overlay/pause, enabled world rendering, completed terrain rendering and an unchanged exact camera/entity/framebuffer throughout a continuous warmup. Once armed/capturing, any readiness/camera/world/resize interruption invalidates the entire run; it is not silently trimmed or resumed. Focus/menu/overlay transitions are also latched so a brief interruption between returned frames is rejected.
 
-For Sodium `0.5.13+mc1.20.1`, the optional terrain guard also checks worker activity, pending build results/rebuild queues, graph updates and visible section count. Unrecognised Sodium versions/contracts fail closed. With Sodium absent, the vanilla completion guard applies. Natural time/weather are recorded at each end; the recorder does not freeze them, and paired runs still need comparable scenes/lighting.
+Use the vanilla terrain renderer for 1.21.1 captures. The recorder requires a stable terrain queue and cannot verify that condition with the current Sodium versions for this target. With Sodium installed, capture requests wait until they time out. Natural time/weather are recorded at each end; the recorder does not freeze them, and paired runs still need comparable scenes/lighting.
 
 Initial/final configuration includes loaded mod IDs/versions, Java/heap/GPU context, runtime options, enabled resource packs, VSync/FPS cap, world identity and framebuffer size. The IO worker fingerprints installed mod JARs, options, the known renderer configuration files, enabled file-based resource packs, and the selected shader pack/options. Runtime/configuration changes invalidate results. In-memory dynamic behaviour of arbitrary third-party mods cannot be exhaustively frozen or observed; the recorder reports the conditions it actually checks.
 
