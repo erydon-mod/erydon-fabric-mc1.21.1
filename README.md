@@ -179,7 +179,7 @@ match. Use `clean build` for a from-scratch build, as CI does.
 
 The release-shaped output is written to:
 
-`build/libs/erydon-fabric-mc1.21.1-compat3-2.1.9.jar`
+`build/libs/erydon-fabric-mc1.21.1-compat3-2.2.0.jar`
 
 The standard `build` task runs compilation, tests, source audits, texture-alias
 validation, restored-family fixture checks, and the final JAR audit. For the
