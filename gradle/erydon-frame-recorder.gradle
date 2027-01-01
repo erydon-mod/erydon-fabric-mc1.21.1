@@ -12,17 +12,9 @@ sourceSets {
 }
 
 configurations.frameRecorderAnnotationProcessor.extendsFrom(configurations.annotationProcessor)
-// An explicit Mixin source set disables Loom's automatic registrations. Preserve
-// its default mappings for every other source set before adding our custom refmap.
-sourceSets.each { sourceSet ->
-    if (sourceSet.name == 'frameRecorder') {
-        loom.mixin.add(sourceSet, 'erydon-frame-recorder.refmap.json')
-    } else if (sourceSet.name == 'main') {
-        loom.mixin.add(sourceSet)
-    } else {
-        loom.mixin.add(sourceSet, sourceSet.name + '-' + loom.mixin.defaultRefmapName.get())
-    }
-}
+// The main and test source sets already have refmaps in build.gradle.
+loom.mixin.add(sourceSets.frameRecorder, 'erydon-frame-recorder.refmap.json')
+loom.mixin.add(sourceSets.frameRecorderTest, 'test-erydon-frame-recorder.refmap.json')
 
 tasks.register('frameRecorderTest', Test) {
     group = 'verification'
@@ -37,7 +29,7 @@ tasks.register('frameRecorderJar', Jar) {
     description = 'Builds the optional standalone frame recorder in named development mappings.'
     from sourceSets.frameRecorder.output
     from('LICENSE-CODE.md')
-    archiveBaseName = 'erydon-frame-recorder-fabric-mc1.21.1-compat2'
+    archiveBaseName = "erydon-frame-recorder-fabric-mc1.21.1-compat${family_compatibility_generation}"
     archiveVersion = recorderVersion
     archiveClassifier = 'dev'
     destinationDirectory = layout.buildDirectory.dir('frame-recorder')
@@ -51,7 +43,7 @@ tasks.register('remapFrameRecorderJar', frameRecorderRemapTaskType) {
     inputFile = tasks.named('frameRecorderJar').flatMap { it.archiveFile }
     classpath.from(sourceSets.frameRecorder.compileClasspath)
     addNestedDependencies = false
-    archiveBaseName = 'erydon-frame-recorder-fabric-mc1.21.1-compat2'
+    archiveBaseName = "erydon-frame-recorder-fabric-mc1.21.1-compat${family_compatibility_generation}"
     archiveVersion = recorderVersion
     archiveClassifier = ''
     destinationDirectory = layout.buildDirectory.dir('frame-recorder')

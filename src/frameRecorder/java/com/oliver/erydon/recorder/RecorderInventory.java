@@ -27,7 +27,7 @@ final class RecorderInventory {
         result.put("maxHeapBytes", Runtime.getRuntime().maxMemory());
         result.put("gpu", GL11.glGetString(GL11.GL_RENDERER));
         result.put("driver", GL11.glGetString(GL11.GL_VERSION));
-        result.put("enabledResourcePacks", List.copyOf(client.getResourcePackManager().getEnabledNames()));
+        result.put("enabledResourcePacks", List.copyOf(client.getResourcePackManager().getEnabledIds()));
         result.put("options", optionValues(client));
         result.put("framebuffer", List.of(client.getWindow().getFramebufferWidth(), client.getWindow().getFramebufferHeight()));
         result.put("vsync", client.options.getEnableVsync().getValue());

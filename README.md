@@ -12,6 +12,13 @@ required to build its JAR. It does not contain old Git history, development
 worlds, local runtime state, or the separately distributed ERYDON Collection
 32x/64x pack ZIPs.
 
+## Changes in 2.1.9
+
+- The [optional frame recorder](docs/frame-recorder.md) now builds separately
+  for Fabric 1.21.1 and reports active resource packs and debug HUD changes.
+- Use the compat3 Collection packs with the new Synapheia rule folders and
+  [compiled stone surfaces](docs/SURFACE_MESHES.md) introduced in 2.1.8.
+
 ## Changes in 2.1.7
 
 - On Sodium 0.6.13, keep edits made while a chunk section is being built or
@@ -133,7 +140,7 @@ match. Use `clean build` for a from-scratch build, as CI does.
 
 The release-shaped output is written to:
 
-`build/libs/erydon-fabric-mc1.21.1-compat3-2.1.8.jar`
+`build/libs/erydon-fabric-mc1.21.1-compat3-2.1.9.jar`
 
 The standard `build` task runs compilation, tests, source audits, texture-alias
 validation, restored-family fixture checks, and the final JAR audit. For the

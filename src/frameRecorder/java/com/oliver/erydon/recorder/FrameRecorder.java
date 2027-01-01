@@ -243,13 +243,13 @@ public final class FrameRecorder implements ClientModInitializer {
             String unavailable = unavailable(client);
             if (!startReady && unavailable == null) {
                 before = RecorderInventory.configuration(client);
-                packs = List.copyOf(client.getResourcePackManager().getEnabledNames());
+                packs = List.copyOf(client.getResourcePackManager().getEnabledIds());
                 metadataWorld = client.world;
                 viewDistance = client.options.getViewDistance().getValue();
                 simulationDistance = client.options.getSimulationDistance().getValue();
                 maxFps = client.options.getMaxFps().getValue(); fov = client.options.getFov().getValue();
                 vsync = client.options.getEnableVsync().getValue();
-                hudHidden = client.options.hudHidden; debugEnabled = client.options.debugEnabled;
+                hudHidden = client.options.hudHidden; debugEnabled = client.getDebugHud().shouldShowDebugHud();
                 anchor.dimension = client.world.getRegistryKey().getValue().toString();
                 startReady = true;
             }
@@ -276,7 +276,7 @@ public final class FrameRecorder implements ClientModInitializer {
                     && simulationDistance == client.options.getSimulationDistance().getValue()
                     && maxFps == client.options.getMaxFps().getValue() && fov == client.options.getFov().getValue()
                     && vsync == client.options.getEnableVsync().getValue()
-                    && hudHidden == client.options.hudHidden && debugEnabled == client.options.debugEnabled;
+                    && hudHidden == client.options.hudHidden && debugEnabled == client.getDebugHud().shouldShowDebugHud();
         }
 
         private void captureEnd(MinecraftClient client) throws Exception {
