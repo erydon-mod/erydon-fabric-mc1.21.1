@@ -52,6 +52,7 @@ tasks.register('verifyGothicWindows', Exec) {
     group = 'verification'
     description = 'Checks Gothic window components, item models and repeat rules against every Georgian finish.'
     inputs.file('tools/generate_gothic_windows.py')
+    inputs.file('src/main/resources/assets/erydon/meshes/windows.json')
     inputs.files(fileTree('src/main/resources/assets') {
         include 'erydon/blockstates/*_window_french_georgian.json'
         include 'erydon/blockstates/*_window_gothic.json', 'erydon/models/item/*_window_gothic.json'
@@ -198,6 +199,8 @@ loom {
             // Keep both experimental switches explicit in generated development launchers.
             vmArgs "-Derydon.perf.shared_stair_shapes=${providers.gradleProperty('erydon.perf.shared_stair_shapes').getOrElse('true')}"
             vmArgs "-Derydon.perf.sprite_handles=${providers.gradleProperty('erydon.perf.sprite_handles').getOrElse('true')}"
+            vmArgs "-Derydon.perf.stoneFaceCulling=${providers.gradleProperty('erydon.perf.stoneFaceCulling').getOrElse('true')}"
+            vmArgs "-Derydon.perf.synapheia_projection=${providers.gradleProperty('erydon.perf.synapheia_projection').getOrElse('false')}"
             if (providers.gradleProperty('erydon.debug.loadProfile').map { it.toBoolean() }.getOrElse(false)) {
                 vmArgs "-Derydon.debug.load_profile=true", "-Derydon.debug.model_reload=true"
             }
@@ -279,6 +282,32 @@ tasks.register('validateSlopeWorldUvs', JavaExec) {
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'com.oliver.erydon.client.model.SlopeWorldUvAudit'
 }
+
+tasks.register('verifyCollectionProfiles', JavaExec) {
+    group = 'verification'
+    description = 'Check native resources and selected Collection archives through Fabric without opening a window.'
+    dependsOn tasks.named('testClasses')
+    def root = layout.buildDirectory.dir('collection-profile-test')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'net.fabricmc.loader.impl.launch.knot.KnotClient'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '1G'
+    systemProperty 'fabric.development', 'true'
+    systemProperty 'fabric.log.disableAnsi', 'true'
+    systemProperty 'erydon.nativeResources', file('src/main/resources').absolutePath
+    doFirst {
+        workingDir = root.get().asFile
+        def metadata = root.get().file('probe/fabric.mod.json').asFile
+        metadata.parentFile.mkdirs()
+        classpath += files(metadata.parentFile)
+        metadata.text = groovy.json.JsonOutput.toJson([
+                schemaVersion: 1, id: 'erydon_collection_profile_probe', version: '1.0.0', environment: 'client',
+                entrypoints: [preLaunch: ['com.oliver.erydon.client.texturealias.CollectionArchiveLaunchProbe']]
+        ])
+    }
+}
+
+tasks.named('check') { dependsOn tasks.named('verifyCollectionProfiles') }
 
 tasks.register('verifyWallLightLayerPlacement', JavaExec) {
     group = 'verification'

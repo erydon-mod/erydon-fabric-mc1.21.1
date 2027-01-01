@@ -1,5 +1,7 @@
 package com.oliver.erydon.block;
 
+import net.minecraft.server.network.ServerPlayerEntity;
+import com.oliver.erydon.options.OptionPolicy;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.ItemActionResult;
@@ -27,7 +29,8 @@ public final class WallLightBlock extends LightBlock {
         }
         if (!held.isOf(lightItem)) return super.onUseWithItem(usedStack, state, world, pos, player, hand, hit);
         if (player.shouldCancelInteraction()) return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (!world.isClient) world.setBlockState(pos, state.cycle(STYLE), NOTIFY_ALL);
-        return ItemActionResult.SUCCESS;
+        if (world.isClient) return ItemActionResult.SUCCESS;
+        return player instanceof ServerPlayerEntity server && OptionPolicy.apply(server, pos, state, state.cycle(STYLE))
+                ? ItemActionResult.CONSUME : ItemActionResult.FAIL;
     }
 }
