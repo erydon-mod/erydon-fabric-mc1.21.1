@@ -58,13 +58,10 @@
   ],
 
   "recommends": {
-    "sodium": "*",
-    "roughlyenoughitems": "*",
-    "jei": "*"
+    "sodium": "*"
   },
   "suggests": {
     "modmenu": "*",
-    "emi": "*",
     "axiom": "*"
   }
 
